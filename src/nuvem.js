@@ -1,0 +1,204 @@
+import { createClient } from '@supabase/supabase-js'
+
+const URL_SB = 'https://uhbfvodsujwuvlbypvrl.supabase.co'
+const CHAVE = 'sb_publishable_4VfUJjBuCKgNk1Pq2oRBQg_5bZhQBLO'
+const sb = createClient(URL_SB, CHAVE, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'mesa-sessao' } })
+
+const M = window.MESA
+const KM = 'mesa-nuvem'
+const $ = (i) => document.getElementById(i)
+let meta = ler() // {uid, id, versao, sujo}
+let usuario = null
+let timer = null
+let enviando = false
+
+function ler () { try { return JSON.parse(localStorage.getItem(KM)) || {} } catch (e) { return {} } }
+function grava () { try { localStorage.setItem(KM, JSON.stringify(meta)) } catch (e) {} }
+function estado (t) { M.estado = t; M.estadoMuda?.(t) }
+const hora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+
+// ---------- login ----------
+let criando = false
+function telaEntrar (msg) {
+  $('entrar').hidden = false
+  $('eMsg').textContent = msg || ''
+  modo()
+}
+function modo () {
+  $('eBtn').textContent = criando ? 'Criar conta' : 'Entrar'
+  $('eModo').textContent = criando ? 'Já tenho conta' : 'Criar conta'
+  $('eSub').textContent = criando ? 'Crie sua conta. Você vai receber um e-mail para confirmar.' : 'Entre para abrir seu livro.'
+  $('eSenha').autocomplete = criando ? 'new-password' : 'current-password'
+}
+$('eModo').addEventListener('click', () => { criando = !criando; modo(); $('eMsg').textContent = '' })
+$('eEsq').addEventListener('click', async () => {
+  const email = $('eMail').value.trim()
+  if (!email) { $('eMsg').textContent = 'Escreva seu e-mail primeiro.'; return }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/?nova-senha=1' })
+  $('eMsg').textContent = error ? traduz(error) : 'Se o e-mail tiver conta, chega um link para criar uma senha nova.'
+})
+$('fEntrar').addEventListener('submit', async (e) => {
+  e.preventDefault()
+  const email = $('eMail').value.trim(), senha = $('eSenha').value
+  $('eBtn').disabled = true; $('eMsg').textContent = criando ? 'Criando…' : 'Entrando…'
+  try {
+    if (criando) {
+      const { data, error } = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: location.origin } })
+      if (error) throw error
+      if (!data.session) { $('eMsg').textContent = 'Conta criada. Abra o e-mail de confirmação e depois entre aqui.'; criando = false; modo(); return }
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password: senha })
+      if (error) throw error
+    }
+  } catch (err) { $('eMsg').textContent = traduz(err) } finally { $('eBtn').disabled = false }
+})
+function traduz (e) {
+  const m = (e?.message || '').toLowerCase()
+  if (m.includes('invalid login')) return 'E-mail ou senha errados.'
+  if (m.includes('email not confirmed')) return 'Falta confirmar o e-mail. Procure a mensagem na caixa de entrada.'
+  if (m.includes('already registered')) return 'Esse e-mail já tem conta. Use Entrar.'
+  if (m.includes('password')) return 'A senha precisa ter pelo menos 6 caracteres.'
+  if (m.includes('rate limit')) return 'Muitas tentativas. Espere alguns minutos.'
+  if (m.includes('fetch')) return 'Sem internet. Tente de novo quando a conexão voltar.'
+  return 'Não deu certo: ' + (e?.message || 'erro desconhecido')
+}
+
+// ---------- sincronização ----------
+const vazio = (d) => !d || (d.cenas.length <= 1 && !d.cenas.some((c) => c.txt) && !d.fichas.length)
+
+async function puxa () {
+  const { data, error } = await sb.from('mesa_livros').select('id,versao,atualizado_em').order('atualizado_em', { ascending: false }).limit(1)
+  if (error) throw error
+  return data[0] || null
+}
+async function baixaLivro (id) {
+  const { data, error } = await sb.from('mesa_livros').select('id,versao,dados').eq('id', id).single()
+  if (error) throw error
+  return data
+}
+
+async function sincronizar (forcar) {
+  if (!usuario) return
+  if (!navigator.onLine) { estado(meta.sujo ? 'Sem internet: salvo neste aparelho' : 'Sem internet'); return }
+  if (enviando) return
+  enviando = true
+  try {
+    estado('Sincronizando…')
+    const D = M.dados()
+    if (meta.uid !== usuario.id) {
+      // aparelho novo para esta conta, ou outra conta neste aparelho
+      const antigaDeOutro = meta.uid && meta.uid !== usuario.id
+      meta = { uid: usuario.id, sujo: !antigaDeOutro && !vazio(D) }
+      grava()
+      if (antigaDeOutro) M.usar(M.base())
+    }
+    const r = await puxa()
+    if (!r) {
+      const d = M.dados()
+      const { data, error } = await sb.from('mesa_livros').insert({ titulo: d.titulo || 'Meu livro', dados: d }).select('id,versao').single()
+      if (error) throw error
+      Object.assign(meta, { id: data.id, versao: data.versao, sujo: false }); grava()
+    } else if (r.id !== meta.id || r.versao > (meta.versao || 0)) {
+      // a nuvem tem algo que este aparelho não tem
+      if (meta.sujo && !vazio(M.dados())) {
+        conflito(r)
+        return
+      }
+      const l = await baixaLivro(r.id)
+      Object.assign(meta, { id: l.id, versao: l.versao, sujo: false }); grava()
+      M.usar(l.dados)
+    } else if (meta.sujo || forcar) {
+      await envia()
+    }
+    estado('Salvo na nuvem às ' + hora())
+  } catch (e) {
+    console.warn(e)
+    estado(meta.sujo ? 'Não consegui falar com a nuvem: salvo neste aparelho' : 'Não consegui falar com a nuvem')
+  } finally { enviando = false }
+}
+
+async function envia () {
+  const d = M.dados()
+  const { data, error } = await sb.from('mesa_livros').update({ titulo: d.titulo || 'Meu livro', dados: d, versao: meta.versao + 1 }).eq('id', meta.id).eq('versao', meta.versao).select('versao')
+  if (error) throw error
+  if (!data.length) { // outro aparelho salvou antes
+    const r = await puxa()
+    if (r) conflito(r)
+    throw new Error('conflito')
+  }
+  meta.versao = data[0].versao; meta.sujo = false; grava()
+}
+
+function conflito (r) {
+  estado('Há duas versões do livro')
+  const q = (t) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+  const box = document.createElement('div')
+  box.id = 'conflito'
+  box.innerHTML = `<div><h2>Duas versões do livro</h2><p>Este aparelho tem mudanças que não chegaram à nuvem, e a nuvem tem uma versão salva em outro aparelho em ${q(r.atualizado_em)}.</p><p class="m">A versão que você não escolher é baixada como arquivo de backup, para nada se perder.</p><div class="row" style="margin-top:14px"><button class="p" data-v="nuvem">Usar a da nuvem</button><button data-v="local">Usar a deste aparelho</button></div></div>`
+  box.style.cssText = 'position:fixed;inset:0;z-index:60;background:#0008;display:grid;place-items:center;padding:20px'
+  box.firstChild.style.cssText = 'background:var(--card);border-radius:16px;padding:24px;max-width:480px;display:grid;gap:10px'
+  document.body.append(box)
+  box.addEventListener('click', async (e) => {
+    const v = e.target.dataset?.v
+    if (!v) return
+    box.remove()
+    const l = await baixaLivro(r.id)
+    if (v === 'nuvem') {
+      salvaArquivo('mesa-versao-deste-aparelho', M.dados())
+      Object.assign(meta, { id: l.id, versao: l.versao, sujo: false }); grava()
+      M.usar(l.dados)
+    } else {
+      salvaArquivo('mesa-versao-da-nuvem', l.dados)
+      Object.assign(meta, { id: l.id, versao: l.versao, sujo: true }); grava()
+    }
+    enviando = false
+    sincronizar()
+  })
+}
+function salvaArquivo (nome, dados) {
+  const u = URL.createObjectURL(new Blob([JSON.stringify({ app: 'mesa-de-escrita', versao: 1, em: new Date().toISOString(), livro: dados }, null, 1)]))
+  const a = document.createElement('a'); a.href = u; a.download = `${nome}-${new Date().toISOString().slice(0, 16).replace(':', 'h')}.json`
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000)
+}
+
+M.aoSalvar = () => {
+  if (!usuario) return
+  meta.sujo = true; grava()
+  estado(navigator.onLine ? 'Salvando…' : 'Sem internet: salvo neste aparelho')
+  clearTimeout(timer)
+  timer = setTimeout(() => sincronizar(), 2500)
+}
+M.sincronizar = sincronizar
+M.sair = async () => {
+  if (meta.sujo && navigator.onLine) await sincronizar()
+  if (meta.sujo && !confirm('Há mudanças que ainda não foram para a nuvem. Sair mesmo assim?')) return
+  await sb.auth.signOut()
+  try { localStorage.removeItem('mesa-livro-1') } catch (e) {}
+  meta = {}; grava()
+  location.reload()
+}
+addEventListener('online', () => sincronizar())
+addEventListener('offline', () => estado(meta.sujo ? 'Sem internet: salvo neste aparelho' : 'Sem internet'))
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && meta.sujo) { clearTimeout(timer); sincronizar() }
+  if (document.visibilityState === 'visible') sincronizar()
+})
+
+// nova senha a partir do link do e-mail
+sb.auth.onAuthStateChange(async (ev, sess) => {
+  if (ev === 'PASSWORD_RECOVERY') {
+    const s = prompt('Escreva a senha nova (pelo menos 6 caracteres):')
+    if (s) { const { error } = await sb.auth.updateUser({ password: s }); alert(error ? traduz(error) : 'Senha trocada.') }
+  }
+  const novo = sess?.user || null
+  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); sincronizar() }
+  if (!novo && ev === 'SIGNED_OUT') { usuario = null; telaEntrar() }
+})
+
+sb.auth.getSession().then(({ data: { session } }) => {
+  if (session?.user) { usuario = session.user; M.email = usuario.email; sincronizar() }
+  else if (!navigator.onLine && meta.uid) { estado('Sem internet: salvo neste aparelho') }
+  else telaEntrar()
+})
+
+if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('/sw.js').catch(() => {})
