@@ -30,6 +30,11 @@ function modo () {
   $('eSub').textContent = criando ? 'Crie sua conta. Você vai receber um e-mail para confirmar.' : 'Entre para abrir seu livro.'
   $('eSenha').autocomplete = criando ? 'new-password' : 'current-password'
 }
+$('eGoogle').addEventListener('click', async () => {
+  $('eMsg').textContent = 'Abrindo o Google…'
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } })
+  if (error) $('eMsg').textContent = traduz(error)
+})
 $('eModo').addEventListener('click', () => { criando = !criando; modo(); $('eMsg').textContent = '' })
 $('eEsq').addEventListener('click', async () => {
   const email = $('eMail').value.trim()
