@@ -207,3 +207,48 @@ sb.auth.getSession().then(({ data: { session } }) => {
 })
 
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('/sw.js').catch(() => {})
+
+// ---------- atualizar sozinho (mesma regra do MONEO) ----------
+// Quando sai versão nova com a página aberta, recarrega assim que for seguro: tudo enviado para a nuvem,
+// nenhum campo em edição, nenhum aviso de conflito aberto e 90 s sem mexer (ou ao voltar para a aba).
+// Enquanto não for seguro, mostra um aviso com o botão. Confere a cada minuto e ao voltar para a aba.
+// Uma tentativa automática por versão; sem versão conhecida (ambiente local), não faz nada.
+const VERSAO = __VERSAO__
+if (VERSAO) {
+  const OCIOSO = 90 * 1000
+  let achada = ''
+  let mexeu = Date.now()
+  const tentada = () => { try { return sessionStorage.getItem('mesa-auto-update') || '' } catch (e) { return '' } }
+  const editando = () => { const el = document.activeElement; return !!(el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) }
+  const seguro = (voltando) => !meta.sujo && !enviando && !$('conflito') && !editando() && (voltando || Date.now() - mexeu >= OCIOSO)
+  const recarrega = (voltando = false) => {
+    if (!achada || tentada() === achada || !seguro(voltando)) return
+    try { sessionStorage.setItem('mesa-auto-update', achada) } catch (e) { return }
+    location.reload()
+  }
+  const aviso = () => {
+    if ($('novaVersao')) return
+    const d = document.createElement('div')
+    d.id = 'novaVersao'; d.setAttribute('role', 'status')
+    d.style.cssText = 'position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;width:min(460px,calc(100% - 24px));padding:8px 8px 8px 16px;border-radius:999px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18);font:14px var(--uf)'
+    d.innerHTML = '<span style="flex:1">Nova versão da Mesa. Atualiza sozinha quando você parar de editar.</span><button type="button" style="border-radius:999px;background:var(--pri);color:var(--on);border:0;padding:7px 14px;font-weight:600">Atualizar agora</button>'
+    d.querySelector('button').onclick = async () => { if (meta.sujo && navigator.onLine) await sincronizar(); location.reload() }
+    document.body.append(d)
+  }
+  const confere = async (voltando = false) => {
+    if (document.visibilityState !== 'visible') return
+    if (!achada) {
+      try {
+        const r = await fetch('/versao.json', { cache: 'no-store' })
+        if (!r.ok) return
+        const { versao } = await r.json()
+        if (versao && versao !== VERSAO) { achada = versao; aviso() }
+      } catch (e) { return }
+    }
+    recarrega(voltando)
+  }
+  confere()
+  for (const n of ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart']) addEventListener(n, () => { mexeu = Date.now() }, { passive: true })
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') confere(true) })
+  setInterval(confere, 60 * 1000)
+}
