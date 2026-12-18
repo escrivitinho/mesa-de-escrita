@@ -594,7 +594,7 @@ qCap(i){const ref=C(i)||D.cenas.at(-1),lv=ref?.lv,n=grupos().filter(g=>g.lv==(LV
  desfaz(){if(lixo){D.arq=D.arq.filter(x=>x!=lixo.c);delete lixo.c.arqEm;D.cenas.splice(lixo.i,0,lixo.c);save();abre(lixo.c.id);lixo=null}},
  async copiar(){let cap,t='';for(const c of D.cenas){if(c.cap!=cap)t+=`\n\n${cap=c.cap}\n\n`;t+=(c.rot?c.rot+'\n\n':'')+c.txt.replace(/==(.+?)==/g,'$1')+'\n\n'}try{await navigator.clipboard.writeText(t.trim());sinal('Livro copiado. Cole no Word.')}catch(e){sinal('O navegador não deixou copiar.')}},
  fix(i,d){const c=C(i);c.data=d;c.rot=longa(d);save();tudo()},volta(i){C(i).volta=true;save();tudo()},
- ord(i){U.ord=i;tempo()},selF(i){U.f=i;fichas()},novaF(t){const f={id:uid(),t,n:t=='p'?'Novo personagem':'Novo lugar',al:'',d:''};D.fichas.push(f);U.f=f.id;save();fichas();$('fN').select()},
+ ord(i){U.ord=i;tempo()},selF(i){U.f=i;fichas()},novaF(t){const f={id:uid(),t,n:t=='p'?'Novo personagem':'Novo lugar',al:'',d:''};D.fichas.push(f);norm();U.f=f.id;save();fichas();$('fN').select()},
  teste(){const i=D.cenas.findIndex(c=>c.cap=='O Aluno Novo');D.cenas.splice(i<0?D.cenas.length:i,0,norm1(structuredClone(TESTE)));save();tudo()},tiraTeste(){D.cenas=D.cenas.filter(c=>c.id!='teste');if(U.c=='teste')U.c=D.cenas[0]?.id;save();tudo()},
  foto(){$('fF').click()},tiraFoto(){const f=F(U.f);if(f){delete f.foto;save();fichas()}},
  trama(i){const c=C(U.c);c.tr=c.tr.includes(i)?c.tr.filter(x=>x!=i):[...c.tr,i];save();cena()},
