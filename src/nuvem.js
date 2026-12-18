@@ -272,30 +272,31 @@ async function projetos (inicio) {
     if (!box) { box = document.createElement('div'); box.id = 'projetos'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Seus projetos'); document.body.append(box) }
     box.hidden = false
     box.innerHTML = '<div class="pj"><p class="m">Carregando seus projetos…</p></div>'
-    let lista = null
+    let lista = null, lixo = []
     if (navigator.onLine) {
       // antes de listar, manda o que estiver pendente do projeto aberto
       if (meta.sujo && meta.id) { try { await sincronizar() } catch (e) {} }
-      const { data, error } = await sb.from('mesa_livros').select('id,titulo,atualizado_em').order('atualizado_em', { ascending: false })
-      if (!error) lista = data
+      const { data, error } = await sb.from('mesa_livros').select('id,titulo,atualizado_em,apagado_em').order('atualizado_em', { ascending: false })
+      if (!error) { lista = data.filter((p) => !p.apagado_em); lixo = data.filter((p) => p.apagado_em) }
     }
-    if (lista && !lista.length) {
-      // primeira vez: o que estiver neste aparelho vira o primeiro projeto
+    if (lista && !lista.length && !lixo.length && !vazio(M.dados())) {
+      // primeira vez nesta conta: o que estiver neste aparelho vira o primeiro projeto
       box.hidden = true
       meta.id = null; meta.sujo = true; grava()
       await sincronizar(true)
       return
     }
-    desenha(box, lista, inicio)
+    desenha(box, lista, inicio, lixo)
   } finally { abrindoLista = false }
 }
-function desenha (box, lista, inicio) {
+function desenha (box, lista, inicio, lixo = []) {
   const atual = M.dados()
-  box.innerHTML = `<div class="pj"><div class="pjt"><span class="logo" aria-hidden="true">M</span><div class="grow"><h2>Seus projetos</h2><p class="m">${escH(M.email || '')}</p></div>${!inicio || meta.id ? '<button data-pj="fechar" aria-label="Fechar">✕</button>' : ''}</div>
+  box.innerHTML = `<div class="pj"><div class="pjt"><span class="logo" aria-hidden="true">M</span><div class="grow"><h2>Seus projetos</h2><p class="m">${escH(M.email || '')}</p></div>${meta.id ? '<button data-pj="fechar" aria-label="Fechar">✕</button>' : ''}</div>
   ${lista ? '' : `<p class="av" style="padding:10px 12px;border-radius:10px">Sem internet. Dá para continuar no projeto que está neste aparelho${atual?.titulo ? `, "${escH(atual.titulo)}"` : ''}; a lista volta quando a conexão voltar.</p>`}
-  <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="apagar" data-id="${p.id}" aria-label="Apagar ${escH(p.titulo)}">Apagar</button></div>`).join('')}
+  <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" aria-label="Mandar ${escH(p.titulo)} para a lixeira">Apagar</button></div>`).join('')}
   ${lista ? '<button class="pjc pjn" data-pj="novo"><span>+</span>Novo projeto</button>' : ''}</div>
-  <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${!lista || (meta.id && inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}<span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
+  <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}<span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
+  ${lixo.length ? `<details class="pjl"><summary>Lixeira (${lixo.length})</summary><p class="m">Projetos apagados ficam aqui até você restaurar ou apagar de vez.</p>${lixo.map((p) => `<div class="rg"><div><strong>${escH(p.titulo || 'Sem título')}</strong><br><small>Apagado ${quando(p.apagado_em)}</small></div><button data-pj="restaurar" data-id="${p.id}">Restaurar</button><button data-pj="apagar" data-id="${p.id}">Apagar de vez</button></div>`).join('')}</details>` : ''}
   <p class="m" id="pjMsg" role="status" style="margin-top:10px"></p></div>`
 }
 async function abrir (id) {
@@ -339,6 +340,17 @@ document.addEventListener('click', async (e) => {
     const d = M.base(); d.titulo = t.trim() || 'Novo projeto'
     return criar(d)
   }
+  if (a === 'lixeira' || a === 'restaurar') {
+    const msg = $('pjMsg')
+    try {
+      const { error } = await sb.from('mesa_livros').update({ apagado_em: a === 'lixeira' ? new Date().toISOString() : null }).eq('id', id)
+      if (error) throw error
+      if (a === 'lixeira' && id === meta.id) { meta = { uid: usuario.id, sujo: false }; grava() }
+      await projetos()
+      if ($('pjMsg')) $('pjMsg').textContent = a === 'lixeira' ? 'Projeto foi para a lixeira. Dá para restaurar lá embaixo.' : 'Projeto restaurado.'
+    } catch (err) { console.warn(err); if (msg) msg.textContent = 'Não deu certo. Confira a internet e tente de novo.' }
+    return
+  }
   if (a === 'apagar') {
     if (apagarConfirma !== id) {
       apagarConfirma = id; b.textContent = 'Tocar de novo apaga'; b.classList.add('perigo')
@@ -352,9 +364,8 @@ document.addEventListener('click', async (e) => {
       salvaArquivo('backup-antes-de-apagar-' + (l.dados?.titulo || 'projeto').replace(/[^\w\u00C0-\u017F-]+/g, '-').slice(0, 40), l.dados)
       const { error } = await sb.from('mesa_livros').delete().eq('id', id)
       if (error) throw error
-      if (id === meta.id) { meta = { uid: usuario.id, sujo: false }; grava(); M.usar(M.base()) }
       await projetos()
-      if ($('pjMsg')) $('pjMsg').textContent = 'Projeto apagado. Uma cópia foi baixada como backup.'
+      if ($('pjMsg')) $('pjMsg').textContent = 'Projeto apagado de vez. Uma cópia foi baixada como backup.'
     } catch (err) { console.warn(err); if (msg) msg.textContent = 'Não consegui apagar. Nada foi perdido.' }
   }
 })
