@@ -72,7 +72,8 @@ function traduz (e) {
 const vazio = (d) => !d || (d.cenas.length <= 1 && !d.cenas.some((c) => c.txt) && !d.fichas.length)
 
 async function puxa () {
-  const { data, error } = await sb.from('mesa_livros').select('id,versao,atualizado_em').order('atualizado_em', { ascending: false }).limit(1)
+  if (!meta.id) return null
+  const { data, error } = await sb.from('mesa_livros').select('id,versao,atualizado_em').eq('id', meta.id).limit(1)
   if (error) throw error
   return data[0] || null
 }
@@ -82,6 +83,15 @@ async function baixaLivro (id) {
   return data
 }
 
+function prepConta () {
+  if (meta.uid === usuario.id) return
+  // aparelho novo para esta conta, ou outra conta neste aparelho
+  const antigaDeOutro = meta.uid && meta.uid !== usuario.id
+  meta = { uid: usuario.id, sujo: !antigaDeOutro && !vazio(M.dados()) }
+  grava()
+  if (antigaDeOutro) M.usar(M.base())
+}
+
 async function sincronizar (forcar) {
   if (!usuario) return
   if (!navigator.onLine) { estado(meta.sujo ? 'Sem internet: salvo neste aparelho' : 'Sem internet'); return }
@@ -89,14 +99,8 @@ async function sincronizar (forcar) {
   enviando = true
   try {
     estado('Sincronizando…')
-    const D = M.dados()
-    if (meta.uid !== usuario.id) {
-      // aparelho novo para esta conta, ou outra conta neste aparelho
-      const antigaDeOutro = meta.uid && meta.uid !== usuario.id
-      meta = { uid: usuario.id, sujo: !antigaDeOutro && !vazio(D) }
-      grava()
-      if (antigaDeOutro) M.usar(M.base())
-    }
+    prepConta()
+    if (!meta.id && !meta.sujo && !forcar) { estado('Escolha um projeto'); return }
     const r = await puxa()
     if (!r) {
       const d = M.dados()
@@ -174,6 +178,7 @@ M.aoSalvar = () => {
   timer = setTimeout(() => sincronizar(), 2500)
 }
 M.sincronizar = sincronizar
+M.projetos = () => projetos()
 M.sair = async () => {
   if (meta.sujo && navigator.onLine) await sincronizar()
   if (meta.sujo && !confirm('Há mudanças que ainda não foram para a nuvem. Sair mesmo assim?')) return
@@ -196,12 +201,12 @@ sb.auth.onAuthStateChange(async (ev, sess) => {
     if (s) { const { error } = await sb.auth.updateUser({ password: s }); alert(error ? traduz(error) : 'Senha trocada.') }
   }
   const novo = sess?.user || null
-  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); sincronizar() }
+  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); projetos(true) }
   if (!novo && ev === 'SIGNED_OUT') { usuario = null; telaEntrar() }
 })
 
 sb.auth.getSession().then(({ data: { session } }) => {
-  if (session?.user) { usuario = session.user; M.email = usuario.email; sincronizar() }
+  if (session?.user) { usuario = session.user; M.email = usuario.email; projetos(true) }
   else if (!navigator.onLine && meta.uid) { estado('Sem internet: salvo neste aparelho') }
   else telaEntrar()
 })
@@ -252,3 +257,113 @@ if (VERSAO) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') confere(true) })
   setInterval(confere, 60 * 1000)
 }
+
+
+// ---------- projetos (tela inicial, como no bibisco) ----------
+let abrindoLista = false
+const quando = (t) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+const escH = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+async function projetos (inicio) {
+  if (!usuario || abrindoLista) return
+  abrindoLista = true
+  try {
+    prepConta()
+    let box = $('projetos')
+    if (!box) { box = document.createElement('div'); box.id = 'projetos'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Seus projetos'); document.body.append(box) }
+    box.hidden = false
+    box.innerHTML = '<div class="pj"><p class="m">Carregando seus projetos…</p></div>'
+    let lista = null
+    if (navigator.onLine) {
+      // antes de listar, manda o que estiver pendente do projeto aberto
+      if (meta.sujo && meta.id) { try { await sincronizar() } catch (e) {} }
+      const { data, error } = await sb.from('mesa_livros').select('id,titulo,atualizado_em').order('atualizado_em', { ascending: false })
+      if (!error) lista = data
+    }
+    if (lista && !lista.length) {
+      // primeira vez: o que estiver neste aparelho vira o primeiro projeto
+      box.hidden = true
+      meta.id = null; meta.sujo = true; grava()
+      await sincronizar(true)
+      return
+    }
+    desenha(box, lista, inicio)
+  } finally { abrindoLista = false }
+}
+function desenha (box, lista, inicio) {
+  const atual = M.dados()
+  box.innerHTML = `<div class="pj"><div class="pjt"><span class="logo" aria-hidden="true">M</span><div class="grow"><h2>Seus projetos</h2><p class="m">${escH(M.email || '')}</p></div>${!inicio || meta.id ? '<button data-pj="fechar" aria-label="Fechar">✕</button>' : ''}</div>
+  ${lista ? '' : `<p class="av" style="padding:10px 12px;border-radius:10px">Sem internet. Dá para continuar no projeto que está neste aparelho${atual?.titulo ? `, "${escH(atual.titulo)}"` : ''}; a lista volta quando a conexão voltar.</p>`}
+  <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="apagar" data-id="${p.id}" aria-label="Apagar ${escH(p.titulo)}">Apagar</button></div>`).join('')}
+  ${lista ? '<button class="pjc pjn" data-pj="novo"><span>+</span>Novo projeto</button>' : ''}</div>
+  <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${!lista || (meta.id && inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}<span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
+  <p class="m" id="pjMsg" role="status" style="margin-top:10px"></p></div>`
+}
+async function abrir (id) {
+  const msg = $('pjMsg')
+  if (id === meta.id) { $('projetos').hidden = true; sincronizar(); return }
+  if (msg) msg.textContent = 'Abrindo…'
+  try {
+    if (meta.sujo && meta.id) await sincronizar()
+    if (meta.sujo && meta.id) { if (msg) msg.textContent = 'O projeto aberto ainda não foi salvo na nuvem. Tente de novo em instantes.'; return }
+    const l = await baixaLivro(id)
+    meta = { uid: usuario.id, id: l.id, versao: l.versao, sujo: false }; grava()
+    M.usar(l.dados); M.ir?.('Inicio')
+    $('projetos').hidden = true
+    estado('Salvo na nuvem às ' + hora())
+  } catch (e) { console.warn(e); if (msg) msg.textContent = 'Não consegui abrir. Confira a internet e tente de novo.' }
+}
+async function criar (dados, aviso) {
+  const msg = $('pjMsg')
+  if (msg) msg.textContent = aviso || 'Criando…'
+  try {
+    if (meta.sujo && meta.id) await sincronizar()
+    const { data, error } = await sb.from('mesa_livros').insert({ titulo: dados.titulo || 'Novo projeto', dados }).select('id,versao').single()
+    if (error) throw error
+    meta = { uid: usuario.id, id: data.id, versao: data.versao, sujo: false }; grava()
+    M.usar(dados); M.ir?.('Inicio')
+    $('projetos').hidden = true
+    estado('Salvo na nuvem às ' + hora())
+  } catch (e) { console.warn(e); if (msg) msg.textContent = 'Não consegui criar. Confira a internet e tente de novo.' }
+}
+let apagarConfirma = null
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-pj]')
+  if (!b || !b.closest('#projetos')) return
+  const a = b.dataset.pj, id = b.dataset.id
+  if (a === 'fechar') { $('projetos').hidden = true; if (meta.id) sincronizar(); return }
+  if (a === 'abrir') return abrir(id)
+  if (a === 'sair') return M.sair()
+  if (a === 'novo') {
+    const t = prompt('Nome do projeto:', 'Novo projeto')
+    if (t === null) return
+    const d = M.base(); d.titulo = t.trim() || 'Novo projeto'
+    return criar(d)
+  }
+  if (a === 'apagar') {
+    if (apagarConfirma !== id) {
+      apagarConfirma = id; b.textContent = 'Tocar de novo apaga'; b.classList.add('perigo')
+      setTimeout(() => { if (apagarConfirma === id) { apagarConfirma = null; if (b.isConnected) { b.textContent = 'Apagar'; b.classList.remove('perigo') } } }, 4000)
+      return
+    }
+    apagarConfirma = null
+    const msg = $('pjMsg')
+    try {
+      const l = await baixaLivro(id)
+      salvaArquivo('backup-antes-de-apagar-' + (l.dados?.titulo || 'projeto').replace(/[^\w\u00C0-\u017F-]+/g, '-').slice(0, 40), l.dados)
+      const { error } = await sb.from('mesa_livros').delete().eq('id', id)
+      if (error) throw error
+      if (id === meta.id) { meta = { uid: usuario.id, sujo: false }; grava(); M.usar(M.base()) }
+      await projetos()
+      if ($('pjMsg')) $('pjMsg').textContent = 'Projeto apagado. Uma cópia foi baixada como backup.'
+    } catch (err) { console.warn(err); if (msg) msg.textContent = 'Não consegui apagar. Nada foi perdido.' }
+  }
+})
+document.addEventListener('change', async (e) => {
+  if (e.target.id !== 'pjF') return
+  const x = e.target.files[0]; e.target.value = ''
+  if (!x) return
+  let o; try { o = JSON.parse(await x.text()) } catch (_) {}
+  const d = o?.livro
+  if (!d || !Array.isArray(d.cenas) || !Array.isArray(d.fichas)) { $('pjMsg').textContent = 'Esse arquivo não é um backup da Mesa de escrita.'; return }
+  criar(d, 'Importando…')
+})
