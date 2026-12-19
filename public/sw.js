@@ -1,11 +1,11 @@
-const CACHE = 'mesa-v2'
+const CACHE = 'mesa-v3'
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.webmanifest', '/icone-192.png']))) })
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())) })
 self.addEventListener('fetch', (e) => {
   const r = e.request
   if (r.method !== 'GET') return
   const u = new URL(r.url)
-  if (u.hostname.endsWith('supabase.co') || u.pathname === '/versao.json') return
+  if (u.hostname.endsWith('supabase.co') || u.hostname === 'www.googleapis.com' || u.hostname === 'accounts.google.com' || u.pathname === '/versao.json' || u.pathname.startsWith('/api/')) return
   if (r.mode === 'navigate') {
     e.respondWith(fetch(r).then((res) => { const c = res.clone(); caches.open(CACHE).then((x) => x.put('/', c)); return res }).catch(() => caches.match('/')))
     return

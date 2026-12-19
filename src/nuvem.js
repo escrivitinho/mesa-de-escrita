@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { iniciaDrive } from './drive.js'
 
 const URL_SB = 'https://uhbfvodsujwuvlbypvrl.supabase.co'
 const CHAVE = 'sb_publishable_4VfUJjBuCKgNk1Pq2oRBQg_5bZhQBLO'
@@ -11,6 +12,7 @@ let meta = ler() // {uid, id, versao, sujo}
 let usuario = null
 let timer = null
 let enviando = false
+const drive = iniciaDrive({ sb, M, projetoId: () => meta.id })
 
 function ler () { try { return JSON.parse(localStorage.getItem(KM)) || {} } catch (e) { return {} } }
 function grava () { try { localStorage.setItem(KM, JSON.stringify(meta)) } catch (e) {} }
@@ -121,6 +123,7 @@ async function sincronizar (forcar) {
     }
     estado('Salvo na nuvem às ' + hora())
     fotoAuto()
+    drive.copiar()
   } catch (e) {
     console.warn(e)
     estado(meta.sujo ? 'Não consegui falar com a nuvem: salvo neste aparelho' : 'Não consegui falar com a nuvem')
@@ -243,6 +246,7 @@ addEventListener('online', () => sincronizar())
 addEventListener('offline', () => estado(meta.sujo ? 'Sem internet: salvo neste aparelho' : 'Sem internet'))
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden' && meta.sujo) { clearTimeout(timer); sincronizar() }
+  if (document.visibilityState === 'hidden' && !meta.sujo) drive.copiar()
   if (document.visibilityState === 'visible') sincronizar()
 })
 
@@ -253,12 +257,12 @@ sb.auth.onAuthStateChange(async (ev, sess) => {
     if (s) { const { error } = await sb.auth.updateUser({ password: s }); alert(error ? traduz(error) : 'Senha trocada.') }
   }
   const novo = sess?.user || null
-  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); projetos(true) }
+  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); projetos(true); drive.confere(novo.id) }
   if (!novo && ev === 'SIGNED_OUT') { usuario = null; telaEntrar() }
 })
 
 sb.auth.getSession().then(({ data: { session } }) => {
-  if (session?.user) { usuario = session.user; M.email = usuario.email; projetos(true) }
+  if (session?.user) { usuario = session.user; M.email = usuario.email; projetos(true); drive.confere(usuario.id) }
   else if (!navigator.onLine && meta.uid) { estado('Sem internet: salvo neste aparelho') }
   else telaEntrar()
 })
