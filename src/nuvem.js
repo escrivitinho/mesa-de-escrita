@@ -120,6 +120,7 @@ async function sincronizar (forcar) {
       await envia()
     }
     estado('Salvo na nuvem às ' + hora())
+    fotoAuto()
   } catch (e) {
     console.warn(e)
     estado(meta.sujo ? 'Não consegui falar com a nuvem: salvo neste aparelho' : 'Não consegui falar com a nuvem')
@@ -178,6 +179,57 @@ M.aoSalvar = () => {
   timer = setTimeout(() => sincronizar(), 2500)
 }
 M.sincronizar = sincronizar
+
+// ---------- histórico do livro inteiro ----------
+const contaPal = (d) => (d.cenas || []).reduce((n, c) => n + ((c.txt || '').match(/[\p{L}\p{N}]+/gu) || []).length, 0)
+async function versaoSalvar (nome) {
+  if (!usuario || !meta.id) throw new Error('sem projeto')
+  const d = M.dados()
+  const { error } = await sb.from('mesa_versoes').insert({ livro_id: meta.id, nome: nome || null, palavras: contaPal(d), dados: d })
+  if (error) throw error
+  meta.snap = Object.assign(meta.snap || {}, { [meta.id]: Date.now() }); grava()
+  poda().catch(() => {})
+}
+async function fotoAuto () {
+  try {
+    if (!usuario || !meta.id || !navigator.onLine) return
+    const ult = (meta.snap || {})[meta.id] || 0
+    if (Date.now() - ult < 10 * 60e3) return
+    await versaoSalvar(null)
+  } catch (e) { console.warn('histórico', e) }
+}
+async function poda () {
+  const { data, error } = await sb.from('mesa_versoes').select('id,criado_em,nome').eq('livro_id', meta.id).order('criado_em', { ascending: false }).limit(2000)
+  if (error || !data) return
+  const agora = Date.now(), vistos = new Set(), fora = []
+  for (const v of data) {
+    if (v.nome) continue
+    const t = new Date(v.criado_em), idade = agora - t
+    let chave
+    if (idade < 864e5) continue
+    else if (idade < 7 * 864e5) chave = 'h' + t.toISOString().slice(0, 13)
+    else if (idade < 30 * 864e5) chave = 'd' + t.toISOString().slice(0, 10)
+    else chave = 'w' + Math.floor(t / (7 * 864e5))
+    if (vistos.has(chave)) fora.push(v.id); else vistos.add(chave)
+  }
+  for (let i = 0; i < fora.length; i += 100) await sb.from('mesa_versoes').delete().in('id', fora.slice(i, i + 100))
+}
+M.versaoSalvar = versaoSalvar
+M.versoesListar = async () => {
+  if (!usuario || !meta.id) return null
+  const { data, error } = await sb.from('mesa_versoes').select('id,criado_em,nome,palavras').eq('livro_id', meta.id).order('criado_em', { ascending: false }).limit(500)
+  if (error) throw error
+  return data
+}
+M.versaoLer = async (id) => {
+  const { data, error } = await sb.from('mesa_versoes').select('dados').eq('id', id).single()
+  if (error) throw error
+  return data.dados
+}
+M.versaoNome = async (id, nome) => {
+  const { error } = await sb.from('mesa_versoes').update({ nome: nome || null }).eq('id', id)
+  if (error) throw error
+}
 M.projetos = () => projetos()
 M.sair = async () => {
   if (meta.sujo && navigator.onLine) await sincronizar()
