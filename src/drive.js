@@ -102,7 +102,7 @@ export function iniciaDrive ({ sb, M, projetoId }) {
     return !(await r.json()).trashed
   }
   async function pasta (nome, pai) {
-    const qq = `name='${q(nome)}' and mimeType='application/vnd.google-apps.folder' and trashed=false` + (pai ? ` and '${pai}' in parents` : " and 'root' in parents")
+    const qq = `name='${q(nome)}' and mimeType='application/vnd.google-apps.folder' and trashed=false` + (pai ? ` and '${pai}' in parents` : '') // a pasta principal pode ter sido movida para dentro de outra no Drive
     const r = await gd(`${GD}/files?q=${encodeURIComponent(qq)}&fields=files(id)&spaces=drive`)
     const f = r.ok ? (await r.json()).files : []
     if (f[0]) return f[0].id
