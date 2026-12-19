@@ -328,7 +328,7 @@ async function projetos (inicio) {
     if (navigator.onLine) {
       // antes de listar, manda o que estiver pendente do projeto aberto
       if (meta.sujo && meta.id) { try { await sincronizar() } catch (e) {} }
-      const { data, error } = await sb.from('mesa_livros').select('id,titulo,atualizado_em,apagado_em').order('atualizado_em', { ascending: false })
+      const { data, error } = await sb.from('mesa_livros').select('id,titulo,atualizado_em,apagado_em,capa:dados->>capaImg').order('atualizado_em', { ascending: false })
       if (!error) { lista = data.filter((p) => !p.apagado_em); lixo = data.filter((p) => p.apagado_em) }
     }
     if (lista && !lista.length && !lixo.length && !vazio(M.dados())) {
@@ -345,7 +345,7 @@ function desenha (box, lista, inicio, lixo = []) {
   const atual = M.dados()
   box.innerHTML = `<div class="pj"><div class="pjt"><span class="logo" aria-hidden="true">M</span><div class="grow"><h2>Seus projetos</h2><p class="m">${escH(M.email || '')}</p></div>${meta.id ? '<button data-pj="fechar" aria-label="Fechar">✕</button>' : ''}</div>
   ${lista ? '' : `<p class="av" style="padding:10px 12px;border-radius:10px">Sem internet. Dá para continuar no projeto que está neste aparelho${atual?.titulo ? `, "${escH(atual.titulo)}"` : ''}; a lista volta quando a conexão voltar.</p>`}
-  <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" aria-label="Mandar ${escH(p.titulo)} para a lixeira">Apagar</button></div>`).join('')}
+  <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"${p.capa && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.capa) ? ` style="background:url('${p.capa}') center/cover"` : ''}></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" aria-label="Mandar ${escH(p.titulo)} para a lixeira">Apagar</button></div>`).join('')}
   ${lista ? '<button class="pjc pjn" data-pj="novo"><span>+</span>Novo projeto</button>' : ''}</div>
   <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}<span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
   ${lixo.length ? `<details class="pjl"><summary>Lixeira (${lixo.length})</summary><p class="m">Projetos apagados ficam aqui até você restaurar ou apagar de vez.</p>${lixo.map((p) => `<div class="rg"><div><strong>${escH(p.titulo || 'Sem título')}</strong><br><small>Apagado ${quando(p.apagado_em)}</small></div><button data-pj="restaurar" data-id="${p.id}">Restaurar</button><button data-pj="apagar" data-id="${p.id}">Apagar de vez</button></div>`).join('')}</details>` : ''}
