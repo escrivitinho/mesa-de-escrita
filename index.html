@@ -67,7 +67,7 @@ h2,.ser{font-family:var(--tf)}
 @media(max-width:860px){#app{grid-template-columns:minmax(0,1fr)!important}#side{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);z-index:20;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px #0008}#side.on{transform:none}#side.on~#scrim{display:block;position:fixed;inset:0;z-index:19;background:#0005}body.rail #side .sbn,body.rail #lista,body.rail #nav span,body.rail .sb-pe span{display:revert}.rail{display:none!important}}
 @media(min-width:861px){.cel{display:none!important}#topo{display:none}}@media(max-width:860px){.so-d{display:none!important}}
 body.calmo *{transition:none!important;animation:none!important}
-body.foco #side,body.foco #topo,body.foco #lado,body.foco .papel .chips,body.foco #avC,body.foco .p-fios,body.foco .parou,body.foco .orn,body.foco .rodape,body.foco .edaj,body.foco .barraf>:not([data-a=foco]){display:none!important}body.foco .papel{border-color:transparent;box-shadow:none}
+body.foco #side,body.foco #topo,body.foco #lado,body.foco .papel .chips,body.foco #avC,body.foco .p-fios,body.foco .parou,body.foco .orn,body.foco .rodape,body.foco .edaj,body.foco .barraf>:not([data-a=foco]){display:none!important}body.foco .papel{border-color:transparent;box-shadow:none}body.foco #app,body.foco #vEscrever{grid-template-columns:minmax(0,1fr)}
 body.digitando #side,body.digitando #topo,body.digitando .barraf,body.digitando #lado,body.digitando .rodape{opacity:.2;transition:opacity .6s}
 body.semcont .cont{visibility:hidden}
 body.sem-fios .p-fios,body.sem-tramas .p-tramas,body.sem-entrevista .p-entrevista,body.sem-metas .p-metas,body.sem-sprint .p-sprint,body.sem-recado .p-recado,body.sem-ditado .p-ditado,body.sem-ouvir .p-ouvir{display:none!important}
@@ -1259,7 +1259,7 @@ const act={ver(i){if(i=='Lugares'||i=='Fichas'||i=='Objetos'||i=='Mundo'||i=='Id
  ficha(i){U.fxA=false;if(U.fx&&U.ficha==i){U.fx=false;lado();return}U.ficha=i;U.fx=true;lado();$('lado').classList.add('on')},fechaFicha(){$('lado').classList.remove('on')},abreFicha(i){navA=1;posG();U.f=i;U.pm='';U.tf=F(i)?.t||'p';U.v='Fichas';$('lado').classList.remove('on');$('side').classList.remove('on');tudo()},
  abreLista(){$('side').classList.toggle('on')},fechaLista(){$('side').classList.remove('on')},
  editar(){const c=C(U.c);if(U.ed){fimEd();U.ed=false;U.ler=true}else{U.ler=false;U.orig=c.txt;U.ed=true}cena()},
- foco(){document.body.classList.toggle('foco');cena()},
+ foco(){posG();document.body.classList.toggle('foco');cena();posV()},
  marca(){const e=$('ed'),a=e.selectionStart,b=e.selectionEnd,c=C(U.c);if(a==b){$('np').textContent='Selecione um trecho primeiro.';return}e.setRangeText('=='+e.value.slice(a,b)+'==',a,b,'end');c.txt=e.value;save();alt();e.focus()},
  ital(){const e=$('ed');if(e)envolve(e,'*')},negr(){const e=$('ed');if(e)envolve(e,'**')},subl(){const e=$('ed');if(e)envolve(e,'++')},
  alinha(k){const e=$('ed');if(!e)return;if(document.activeElement!==e){const u=e._edm.ult||[0,0];e.focus();e.selectionStart=u[0];e.selectionEnd=u[1]}
