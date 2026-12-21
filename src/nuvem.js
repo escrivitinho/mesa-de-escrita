@@ -333,6 +333,8 @@ async function projetos (inicio) {
       // antes de listar, manda o que estiver pendente do projeto aberto
       if (meta.sujo && meta.id) { try { await sincronizar() } catch (e) {} }
       const { data, error } = await sb.from('mesa_livros').select('id,titulo,atualizado_em,apagado_em,capa:dados->>capaImg').order('atualizado_em', { ascending: false })
+      const nome = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' })
+      data?.sort((a, b) => nome.compare((a.titulo || 'Sem título').trim(), (b.titulo || 'Sem título').trim()))
       if (!error) { lista = data.filter((p) => !p.apagado_em); lixo = data.filter((p) => p.apagado_em) }
     }
     if (lista && !lista.length && !lixo.length && !vazio(M.dados())) {
