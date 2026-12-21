@@ -604,8 +604,9 @@ const ACENTO={nao:'não',voce:'você',voces:'vocês',acao:'ação',possivel:'pos
 const capa=(w,n)=>w[0]==w[0].toUpperCase()&&w[0]!=w[0].toLowerCase()?n[0].toUpperCase()+n.slice(1):n;
 function corrige(t,ch){if(!ch||ch.length!=1)return;const p=t.selectionStart;if(p!=t.selectionEnd||t.value[p-1]!=ch)return;const s=t.value.slice(0,p-1),A=AJ.ed,fx=(a,b)=>{T.fix={p:t.selectionStart,a,b}};
  if(A.aspas&&ch=='"'){const o=!s||/[\s(\[—-]$/.test(s),q=o?'“':'”';t.setRangeText(q,p-1,p,'end');return fx('"',q)}
- if(ch==' '&&T.trav==p-1&&s.endsWith('— ')){T.trav=null;t.setRangeText('',p-1,p,'end');return}T.trav=null;
- if(A.travessao!==false&&ch=='-'&&s.endsWith('-')){t.setRangeText('— ',p-2,p,'end');T.trav=t.selectionStart;return fx('--','— ')}
+ // O travessão já vem com espaço: outro espaço digitado logo depois é ignorado.
+ if(ch==' '&&s.endsWith('— ')){t.setRangeText('',p-1,p,'end');return}
+ if(A.travessao!==false&&ch=='-'&&s.endsWith('-')){t.setRangeText('— ',p-2,p,'end');return fx('--','— ')}
  if(A.aspas&&ch=='.'&&s.endsWith('..')){t.setRangeText('…',p-3,p,'end');return fx('...','…')}
  if(A.espacos&&ch==' '&&/\p{L}[ ]$/u.test(s)){t.setRangeText('',p-1,p,'end');return fx(' ','')}
  if(A.espacos&&/[,.;:!?]/.test(ch)&&/\p{L} $/u.test(s)){t.setRangeText(ch,p-2,p,'end');return fx(' '+ch,ch)}
