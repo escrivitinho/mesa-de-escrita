@@ -674,7 +674,14 @@ function mkEd(el){const S={pos:null,pt:null,pend:'',hs:[],hr:[],ht:0,hk:''};el._
    if(a==b&&x<y&&mk.has(x-1)&&mk.has(y)){while(mk.has(x-1))x--;while(mk.has(y))y++}}
    e.preventDefault();if(x==y)return;if(x>y)[x,y]=[y,x];if(ler()[x-1]==NM&&!/[\p{L}\p{N}]/u.test(ler()[y]||''))x--;el.setRangeText('',x,y,'end',a==b?'d':'p');edBI();return dispara(t)}
   if(t=='insertText'&&e.data){const[a,b]=sel();if(a!=b){e.preventDefault();el.setRangeText(e.data,ler()[a-1]==NM?a-1:a,b,'end');return dispara('insertText',e.data)}}});
- el.addEventListener('input',e=>{if(e.isComposing||e.inputType=='historyUndo'||e.inputType=='historyRedo')return;const v=ler(),[a,b]=sel(),ns=paras();
+ // Enter, colar, apagar e desfazer são feitos aqui, não pelo navegador, e por isso ele não rola a tela sozinho: esta função mantém o cursor entre as duas barras.
+ function mostra(){const g=getSelection(),fl=$('folha');if(document.activeElement!==el||!g.rangeCount||!el.contains(g.focusNode)||g.focusNode===el)return;
+  const r=document.createRange();r.setStart(g.focusNode,g.focusOffset);let c=r.getClientRects()[0];
+  if(!c){let p=g.focusNode;while(p.parentNode!==el)p=p.parentNode;r.setStart(p,0);c=[...r.getClientRects()].pop()||p.getBoundingClientRect()}
+  const cx=fl.getBoundingClientRect(),vv=window.visualViewport,q=s=>document.querySelector(s)?.getBoundingClientRect(),z=cx.height/fl.offsetHeight||1,
+   topo=Math.max(cx.top,q('.fmtb')?.bottom??0)+8,pe=Math.min(cx.bottom,q('.barraf')?.top??1e9,vv?vv.offsetTop+vv.height:1e9)-14;
+  if(c.bottom>pe)fl.scrollTop+=(c.bottom-pe)/z;else if(c.top<topo)fl.scrollTop-=(topo-c.top)/z}
+ el.addEventListener('input',e=>{requestAnimationFrame(mostra);if(e.isComposing||e.inputType=='historyUndo'||e.inputType=='historyRedo')return;const v=ler(),[a,b]=sel(),ns=paras();
   if(!ns.every(n=>n.nodeName=='P')||ns.some(n=>n.innerHTML!==edP(n.textContent))){desenha(v);poe(a,b)}el.classList.toggle('vazio',!v.replace(ALM,''));hist(e.inputType=='insertText'?'t':e.inputType?.startsWith('delete')?'d':'p')});
  el.addEventListener('compositionend',()=>{const[a,b]=sel();desenha(ler());poe(a,b);hist('t')});
  el.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&!e.altKey&&(k=='z'||k=='y')){e.preventDefault();volta(k=='y'||e.shiftKey)}});
