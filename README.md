@@ -4,6 +4,7 @@ Programa de escrita de romances em português: cenas, fichas com mudanças por c
 
 - Front: página única em HTML e JavaScript (`index.html`), empacotada com Vite.
 - Login e nuvem: Supabase (tabela `mesa_livros`, com RLS: cada conta só lê os próprios livros). Código em `src/nuvem.js`.
+- Mapa astral dos personagens: calculado no aparelho com `astronomy-engine` (`src/mapa-astral.js`), sem serviço externo. A lista de cidades (`src/cidades.js`, IBGE e GeoNames, CC BY 4.0) é gerada por `scripts/gera-cidades.mjs`.
 - Funciona sem internet (service worker em `public/sw.js`) e pode ser instalada como app.
 - Hospedagem: Vercel. Build `npm run build`, saída `dist`.
 
