@@ -6,6 +6,7 @@ export const REGISTRO = [
   ['2026-12-22', [
     ['Seus projetos a um toque', 'O menu ganhou o botão Seus projetos, que também fica no topo da tela no celular. No Início, Esc leva para lá.'],
     ['Registro de atualizações', 'Tudo o que mudou na Mesa desde o primeiro dia, dia por dia, no fim da tela Seus projetos e em Ajustes > Novidades.'],
+    ['Hoje alinhado no Início', 'O quadro Hoje fica alinhado ao bloco Continuar e, em janela reduzida, vai para cima dele.'],
     ['Revisão abre na Gramática', 'O item Revisão do menu abre direto na aba Gramática. A aba Números passou a se chamar Análise.'],
     ['Página Sinopse', 'O Plano ganhou uma página para premissa, tema e sinopse. Numa série, cada livro tem a sua. Dá para copiar cada texto com um toque, e eles saem também no contorno.'],
     ['Renomear a parte no Quadro', 'O lápis ao lado da parte, no topo da coluna, muda o nome ali mesmo. O nome novo vale em todos os capítulos daquela parte.'],
