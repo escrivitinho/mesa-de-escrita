@@ -395,10 +395,10 @@ function desenha (box, lista, inicio, lixo = []) {
   ${lista ? '' : `<p class="av" style="padding:10px 12px;border-radius:10px">Sem internet. Dá para continuar no projeto que está neste aparelho${atual?.titulo ? `, "${escH(atual.titulo)}"` : ''}; a lista volta quando a conexão voltar.</p>`}
   <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"${capaP(p.capa)}></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" aria-label="Mandar ${escH(p.titulo)} para a lixeira">Apagar</button></div>`).join('')}
   ${lista ? '<button class="pjc pjn" data-pj="novo"><span>+</span>Novo projeto</button>' : ''}</div>
-  <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}<span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
+  <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}<button data-pj="log">Atualizações</button><span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
   ${lixo.length ? `<details class="pjl"><summary>Lixeira (${lixo.length})</summary><p class="m">Projetos apagados ficam aqui até você restaurar ou apagar de vez.</p>${lixo.map((p) => `<div class="rg"><div><strong>${escH(p.titulo || 'Sem título')}</strong><br><small>Apagado ${quando(p.apagado_em)}</small></div><button data-pj="restaurar" data-id="${p.id}">Restaurar</button><button data-pj="apagar" data-id="${p.id}">Apagar de vez</button></div>`).join('')}</details>` : ''}
-  <p class="m" id="pjMsg" role="status" style="margin-top:10px"></p>
-  <section class="pjr"><h3>Atualizações da Mesa</h3>${registroH()}</section></div>`
+  <p class="m" id="pjMsg" role="status" style="margin-top:10px"></p></div>
+  <div class="pj" id="pjLog" hidden><div class="pjt"><button data-pj="voltar">← Seus projetos</button><h2 class="grow">Atualizações da Mesa</h2></div>${registroH()}</div>`
 }
 async function abrir (id) {
   const msg = $('pjMsg')
@@ -435,6 +435,12 @@ document.addEventListener('click', async (e) => {
   if (!b || !b.closest('#projetos')) return
   const a = b.dataset.pj, id = b.dataset.id
   if (a === 'fechar') { $('projetos').hidden = true; if (meta.id) sincronizar(); return }
+  if (a === 'log' || a === 'voltar') { // a página das atualizações entra no lugar da lista de projetos
+    const box = $('projetos'), log = a === 'log'
+    box.firstElementChild.hidden = log; $('pjLog').hidden = !log; box.scrollTop = 0
+    box.querySelector(log ? '[data-pj=voltar]' : '[data-pj=log]').focus({ preventScroll: true })
+    return
+  }
   if (a === 'abrir') return abrir(id)
   if (a === 'sair') return M.sair()
   if (a === 'novo') {
