@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { iniciaDrive } from './drive.js'
 import { iniciaImagens } from './imagens.js'
+import { registroH } from './registro.js'
 
 const URL_SB = 'https://uhbfvodsujwuvlbypvrl.supabase.co'
 const CHAVE = 'sb_publishable_4VfUJjBuCKgNk1Pq2oRBQg_5bZhQBLO'
@@ -355,7 +356,7 @@ if (VERSAO) {
 }
 
 
-// ---------- projetos (tela inicial, como no bibisco) ----------
+// ---------- projetos (tela inicial) ----------
 let abrindoLista = false
 const quando = (t) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 const escH = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -396,7 +397,8 @@ function desenha (box, lista, inicio, lixo = []) {
   ${lista ? '<button class="pjc pjn" data-pj="novo"><span>+</span>Novo projeto</button>' : ''}</div>
   <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}<span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
   ${lixo.length ? `<details class="pjl"><summary>Lixeira (${lixo.length})</summary><p class="m">Projetos apagados ficam aqui até você restaurar ou apagar de vez.</p>${lixo.map((p) => `<div class="rg"><div><strong>${escH(p.titulo || 'Sem título')}</strong><br><small>Apagado ${quando(p.apagado_em)}</small></div><button data-pj="restaurar" data-id="${p.id}">Restaurar</button><button data-pj="apagar" data-id="${p.id}">Apagar de vez</button></div>`).join('')}</details>` : ''}
-  <p class="m" id="pjMsg" role="status" style="margin-top:10px"></p></div>`
+  <p class="m" id="pjMsg" role="status" style="margin-top:10px"></p>
+  <section class="pjr"><h3>Atualizações da Mesa</h3>${registroH()}</section></div>`
 }
 async function abrir (id) {
   const msg = $('pjMsg')
