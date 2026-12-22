@@ -5,6 +5,8 @@ import { Revisor } from '../../src/gramatica/revisor.js'
 const le = (n) => fs.readFileSync(new URL('../../public/gramatica/' + n, import.meta.url))
 const R = new Revisor(JSON.parse(le('regras.json')), le('classes.dict'), le('formas.dict'), le('ortografia.dict'))
 const ERROS = `As casas «estava» vazia.
+As casas da ladeira «estava» fechada.
+O barulho dos carros «incomodavam» a rua.
 Eles se «amava» muito.
 Os olhos dela «era» verdes.
 Se eu «ver» ele, eu aviso.
@@ -34,6 +36,9 @@ Ela apagou a luz e desceu a ladeira sem pressa.
 Se ele vier, eu aviso. Quando puder, volte.
 Às vezes, à noite, ela ia a pé até o mar.
 A banda tocou um *medley* e foi embora.
+A maioria das pessoas foram embora cedo.
+As casas da ladeira estavam fechadas e a porta da rua batia.
+O dono das terras chegou.
 A maioria das pessoas foi embora antes da chuva.
 — Deixa comigo — ela respondeu, se virando e fechando a janela — Amanhã eu resolvo.
 Maria, vem cá. Maria, disse ele, vem cá.

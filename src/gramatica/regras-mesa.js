@@ -100,7 +100,7 @@ export function regrasMesa (M, f, fim) {
         const nome = pl ? /^NC.P/ : /^NC.S/; let j = k + 1
         if (tem(k, nome) && !tem(k, pl ? /^NC.[SN]/ : /^NC.[PN]/)) {
           if (/^(?:dele|dela|deles|delas|aqui|ali|lá)$/.test(w(j))) j++
-          else if (/^(?:de|do|da)$/.test(w(j)) && tk[j + 1] && tem(j + 1, /^N..?[SP]/) && !tem(j + 1, /^V/) && !tk[j + 1].t.includes('-')) j += 2
+          else if (/^(?:de|d[oa]s?)$/.test(w(j)) && tk[j + 1] && tem(j + 1, /^N..?[SPN]/) && (w(j) !== 'de' || !tem(j + 1, /^V/)) && !tk[j + 1].t.includes('-')) j += 2
           else if (so(j, pl ? /^A..[MFC]P/ : /^A..[MFC]S/)) j++
           while (/^(?:se|não|já|me|te|lhe|nunca|também|só|ainda|sempre)$/.test(w(j))) j++
           const cole = /^(?:maioria|minoria|metade|parte|gente|casal|grupo|bando|par|dupla|resto|maior|série|multidão|turma|pessoal|número|dúzia|centena|milhar|monte|porção|quantidade|trio)$/.test(w(k)), tempo = /^(?:anos|dias|horas|meses|semanas|minutos|segundos|vezes|metros|quilômetros|reais)$/.test(w(k))

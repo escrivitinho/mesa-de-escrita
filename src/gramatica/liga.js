@@ -1,6 +1,6 @@
 // Ponte entre a tela Revisão (index.html) e o revisor, que só é carregado quando a aba Gramática é aberta.
 // VERSAO_DADOS: aumentar sempre que os arquivos de public/gramatica/ mudarem, porque o aparelho guarda cópia deles.
-const VERSAO_DADOS = 1
+const VERSAO_DADOS = 2
 let w = null, n = 0
 window.GRAM = {
   pede (cenas, nomes, ouve) {
