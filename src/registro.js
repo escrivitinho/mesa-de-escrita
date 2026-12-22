@@ -1,4 +1,4 @@
-// Registro de atualizações da Mesa. É a única lista: aparece em Seus projetos e em Ajustes > Novidades.
+// Registro de atualizações da Mesa. É a única lista: aparece em Seus projetos > Atualizações e em Ajustes > Novidades.
 // A cada mudança que quem escreve percebe, acrescente uma linha no começo do dia (dia do Brasil), o mais novo em cima:
 // [título curto, o que mudou] ou [título, o que mudou, 1] quando for correção de defeito.
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
@@ -6,7 +6,7 @@ export const REGISTRO = [
   ['2026-12-22', [
     ['Cena anterior e próxima cena', 'Dois botões nas pontas da barra do editor levam à cena vizinha e passam direto de um capítulo para o outro. Funcionam também no modo Ler e no Foco.'],
     ['Seus projetos a um toque', 'O menu ganhou o botão Seus projetos, que também fica no topo da tela no celular. No Início, Esc leva para lá.'],
-    ['Registro de atualizações', 'Tudo o que mudou na Mesa desde o primeiro dia, dia por dia, no fim da tela Seus projetos e em Ajustes > Novidades.'],
+    ['Registro de atualizações', 'Tudo o que mudou na Mesa desde o primeiro dia, dia por dia, numa página própria. O botão Atualizações fica em Seus projetos.'],
     ['Hoje alinhado no Início', 'O quadro Hoje fica alinhado ao bloco Continuar e, em janela reduzida, vai para cima dele.'],
     ['Revisão abre na Gramática', 'O item Revisão do menu abre direto na aba Gramática. A aba Números passou a se chamar Análise.'],
     ['Página Sinopse', 'O Plano ganhou uma página para premissa, tema e sinopse. Numa série, cada livro tem a sua. Dá para copiar cada texto com um toque, e eles saem também no contorno.'],
