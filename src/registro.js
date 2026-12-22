@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-22', [
+    ['Ler a cena e marcar', 'Botão na janela Detalhes da cena que lê o que já está escrito e marca os personagens citados. O lugar é preenchido se estiver vazio e o texto citar só um; com mais de um, você escolhe. Dá para desfazer.'],
     ['Horário da cena no Plano', 'Os cartões do Quadro e as linhas da Lista mostram o horário ao lado da data, quando a cena tem um.'],
     ['Nova cena a partir da última', 'Na última cena do projeto, o botão Próxima vira Nova cena. Uma janela pergunta em qual capítulo ela entra e deixa criar um capítulo novo.'],
     ['Cena anterior e próxima cena', 'Dois botões nas pontas da barra do editor levam à cena vizinha e passam direto de um capítulo para o outro. Funcionam também no modo Ler e no Foco.'],
