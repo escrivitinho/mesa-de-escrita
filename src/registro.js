@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-22', [
+    ['Horário da cena no Plano', 'Os cartões do Quadro e as linhas da Lista mostram o horário ao lado da data, quando a cena tem um.'],
     ['Nova cena a partir da última', 'Na última cena do projeto, o botão Próxima vira Nova cena. Uma janela pergunta em qual capítulo ela entra e deixa criar um capítulo novo.'],
     ['Cena anterior e próxima cena', 'Dois botões nas pontas da barra do editor levam à cena vizinha e passam direto de um capítulo para o outro. Funcionam também no modo Ler e no Foco.'],
     ['Seus projetos a um toque', 'O menu ganhou o botão Seus projetos, que também fica no topo da tela no celular. No Início, Esc leva para lá.'],
