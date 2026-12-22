@@ -1,6 +1,6 @@
 # Mesa de escrita
 
-Programa de escrita de romances em português: cenas, fichas com mudanças por cena, linha do tempo, cânone (contradições, regras e fios), revisão e metas.
+Programa de escrita de romances em português: cenas, fichas com mudanças por livro, por parte e por cena, linha do tempo, cânone (contradições, regras e fios), revisão e metas.
 
 - Front: página única em HTML e JavaScript (`index.html`), empacotada com Vite.
 - Login e nuvem: Supabase (tabela `mesa_livros`, com RLS: cada conta só lê os próprios livros). Código em `src/nuvem.js`.
