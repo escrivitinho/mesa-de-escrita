@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-22', [
+    ['Cena anterior e próxima cena', 'Dois botões nas pontas da barra do editor levam à cena vizinha e passam direto de um capítulo para o outro. Funcionam também no modo Ler e no Foco.'],
     ['Seus projetos a um toque', 'O menu ganhou o botão Seus projetos, que também fica no topo da tela no celular. No Início, Esc leva para lá.'],
     ['Registro de atualizações', 'Tudo o que mudou na Mesa desde o primeiro dia, dia por dia, no fim da tela Seus projetos e em Ajustes > Novidades.'],
     ['Hoje alinhado no Início', 'O quadro Hoje fica alinhado ao bloco Continuar e, em janela reduzida, vai para cima dele.'],
