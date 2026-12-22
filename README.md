@@ -7,6 +7,7 @@ Programa de escrita de romances em português: cenas, fichas com mudanças por l
 - Fotos das fichas e capas: tabela `mesa_imagens` (RLS, só a própria conta), fora do livro, que guarda só `img:<sha256>`. O aparelho mantém uma cópia temporária das já vistas (IndexedDB). Backup, cópia no Drive e ePub levam as imagens dentro. Código em `src/imagens.js`.
 - Mapa astral dos personagens: calculado no aparelho com `astronomy-engine` (`src/mapa-astral.js`), sem serviço externo. A lista de cidades (`src/cidades.js`, IBGE e GeoNames, CC BY 4.0) é gerada por `scripts/gera-cidades.mjs`.
 - Revisão gramatical (Revisão > Gramática): roda no aparelho, numa tarefa separada, sem IA e sem enviar o texto (`src/gramatica/`). Usa as regras e os dicionários do [LanguageTool](https://languagetool.org) (LGPL 2.1, `public/gramatica/LICENCA.txt`), convertidos por `scripts/gramatica/`, mais regras próprias em `src/gramatica/regras-mesa.js`. Conferência: `node scripts/gramatica/confere.mjs`. Ao mudar arquivos de `public/gramatica/`, aumente `VERSAO_DADOS` em `src/gramatica/liga.js`.
+- Registro de atualizações (Seus projetos e Ajustes > Novidades): lista única em `src/registro.js`. Toda mudança visível ganha uma linha ali.
 - Funciona sem internet (service worker em `public/sw.js`) e pode ser instalada como app.
 - Hospedagem: Vercel. Build `npm run build`, saída `dist`.
 
