@@ -349,7 +349,7 @@ async function projetos (inicio) {
 }
 function desenha (box, lista, inicio, lixo = []) {
   const atual = M.dados()
-  box.innerHTML = `<div class="pj"><div class="pjt"><span class="logo" aria-hidden="true">M</span><div class="grow"><h2>Seus projetos</h2><p class="m">${escH(M.email || '')}</p></div>${meta.id ? '<button data-pj="fechar" aria-label="Fechar">✕</button>' : ''}</div>
+  box.innerHTML = `<div class="pj"><div class="pjt"><img class="logo" src="/icone-mesa.svg" alt=""><div class="grow"><h2>Seus projetos</h2><p class="m">${escH(M.email || '')}</p></div>${meta.id ? '<button data-pj="fechar" aria-label="Fechar">✕</button>' : ''}</div>
   ${lista ? '' : `<p class="av" style="padding:10px 12px;border-radius:10px">Sem internet. Dá para continuar no projeto que está neste aparelho${atual?.titulo ? `, "${escH(atual.titulo)}"` : ''}; a lista volta quando a conexão voltar.</p>`}
   <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"${p.capa && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.capa) ? ` style="background:url('${p.capa}') center/cover"` : ''}></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" aria-label="Mandar ${escH(p.titulo)} para a lixeira">Apagar</button></div>`).join('')}
   ${lista ? '<button class="pjc pjn" data-pj="novo"><span>+</span>Novo projeto</button>' : ''}</div>
