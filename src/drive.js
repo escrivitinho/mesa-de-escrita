@@ -153,12 +153,13 @@ export function iniciaDrive ({ sb, M, projetoId }) {
     if (!user || (st.uid && st.uid !== user.id)) return
     if (!forcar && Date.now() - ((st.ult || {})[proj] || 0) < INTERVALO) return
     const d = M.dados()
-    const json = JSON.stringify({ app: 'mesa-de-escrita', versao: 1, em: new Date().toISOString(), livro: d, ajustes: M.ajustes?.() }, null, 1)
     const h = assinatura(JSON.stringify(d))
     if (!forcar && (st.hash || {})[proj] === h) return
     copiando = true
     msg('Copiando para o Google Drive…')
     try {
+      const { livro } = await M.completo(d) // com as imagens dentro, para o arquivo valer sozinho
+      const json = JSON.stringify({ app: 'mesa-de-escrita', versao: 1, em: new Date().toISOString(), livro, ajustes: M.ajustes?.() }, null, 1)
       if (!(await existe(st.raiz))) st.raiz = await pasta('Mesa de escrita')
       st.pastas = st.pastas || {}
       const nome = nomeArq(d.titulo)
