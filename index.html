@@ -845,12 +845,12 @@ function infoH(c){const L=F(c.lug),P=F(c.pov),dt_=[c.data?longa(c.data):'',qd(c)
  ${fal.length?`<button class="ldF" data-a="det">Falta preencher: ${fal.length>1?fal.slice(0,-1).join(', ')+' e '+fal.at(-1):fal[0]}</button>`:''}`}
 function detR(){const c=C(U.c),e=$('dc');if(!c||(U.dq?U.v!='Plano'||U.dq.c!=U.c:U.v!='Escrever'))return detX();const y=e.scrollTop;$('dcF').innerHTML=detH(c);e.hidden=false;$('app').inert=true;e.scrollTop=y}
 // U.dq: janela aberta pelo cartão do Quadro. A cena do cartão vira a atual só enquanto a janela está aberta; ao fechar volta a que estava sendo escrita.
-function detX(){if(U.dq){if(C(U.dq.ant))U.c=U.dq.ant;U.dq=null}U.dc=false;U.nv='';U.quQ='';U.cp=null;$('dc').hidden=true;$('app').inert=false}
+function detX(){if(U.dq){if(C(U.dq.ant))U.c=U.dq.ant;U.dq=null}U.dc=false;U.nv='';U.quQ='';U.cp=U.le=null;$('dc').hidden=true;$('app').inert=false}
 // Fecha pelo Esc antes dos outros atalhos; com a busca aberta por cima, ou criando ficha nova, quem responde é ela.
 document.addEventListener('keydown',e=>{if(e.key!='Escape'||!U.dc||e.isComposing||!$('ir').hidden||!$('sub').hidden||e.target.id=='nvN')return;e.preventDefault();e.stopImmediatePropagation();if(e.target.id=='quQ'&&e.target.value){U.quQ=e.target.value='';$('quL').innerHTML=quemL(C(U.c));return}U.nv?act.nvX():act.detF()},true);
 function detH(c){
  const op=(l,v)=>l.map(([a,b])=>`<option value="${a}"${a==v?' selected':''}>${esc(b)}</option>`).join('');
- return`<button class="dcx" data-a="detF" title="Fechar (Esc)" aria-label="Fechar">×</button><p class="lado-t" id="dcT">Detalhes da cena</p><label class="dcn">Nome da cena<input id="cTit" value="${esc(c.tit)}" placeholder="Sem título" autocomplete="off"></label>${cpH(c)}
+ return`<button class="dcx" data-a="detF" title="Fechar (Esc)" aria-label="Fechar">×</button><p class="lado-t" id="dcT">Detalhes da cena</p><label class="dcn">Nome da cena<input id="cTit" value="${esc(c.tit)}" placeholder="Sem título" autocomplete="off"></label>${leH(c)}${cpH(c)}
  <div class="ldm ld3"><label>Data<input type="date" id="cData" data-c="${c.id}" value="${c.data||''}"></label><label>Horário<input type="time" id="cHora" data-c="${c.id}" value="${c.hora||''}"></label><label>Estado<select id="cSt">${op(Object.entries(ST),c.st)}</select></label></div><div class="ldm"><label>Lugar<select id="cLug">${op([['','Não definido'],...lugOrd().map(({f})=>[f.id,lugN(f)]),['+','+ Novo lugar…']],c.lug)}</select></label><label>Ponto de vista<select id="cPov">${op([['','Narrador'],...gpP().map(f=>[f.id,nE(f)]),['+','+ Novo personagem…']],c.pov)}</select></label>${U.nv=='l'?nvH('l'):''}${U.nv=='pov'?nvH('pov'):''}</div>
  <div id="ldQ">${quemH(c)}</div>
  <label class="ldb">Resumo<textarea id="cRes" rows="2" placeholder="Uma ou duas frases sobre a cena">${esc(c.res)}</textarea></label>
@@ -888,6 +888,30 @@ function cpFaz(c,tudo){const a=cpAntes(c);if(!a)return;const foto=()=>Object.fro
  const ne=a.tags.filter(x=>!c.tags.includes(x));if(ne.length){c.tags=[...c.tags,...ne];veio.push(ne.length==1?'1 etiqueta':ne.length+' etiquetas')}
  const v=U.cp?.c==c.id?U.cp:null;
  U.cp={c:c.id,fica,de:veio.length?(tudo&&v?.de)||de:v?.de||null,dep:veio.length?foto():v?.dep,t:(veio.length?`Veio da cena anterior: ${lisE(veio)}.`:fica.length?'O resto já estava igual.':'Não há nada novo para copiar.')+(fica.length?` Já estava preenchido e não mudou: ${lisE(fica)}.`:'')};return veio.length}
+// Ler o texto da cena: marca os personagens citados e preenche o lugar se estiver vazio e só houver um possível. Lugar citado nem sempre é onde a
+// cena acontece, então com mais de um, ou com o lugar já preenchido, a escolha fica com quem escreve. Quem foi tirado da cena (c.fora) só volta por toque.
+// lugCit: o mais específico de cada lugar citado. solto: espaço ou ambiente escrito com minúscula ("na cozinha"), que é só sugestão.
+function lugCit(c){const ls=D.fichas.filter(f=>f.t=='l'),n=(f,i)=>{const r=alReg(f);return r?(c.txt.match(i?new RegExp(r.source,'giu'):r)||[]).length:0},L=[];
+ for(const f of ls){const q=n(f);if(q)L.push({f,q});else if(f.em){const w=n(f,1);if(w)L.push({f,q:w,solto:true})}}
+ const raiz=f=>(lugCam(f)[0]||f).id,cl=F(c.lug),perto=x=>lugCam(x.f).some(p=>L.some(y=>!y.solto&&y.f==p))||!!cl&&raiz(cl)==raiz(x.f),ns=x=>x.f.al.split(',').map(sx).filter(Boolean);
+ // Mesmo nome em lugares diferentes (duas cozinhas): vale a que fica num lugar citado ou no lugar da cena.
+ const M=L.filter(x=>perto(x)||!L.some(y=>y!=x&&perto(y)&&ns(y).some(z=>ns(x).includes(z))));
+ return M.filter(x=>!M.some(y=>y!=x&&(x.solto||!y.solto)&&lugDentro(y.f.id,x.f.id))).sort((a,b)=>!!a.solto-!!b.solto||perto(b)-perto(a)||b.q-a.q)}
+function leFaz(c){U.cp=null;if(!c.txt.trim())return U.le={c:c.id,t:'Esta cena ainda não tem texto para ler.',pes:[],fora:[],ops:[]};
+ const ci=D.fichas.filter(f=>f.t=='p'&&!f.novo&&citado(f,c)),fora=ci.filter(f=>!c.pres.includes(f.id)&&c.fora?.includes(f.id)),pes=ci.filter(f=>!c.pres.includes(f.id)&&!fora.includes(f)),lug0=F(c.lug)?c.lug:'',
+  lc=lugCit(c),ce=lc.filter(x=>!x.solto),so=!lug0&&ce.length==1?ce[0].f:null;
+ for(const f of pes){c.pres.push(f.id);T.cit?.c==c&&T.cit.ids.add(f.id)}
+ if(so)c.lug=so.id;
+ const at=c.lug,ops=lc.filter(x=>x.f.id!=at&&!(at&&lugDentro(at,x.f.id))).slice(0,8).map(x=>x.f.id);
+ const t=[pes.length?`${pes.length>1?'Entraram':'Entrou'} na cena: ${lisE(porN(pes).map(nE))}.`:ci.length>fora.length?'Os personagens citados no texto já estavam na cena.':fora.length?'':'Nenhum personagem das fichas é citado no texto.',
+  so?`Lugar: ${lugN(so)}.`:lug0&&lc.length&&!ops.length?'O lugar já estava certo.':!lc.length?'Nenhum lugar das fichas é citado no texto.':''].filter(Boolean).join(' ');
+ U.le={c:c.id,t,pes:pes.map(f=>f.id),fora:fora.map(f=>f.id),lug0,so:so?.id||'',ops:ops.length&&at?[at,...ops]:ops};return pes.length||so}
+function leH(c){const m=U.le?.c==c.id?U.le:null,fo=m?porId(m.fora.filter(i=>!c.pres.includes(i))):[],op=m?m.ops.map(F).filter(Boolean):[],
+  dz=m&&(m.pes.some(i=>c.pres.includes(i))||m.so&&c.lug==m.so);
+ return`<div class="cpA"><button data-a="leCena" title="Marca os personagens e o lugar citados no texto da cena">Ler a cena e marcar</button><small class="m">Personagens e lugar citados no texto</small></div><div role="status">${m?`<div class="cpM">${m.t?`<p>${esc(m.t)}</p>`:''}
+ ${fo.length?`<p class="ldl">Citados no texto, mas você tirou da cena</p><div class="row ldc">${fo.map(f=>`<button class="chip" data-a="lePes" data-i="${f.id}">+ ${esc(nE(f))}</button>`).join('')}</div>`:''}
+ ${op.length?`<p class="ldl">${m.lug0||m.so?'O texto também cita outros lugares. Onde a cena acontece?':op.length>1?'O texto cita mais de um lugar. Onde a cena acontece?':'A cena acontece aqui?'}</p><div class="row ldc" role="group" aria-label="Lugar da cena">${op.map(f=>`<button class="chip" data-a="leLug" data-i="${f.id}" aria-pressed="${c.lug==f.id}">${esc(lugN(f))}</button>`).join('')}</div>`:''}
+ ${dz?'<div class="row"><button data-a="leDesf">Desfazer</button></div>':''}</div>`:''}</div>`}
 // Criar lugar ou personagem sem sair da cena: só o nome; o resto da ficha fica para depois, no Compêndio.
 function nvH(k){return`<div class="ldt nvl"><label>${k=='l'?'Nome do lugar':'Nome do personagem'}<input id="nvN" autocomplete="off" data-k="${k}"></label>${k=='l'&&lugFilhos('').length?`<label>Fica dentro de<select id="nvE"><option value="">Nenhum, é um lugar principal</option>${lugOrd().filter(x=>x.nv<2).map(({f})=>`<option value="${f.id}">${esc(lugN(f))}</option>`).join('')}</select></label>`:''}<div class="row"><button class="p" data-a="nvOk">Criar</button><button data-a="nvX">Cancelar</button></div></div>`}
 // em: lugar que vai conter o novo. O mesmo nome pode existir em lugares diferentes (duas cozinhas); um lugar solto com esse nome é levado para dentro.
@@ -1549,7 +1573,13 @@ const act={ver(i){U.pfQ='';if(i=='Lugares'||i=='Fichas'||i=='Objetos'||i=='Mundo
  det(){posG();U.fx=false;U.dc=true;lado();$('lado').classList.remove('on');$('dc').scrollTop=0;$('dcF').focus({preventScroll:true})},detF(i,d,b,e){if(b?.id=='dc'&&e.target!=b)return;const a=document.activeElement;if($('dc').contains(a))a.blur();const q=U.dq;detX();if(q)return qVolta(q);lado();posV()},
  // Mesma janela da tela de escrita, aberta sobre o Quadro. O texto da outra cena sai da tela escondida para nada ser gravado na cena errada.
  qEd(i){const c=C(i);if(!c)return;T.rec?.stop();$('folha').innerHTML='';U.dq={c:i,ant:U.c};U.c=i;act.det();if(novaVazia(c)){$('cTit').focus({preventScroll:true});$('cTit').select()}},
- cpAnt(t){const c=C(U.c);if(!c)return;const y=cpFaz(c,t=='tudo');if(y){save();topo();lista();chips();avCena()}lado();document.querySelector('#dc [data-a=cpAnt]')?.focus({preventScroll:true})},
+ leVe(q){save();topo();lista();chips();avCena();lado();(document.querySelector(`#dc ${q}`)||document.querySelector('#dc [data-a=leCena]'))?.focus({preventScroll:true})},
+ leCena(){const c=C(U.c);if(!c)return;leFaz(c);act.leVe('[data-a=leCena]')},
+ lePes(i){const c=C(U.c);if(!c)return;poePres(c,i);act.leVe('[data-a=lePes]')},
+ leLug(i){const c=C(U.c);if(!c||!F(i))return;c.lug=i;act.leVe(`[data-a=leLug][data-i="${i}"]`)},
+ // Quem sai pelo Desfazer conta como tirado à mão, para não voltar sozinho na próxima palavra digitada.
+ leDesf(){const c=C(U.c),m=U.le;if(!c||!m)return;const s=m.pes.filter(i=>c.pres.includes(i)&&c.pov!=i&&!c.mao?.includes(i));c.pres=c.pres.filter(i=>!s.includes(i));c.fora=[...new Set([...(c.fora||[]),...s])];if(m.so&&c.lug==m.so)c.lug=m.lug0;U.le=null;act.leVe('[data-a=leCena]')},
+ cpAnt(t){const c=C(U.c);if(!c)return;U.le=null;const y=cpFaz(c,t=='tudo');if(y){save();topo();lista();chips();avCena()}lado();document.querySelector('#dc [data-a=cpAnt]')?.focus({preventScroll:true})},
  // Desfaz só o que ainda está como a cópia deixou; campo mexido depois fica.
  cpDesf(){const c=C(U.c),m=U.cp;if(!c||!m?.de)return;for(const k of CPK)if(JSON.stringify(c[k])===m.dep[k])c[k]=m.de[k]===undefined?undefined:JSON.parse(m.de[k]);U.cp=null;save();topo();lista();chips();avCena();lado();document.querySelector('#dc [data-a=cpAnt]')?.focus({preventScroll:true})},
  detTr(){detX();U.pv='grade';act.ver('Plano')},pqT(){U.pq=!U.pq;ladoQ()},fm(){U.fm=!U.fm;cena()},
