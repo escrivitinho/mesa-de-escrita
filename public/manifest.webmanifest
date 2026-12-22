@@ -7,8 +7,8 @@
   "background_color": "#120d0a",
   "theme_color": "#120d0a",
   "icons": [
-    { "src": "/icone-luminaria-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icone-luminaria-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icone-luminaria-recorte-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icone-luminaria-v2-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icone-luminaria-v2-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icone-luminaria-v2-recorte-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
