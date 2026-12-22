@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { iniciaDrive } from './drive.js'
+import { iniciaImagens } from './imagens.js'
 
 const URL_SB = 'https://uhbfvodsujwuvlbypvrl.supabase.co'
 const CHAVE = 'sb_publishable_4VfUJjBuCKgNk1Pq2oRBQg_5bZhQBLO'
@@ -14,6 +15,8 @@ let timer = null
 let enviando = false
 let mudancas = 0 // conta as gravações, para notar o que mudou durante um envio
 const drive = iniciaDrive({ sb, M, projetoId: () => meta.id })
+const imagens = iniciaImagens({ sb, M, logado: () => !!usuario })
+M.imgEspera = (ids) => imagens.espera(ids)
 
 function ler () { try { return JSON.parse(localStorage.getItem(KM)) || {} } catch (e) { return {} } }
 function grava () { try { localStorage.setItem(KM, JSON.stringify(meta)) } catch (e) {} }
@@ -92,7 +95,7 @@ function prepConta () {
   const antigaDeOutro = meta.uid && meta.uid !== usuario.id
   meta = { uid: usuario.id, sujo: !antigaDeOutro && !vazio(M.dados()) }
   grava()
-  if (antigaDeOutro) M.usar(M.base())
+  if (antigaDeOutro) { M.usar(M.base()); imagens.limpa() }
 }
 
 async function sincronizar (forcar) {
@@ -106,6 +109,7 @@ async function sincronizar (forcar) {
     if (!meta.id && !meta.sujo && !forcar) { estado('Escolha um projeto'); return }
     const r = await puxa()
     if (!r) {
+      await passaImagens()
       const d = M.dados()
       const { data, error } = await sb.from('mesa_livros').insert({ titulo: d.titulo || 'Meu livro', dados: d }).select('id,versao').single()
       if (error) throw error
@@ -123,9 +127,11 @@ async function sincronizar (forcar) {
         Object.assign(meta, { id: l.id, versao: l.versao, sujo: false }); grava()
         M.usar(l.dados)
       }
-    } else if (meta.sujo || forcar) {
-      await envia()
+    } else {
+      await passaImagens()
+      if (meta.sujo || forcar) await envia()
     }
+    imagens.tenta()
     estado('Salvo na nuvem às ' + hora())
     fotoAuto()
     drive.copiar()
@@ -133,6 +139,19 @@ async function sincronizar (forcar) {
     console.warn(e)
     estado(meta.sujo ? 'Não consegui falar com a nuvem: salvo neste aparelho' : 'Não consegui falar com a nuvem')
   } finally { enviando = false }
+}
+
+// Fotos e capas que ainda estão dentro do livro vão para a tabela de imagens, e o livro fica só com a referência.
+// Só roda com o livro daqui em dia com a nuvem. Num livro antigo, com várias imagens, guarda antes uma cópia no Histórico.
+async function passaImagens () {
+  const d = M.dados(), id = meta.id, n = imagens.temInteira(d)
+  if (!n) return
+  if (id && n > 2 && !imagens.temRef(d)) {
+    try { await versaoSalvar('Antes de guardar as imagens fora do livro') } catch (e) { console.warn('imagens: sem cópia, fica para depois', e); return }
+  }
+  if (!await imagens.passa(d, () => M.dados() === d && meta.id === id)) return
+  mudancas++; meta.sujo = true; meta.soAj = false; grava()
+  M.regrava()
 }
 
 // O texto da nuvem é mais novo e aqui só mudaram as configurações: fica o texto da nuvem com as configurações daqui, sem perguntar nada.
@@ -171,12 +190,13 @@ function conflito (r) {
     if (!v) return
     box.remove()
     const l = await baixaLivro(r.id)
+    const fora = (await imagens.completo(v === 'nuvem' ? M.dados() : l.dados, true)).livro
     if (v === 'nuvem') {
-      salvaArquivo('mesa-versao-deste-aparelho', M.dados())
+      salvaArquivo('mesa-versao-deste-aparelho', fora)
       Object.assign(meta, { id: l.id, versao: l.versao, sujo: false }); grava()
       M.usar(l.dados)
     } else {
-      salvaArquivo('mesa-versao-da-nuvem', l.dados)
+      salvaArquivo('mesa-versao-da-nuvem', fora)
       Object.assign(meta, { id: l.id, versao: l.versao, sujo: true }); grava()
     }
     enviando = false
@@ -258,6 +278,7 @@ M.sair = async () => {
   await sb.auth.signOut()
   M.largaGrava?.() // senão a gravação pendente devolveria o livro ao aparelho ao recarregar
   try { localStorage.removeItem('mesa-livro-1') } catch (e) {}
+  await imagens.limpa()
   meta = {}; grava()
   location.reload()
 }
@@ -276,12 +297,12 @@ sb.auth.onAuthStateChange(async (ev, sess) => {
     if (s) { const { error } = await sb.auth.updateUser({ password: s }); alert(error ? traduz(error) : 'Senha trocada.') }
   }
   const novo = sess?.user || null
-  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); projetos(true); drive.confere(novo.id) }
+  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); imagens.tenta(); projetos(true); drive.confere(novo.id) }
   if (!novo && ev === 'SIGNED_OUT') { usuario = null; telaEntrar() }
 })
 
 sb.auth.getSession().then(({ data: { session } }) => {
-  if (session?.user) { usuario = session.user; M.email = usuario.email; projetos(true); drive.confere(usuario.id) }
+  if (session?.user) { usuario = session.user; M.email = usuario.email; imagens.tenta(); projetos(true); drive.confere(usuario.id) }
   else if (!navigator.onLine && meta.uid) { estado('Sem internet: salvo neste aparelho') }
   else telaEntrar()
 })
@@ -366,11 +387,12 @@ async function projetos (inicio) {
     desenha(box, lista, inicio, lixo)
   } finally { abrindoLista = false }
 }
+const capaP = (c) => { const u = M.imgU(c); return /^data:image\/(jpeg|gif);base64,[A-Za-z0-9+/=]+(#[0-9a-f]{64})?$/.test(u) ? ` style="background:url('${u}') center/cover"` : '' }
 function desenha (box, lista, inicio, lixo = []) {
   const atual = M.dados()
   box.innerHTML = `<div class="pj"><div class="pjt"><img class="logo" src="/icone-luminaria-v2.svg" alt=""><div class="grow"><h2>Seus projetos</h2><p class="m">${escH(M.email || '')}</p></div>${meta.id ? '<button data-pj="fechar" aria-label="Fechar">✕</button>' : ''}</div>
   ${lista ? '' : `<p class="av" style="padding:10px 12px;border-radius:10px">Sem internet. Dá para continuar no projeto que está neste aparelho${atual?.titulo ? `, "${escH(atual.titulo)}"` : ''}; a lista volta quando a conexão voltar.</p>`}
-  <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"${p.capa && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.capa) ? ` style="background:url('${p.capa}') center/cover"` : ''}></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" aria-label="Mandar ${escH(p.titulo)} para a lixeira">Apagar</button></div>`).join('')}
+  <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"${capaP(p.capa)}></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" aria-label="Mandar ${escH(p.titulo)} para a lixeira">Apagar</button></div>`).join('')}
   ${lista ? '<button class="pjc pjn" data-pj="novo"><span>+</span>Novo projeto</button>' : ''}</div>
   <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}<span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
   ${lixo.length ? `<details class="pjl"><summary>Lixeira (${lixo.length})</summary><p class="m">Projetos apagados ficam aqui até você restaurar ou apagar de vez.</p>${lixo.map((p) => `<div class="rg"><div><strong>${escH(p.titulo || 'Sem título')}</strong><br><small>Apagado ${quando(p.apagado_em)}</small></div><button data-pj="restaurar" data-id="${p.id}">Restaurar</button><button data-pj="apagar" data-id="${p.id}">Apagar de vez</button></div>`).join('')}</details>` : ''}
@@ -388,6 +410,7 @@ async function abrir (id) {
     M.usar(l.dados); M.ir?.('Inicio')
     $('projetos').hidden = true
     estado('Salvo na nuvem às ' + hora())
+    if (imagens.temInteira(l.dados)) setTimeout(() => sincronizar(), 1500)
   } catch (e) { console.warn(e); if (msg) msg.textContent = 'Não consegui abrir. Confira a internet e tente de novo.' }
 }
 async function criar (dados, aviso) {
@@ -401,6 +424,7 @@ async function criar (dados, aviso) {
     M.usar(dados); M.ir?.('Inicio')
     $('projetos').hidden = true
     estado('Salvo na nuvem às ' + hora())
+    if (imagens.temInteira(dados)) setTimeout(() => sincronizar(), 1500)
   } catch (e) { console.warn(e); if (msg) msg.textContent = 'Não consegui criar. Confira a internet e tente de novo.' }
 }
 let apagarConfirma = null
@@ -438,6 +462,7 @@ document.addEventListener('click', async (e) => {
     const msg = $('pjMsg')
     try {
       const l = await baixaLivro(id)
+      l.dados = (await imagens.completo(l.dados)).livro // o arquivo vai com as imagens dentro
       salvaArquivo('backup-antes-de-apagar-' + (l.dados?.titulo || 'projeto').replace(/[^\w\u00C0-\u017F-]+/g, '-').slice(0, 40), l.dados)
       const { error } = await sb.from('mesa_livros').delete().eq('id', id)
       if (error) throw error
