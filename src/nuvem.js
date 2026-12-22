@@ -8,10 +8,11 @@ const sb = createClient(URL_SB, CHAVE, { auth: { persistSession: true, autoRefre
 const M = window.MESA
 const KM = 'mesa-nuvem'
 const $ = (i) => document.getElementById(i)
-let meta = ler() // {uid, id, versao, sujo}
+let meta = ler() // {uid, id, versao, sujo, soAj}; soAj = só as configurações do projeto mudaram desde o último envio
 let usuario = null
 let timer = null
 let enviando = false
+let mudancas = 0 // conta as gravações, para notar o que mudou durante um envio
 const drive = iniciaDrive({ sb, M, projetoId: () => meta.id })
 
 function ler () { try { return JSON.parse(localStorage.getItem(KM)) || {} } catch (e) { return {} } }
@@ -111,13 +112,17 @@ async function sincronizar (forcar) {
       Object.assign(meta, { id: data.id, versao: data.versao, sujo: false }); grava()
     } else if (r.id !== meta.id || r.versao > (meta.versao || 0)) {
       // a nuvem tem algo que este aparelho não tem
-      if (meta.sujo && !vazio(M.dados())) {
+      if (meta.sujo && meta.soAj) {
+        await juntaAjustes(r.id)
+        await envia()
+      } else if (meta.sujo && !vazio(M.dados())) {
         conflito(r)
         return
+      } else {
+        const l = await baixaLivro(r.id)
+        Object.assign(meta, { id: l.id, versao: l.versao, sujo: false }); grava()
+        M.usar(l.dados)
       }
-      const l = await baixaLivro(r.id)
-      Object.assign(meta, { id: l.id, versao: l.versao, sujo: false }); grava()
-      M.usar(l.dados)
     } else if (meta.sujo || forcar) {
       await envia()
     }
@@ -130,16 +135,26 @@ async function sincronizar (forcar) {
   } finally { enviando = false }
 }
 
+// O texto da nuvem é mais novo e aqui só mudaram as configurações: fica o texto da nuvem com as configurações daqui, sem perguntar nada.
+async function juntaAjustes (id) {
+  const l = await baixaLivro(id)
+  if (!meta.soAj) throw new Error('o texto mudou enquanto baixava')
+  l.dados.aj = M.dados().aj
+  Object.assign(meta, { id: l.id, versao: l.versao }); grava()
+  M.usar(l.dados)
+}
+
 async function envia () {
-  const d = M.dados()
+  const d = M.dados(), antes = mudancas
   const { data, error } = await sb.from('mesa_livros').update({ titulo: d.titulo || 'Meu livro', dados: d, versao: meta.versao + 1 }).eq('id', meta.id).eq('versao', meta.versao).select('versao')
   if (error) throw error
   if (!data.length) { // outro aparelho salvou antes
     const r = await puxa()
-    if (r) conflito(r)
+    if (r && !meta.soAj) conflito(r) // só configurações: a próxima sincronização junta as duas
     throw new Error('conflito')
   }
-  meta.versao = data[0].versao; meta.sujo = false; grava()
+  meta.versao = data[0].versao; meta.sujo = mudancas !== antes; grava()
+  if (meta.sujo) { clearTimeout(timer); timer = setTimeout(() => sincronizar(), 2500) }
 }
 
 function conflito (r) {
@@ -174,8 +189,11 @@ function salvaArquivo (nome, dados) {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000)
 }
 
-M.aoSalvar = () => {
+M.aoSalvar = (soAj) => {
   if (!usuario) return
+  if (soAj && !meta.id) return // sem projeto aberto, mexer nas configurações não cria um
+  mudancas++
+  meta.soAj = !!soAj && (!meta.sujo || !!meta.soAj)
   meta.sujo = true; grava()
   estado(navigator.onLine ? 'Salvando…' : 'Sem internet: salvo neste aparelho')
   clearTimeout(timer)
@@ -434,5 +452,6 @@ document.addEventListener('change', async (e) => {
   let o; try { o = JSON.parse(await x.text()) } catch (_) {}
   const d = o?.livro
   if (!d || !Array.isArray(d.cenas) || !Array.isArray(d.fichas)) { $('pjMsg').textContent = 'Esse arquivo não é um backup da Mesa de escrita.'; return }
+  if (!d.aj && o.ajustes) d.aj = M.ajDeBackup(o.ajustes)
   criar(d, 'Importando…')
 })
