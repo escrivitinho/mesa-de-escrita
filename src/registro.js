@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-23', [
+    ['Cargo que muda com o tempo', 'Quem começa recruta pode virar soldado no meio do livro. No Editar do cartão, escolha Desta cena em diante; na ficha, use Muda com o tempo, embaixo de Cargo. A mudança também pode valer a partir de uma data, para o que ainda não foi escrito.'],
     ['Nome, idade e cargo primeiro', 'Os cartões de personagem na tela de escrever começam pelo nome, pela idade e pelo cargo, e o resto vem depois. Na ficha, o campo Profissão ou estudo passou a se chamar Cargo, com o que você já tinha preenchido, e dá para mudar pelo próprio cartão.'],
   ]],
   ['2026-12-22', [

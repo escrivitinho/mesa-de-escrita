@@ -134,7 +134,7 @@ export const MANUAL = [
     ${ex('Os dois livros do exemplo podem ser lidos do começo ao fim.', 'Ler o exemplo', 'lrAbre')}`],
     ['nomes', 'Nomes no texto', `<p>Quando um nome do texto é igual ao de uma ficha, ele ganha cor e vira um atalho para ela. Personagens, lugares e objetos têm cores diferentes.</p>
     <h3>O que dá para fazer com um nome</h3>${ul(
-      '<strong>Parar o mouse</strong> em cima mostra um cartão com nome, idade, cargo e o resumo da ficha. O cargo é preenchido em Quem é, na ficha. No celular, toque no nome no modo Ler. O botão <strong>Editar</strong> do cartão muda os dados ali mesmo; numa série, você escolhe se vale para todos os livros ou só daquele em diante. Clicar fora guarda, Cancelar descarta.',
+      '<strong>Parar o mouse</strong> em cima mostra um cartão com nome, idade, cargo e o resumo da ficha. O cargo é preenchido em Quem é, na ficha. No celular, toque no nome no modo Ler. O botão <strong>Editar</strong> do cartão muda os dados ali mesmo; numa série, você escolhe se vale para todos os livros ou só daquele em diante, e também pode mudar só daquela cena em diante. Clicar fora guarda, Cancelar descarta.',
       '<strong>Clicar</strong> abre a ficha ao lado do texto, do jeito que ela está naquela cena.')}
     <h3>Quais nomes são reconhecidos</h3><p>Nos personagens, valem o nome, o nome de exibição, os apelidos e, se a caixa estiver marcada, só o primeiro nome. Nos lugares e objetos, vale o que estiver em <strong>Como aparece no texto</strong>. Se quiser que “farol” com minúscula também conte, escreva as duas formas: Farol, farol. Acento diferente não impede o reconhecimento.</p>
     <h3>Quando a Mesa se engana</h3>${ul(
@@ -175,7 +175,7 @@ export const MANUAL = [
       '<strong>No livro:</strong> as cenas em que a pessoa está e onde é citada.')}
     <h3>Quando o personagem muda</h3><p>Há dois jeitos, e eles podem ser usados juntos.</p>${ul(
       '<strong>Como é em cada livro</strong>, acima de Anotações: escolha o livro ou a parte e mude os campos. O que você não mudar continua igual.',
-      '<strong>Como muda ao longo da história:</strong> para o que muda numa cena certa. Acrescenta uma informação ou substitui um campo daquela cena em diante.')}
+      '<strong>Como muda ao longo da história:</strong> para o que muda numa cena certa. Acrescenta uma informação ou substitui um campo daquela cena em diante, ou a partir de uma data, se a cena ainda não existe. Para o cargo, há o atalho Muda com o tempo; no cartão do nome, use Editar e Desta cena em diante.')}
     <p>Ao lado do texto, a ficha mostra só o que já aconteceu até ali e diz quantas mudanças estão escondidas.</p>
     <h3>Sai da história?</h3><p>Em Na história, marque se a pessoa morre ou vai embora e em qual cena. Se ela aparecer depois, a Mesa avisa.</p>
     <h3>Achar alguém</h3><p>O campo em cima da lista aceita nome, apelido ou característica, como “olhos verdes” ou “engraçado”.</p>
