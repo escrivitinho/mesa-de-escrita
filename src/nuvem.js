@@ -3,6 +3,7 @@ import { iniciaDrive } from './drive.js'
 import { iniciaImagens } from './imagens.js'
 import { registroH } from './registro.js'
 import { iniciaFeedback } from './feedback.js'
+import { exemplo, capaExemplo } from './exemplo.js'
 
 const URL_SB = 'https://uhbfvodsujwuvlbypvrl.supabase.co'
 const CHAVE = 'sb_publishable_4VfUJjBuCKgNk1Pq2oRBQg_5bZhQBLO'
@@ -401,9 +402,10 @@ function desenha (box, lista, inicio, lixo = []) {
   const atual = M.dados()
   box.innerHTML = `<div class="pj"><div class="pjt"><img class="logo" src="/icone-luminaria-v2.svg" alt=""><div class="grow"><h2>Seus projetos</h2><p class="m">${escH(M.email || '')}</p></div>${meta.id ? '<button data-pj="fechar" aria-label="Fechar">✕</button>' : ''}</div>
   ${lista ? '' : `<p class="av" style="padding:10px 12px;border-radius:10px">Sem internet. Dá para continuar no projeto que está neste aparelho${atual?.titulo ? `, "${escH(atual.titulo)}"` : ''}; a lista volta quando a conexão voltar.</p>`}
+  ${lista && !lista.length ? '<div class="mnx"><p><strong>Primeira vez aqui?</strong> Abra o projeto de exemplo para ver a Mesa funcionando, com um passeio pelo manual. Ou comece direto pelo seu livro, em Novo projeto.</p><div class="row"><button class="p" data-pj="exemplo">Abrir o projeto de exemplo</button></div></div>' : ''}
   <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"${capaP(p.capa)}></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" aria-label="Mandar ${escH(p.titulo)} para a lixeira">Apagar</button></div>`).join('')}
   ${lista ? '<button class="pjc pjn" data-pj="novo"><span>+</span>Novo projeto</button>' : ''}</div>
-  <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}<button data-pj="log">Atualizações</button><button data-pj="feedback">Feedback</button><span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
+  <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}${lista?.length ? '<button data-pj="exemplo">Projeto de exemplo</button>' : ''}<button data-pj="log">Atualizações</button><button data-pj="feedback">Feedback</button><span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
   ${lixo.length ? `<details class="pjl"><summary>Lixeira (${lixo.length})</summary><p class="m">Projetos apagados ficam aqui até você restaurar ou apagar de vez.</p>${lixo.map((p) => `<div class="rg"><div><strong>${escH(p.titulo || 'Sem título')}</strong><br><small>Apagado ${quando(p.apagado_em)}</small></div><button data-pj="restaurar" data-id="${p.id}">Restaurar</button><button data-pj="apagar" data-id="${p.id}">Apagar de vez</button></div>`).join('')}</details>` : ''}
   <p class="m" id="pjMsg" role="status" style="margin-top:10px"></p></div>
   <div class="pj" id="pjLog" hidden><div class="pjt"><button data-pj="voltar">← Seus projetos</button><h2 class="grow">Atualizações da Mesa</h2></div>${registroH()}</div>`
@@ -428,6 +430,7 @@ async function criar (dados, aviso) {
   if (msg) msg.textContent = aviso || 'Criando…'
   try {
     if (meta.sujo && meta.id) await sincronizar()
+    if (meta.sujo && meta.id) { if (msg) msg.textContent = 'O projeto aberto ainda não foi salvo na nuvem. Tente de novo em instantes.'; return }
     const { data, error } = await sb.from('mesa_livros').insert({ titulo: dados.titulo || 'Novo projeto', dados }).select('id,versao').single()
     if (error) throw error
     meta = { uid: usuario.id, id: data.id, versao: data.versao, sujo: false }; grava()
@@ -436,6 +439,18 @@ async function criar (dados, aviso) {
     estado('Salvo na nuvem às ' + hora())
     if (imagens.temInteira(dados)) setTimeout(() => sincronizar(), 1500)
   } catch (e) { console.warn(e); if (msg) msg.textContent = 'Não consegui criar. Confira a internet e tente de novo.' }
+}
+// Projeto de exemplo (src/exemplo.js): um por conta. Abre o que já existe ou cria. Devolve '' quando abriu, ou o motivo de não ter aberto.
+M.exemploNovo = () => { const d = exemplo(); d.capaImg = capaExemplo(); return d }
+M.exemplo = async () => {
+  if (!usuario) return 'Entre na sua conta para abrir o exemplo.'
+  if (!navigator.onLine) return 'O exemplo precisa de internet para abrir. Tente de novo quando a conexão voltar.'
+  try {
+    const { data, error } = await sb.from('mesa_livros').select('id').eq('dados->>exemplo', '1').is('apagado_em', null).order('atualizado_em', { ascending: false }).limit(1)
+    if (error) throw error
+    if (data.length) await abrir(data[0].id); else await criar(M.exemploNovo(), 'Preparando o exemplo…')
+  } catch (e) { console.warn('exemplo', e) }
+  return M.dados()?.exemplo ? '' : meta.sujo && meta.id ? 'O projeto aberto ainda não foi salvo na nuvem. Tente de novo em instantes.' : 'Não consegui abrir o exemplo. Confira a internet e tente de novo.'
 }
 let apagarConfirma = null
 document.addEventListener('click', async (e) => {
@@ -451,6 +466,12 @@ document.addEventListener('click', async (e) => {
   }
   if (a === 'feedback') return M.feedback()
   if (a === 'abrir') return abrir(id)
+  if (a === 'exemplo') {
+    b.disabled = true; $('pjMsg').textContent = 'Abrindo o exemplo…'
+    const er = await M.exemplo()
+    if (er) { b.disabled = false; if ($('pjMsg')) $('pjMsg').textContent = er }
+    return
+  }
   if (a === 'sair') return M.sair()
   if (a === 'novo') {
     const t = prompt('Nome do projeto:', 'Novo projeto')
