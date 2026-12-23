@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-22', [
+    ['Aba Estilo na Revisão', 'Conta os advérbios em -mente por cena, mostra os mais repetidos e avisa quando três ou mais se juntam na narração do mesmo parágrafo. Também aponta palavras repetidas a poucas linhas de distância. As falas ficam fora dos avisos, e nada ali é tratado como erro.'],
     ['Capa direto no Início', 'Cada livro da série ganhou no Início o botão Enviar capa, que vira Trocar capa quando já há uma. No projeto de um livro só, ele fica no bloco Continuar. O caminho antigo, em Publicar › Capa e lombada, segue valendo.'],
     ['Livros da série no Início', 'No lugar de Sua estante, o Início mostra os livros do projeto aberto, cada um com sua capa e suas palavras. Tocar num livro continua na última cena que você alterou nele ou cria a primeira, se ele estiver vazio. Os outros projetos ficam só em Seus projetos.'],
     ['Avisos de presença mais certeiros', 'O aviso de sumiço segue o papel da ficha. Protagonista e antagonista avisam quando somem; coadjuvante, só quando não volta mais; secundário e mencionado podem aparecer uma vez só. Saiu o aviso que contava cena por cena, e quem é só mencionado não conta para cena cheia. Dá para mudar a regra de cada personagem no próprio aviso ou na ficha.'],
