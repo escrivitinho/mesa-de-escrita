@@ -662,11 +662,14 @@ function esmaece(){if(!AJ.ed.esmaecer)return;document.body.classList.add('digita
 let AC;function clique(){try{AC??=new AudioContext();const b=AC.createBuffer(1,Math.floor(AC.sampleRate*.03),AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,5);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.22;s.buffer=b;s.connect(g).connect(AC.destination);s.start()}catch(e){}}
 const ACENTO={nao:'não',voce:'você',voces:'vocês',acao:'ação',possivel:'possível',impossivel:'impossível',derrepente:'de repente',seje:'seja',entao:'então',tambem:'também',ate:'até',ninguem:'ninguém',alguem:'alguém',porem:'porém',mae:'mãe',irmao:'irmão',sao:'são',coracao:'coração',agua:'água',ultimo:'último',ultima:'última',proximo:'próximo',proxima:'próxima',historia:'história',musica:'música',rapido:'rápido',ja:'já'};
 const capa=(w,n)=>w[0]==w[0].toUpperCase()&&w[0]!=w[0].toLowerCase()?n[0].toUpperCase()+n.slice(1):n;
+// Travessão no trecho a-b: põe um espaço antes quando falta e não dobra o que já vem depois. No começo do parágrafo e logo depois de abrir
+// parêntese ou aspas não vai espaço; as marcas escondidas (negrito, alinhamento) não contam. Devolve o texto posto e o espaço absorvido.
+function poeTrav(t,a,b){const l=t.value.slice(0,a).split('\n').pop().replace(AL,'').replace(/(?:\*+|\+\+|==|\u2060)+$/,''),x=(!l||/[\s(\[“‘«]$/.test(l)?'':' ')+'— ',e=t.value[b]==' '?' ':'';t.setRangeText(x,a,b+e.length,'end');return[x,e]}
 function corrige(t,ch){if(!ch||ch.length!=1)return;const p=t.selectionStart;if(p!=t.selectionEnd||t.value[p-1]!=ch)return;const s=t.value.slice(0,p-1),A=AJ.ed,fx=(a,b)=>{T.fix={p:t.selectionStart,a,b}};
  if(A.aspas&&ch=='"'){const o=!s||/[\s(\[—-]$/.test(s),q=o?'“':'”';t.setRangeText(q,p-1,p,'end');return fx('"',q)}
  // O travessão já vem com espaço: outro espaço digitado logo depois é ignorado.
  if(ch==' '&&s.endsWith('— ')){t.setRangeText('',p-1,p,'end');return}
- if(A.travessao!==false&&ch=='-'&&s.endsWith('-')){t.setRangeText('— ',p-2,p,'end');return fx('--','— ')}
+ if(A.travessao!==false&&ch=='-'&&s.endsWith('-')){const[x,e]=poeTrav(t,p-2,p);return fx('--'+e,x)}
  if(A.aspas&&ch=='.'&&s.endsWith('..')){t.setRangeText('…',p-3,p,'end');return fx('...','…')}
  if(A.espacos&&ch==' '&&/\p{L}[ ]$/u.test(s)){t.setRangeText('',p-1,p,'end');return fx(' ','')}
  if(A.espacos&&/[,.;:!?]/.test(ch)&&/\p{L} $/u.test(s)){t.setRangeText(ch,p-2,p,'end');return fx(' '+ch,ch)}
@@ -794,7 +797,7 @@ function tecla(e){const t=e.target,f=T.fix;if(e.key!='Backspace')T.fix=null;
  if(e.key=='Backspace'&&f){T.fix=null;const p=t.selectionStart;if(p==t.selectionEnd&&p==f.p&&t.value.slice(p-f.b.length,p)==f.b){e.preventDefault();t.setRangeText(f.a,p-f.b.length,p,'end');sync();sinal('Correção desfeita');return true}}
  if(e.key=='Tab'&&AJ.ed.completar&&!e.shiftKey&&!e.ctrlKey&&!e.altKey){const p=t.selectionStart,m=t.value.slice(0,p).match(/\p{L}{2,}$/u);if(m){const w=m[0],o=Object.keys(nomesT()).filter(n=>sx(n).startsWith(sx(w))&&n.length>w.length).sort((a,b)=>a.length-b.length)[0];if(o){e.preventDefault();t.setRangeText(o.slice(w.length),p,p,'end');sync();return true}}}
  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.code=='KeyI'||e.code=='KeyB'||e.code=='KeyU')){e.preventDefault();envolve(t,e.code=='KeyB'?'**':e.code=='KeyU'?'++':'*');return true}
- if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key=='3'||e.code=='Digit3')){e.preventDefault();t.setRangeText('— ',t.selectionStart,t.selectionEnd,'end');sync();return true}
+ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key=='3'||e.code=='Digit3')){e.preventDefault();poeTrav(t,t.selectionStart,t.selectionEnd);sync();return true}
  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()=='m'){e.preventDefault();act.marca();return true}
  if(AJ.ed.som&&(e.key.length==1||e.key=='Enter'||e.key=='Backspace'))clique();return false}
 function topo(){const n=avisos().length,poe=(i,h)=>{const e=$(i);if(e._h!==h)e.innerHTML=e._h=h};poe('nav',ABAS.filter(abaOk).map(([k,t])=>`<button data-a="ver" data-i="${k}" aria-current="${k=='Plano'?U.v=='Plano'||U.v=='Tempo':k=='Compendio'?U.v=='Fichas':k=='Revisao'?U.v=='Revisao'||U.v=='Canone':U.v==k}" title="${t}">${svg(k)}<span>${t}</span>${k=='Revisao'&&n&&AJ.partes.canone?`<b>${n}</b>`:''}</button>`).join(''));

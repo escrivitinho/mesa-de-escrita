@@ -27,7 +27,9 @@ A moça se «surpreendeu a ver» o mar.
 «Minha mão» disse que ia chover.
 — Vou resolver «uma dúvidas» na rua.
 — Não sei «oque» fazer — ele disse.
-Vamos «se» encontrar amanhã.`.split('\n')
+Vamos «se» encontrar amanhã.
+— Vou sair agora«—» ele disse.
+A casa«—»velha e triste — caiu.`.split('\n')
 const CERTAS = `— Tu assinou o papel, foi? — Zuleiko perguntou.
 — Cê chegou agora? Tô indo praí, painho.
 — Os menino tudo foi pra praia, véi.
@@ -42,7 +44,8 @@ O dono das terras chegou.
 A maioria das pessoas foi embora antes da chuva.
 — Deixa comigo — ela respondeu, se virando e fechando a janela — Amanhã eu resolvo.
 Maria, vem cá. Maria, disse ele, vem cá.
-Daqui a dois dias ela chega.`.split('\n')
+Daqui a dois dias ela chega.
+“— Vou agora”, ele disse.`.split('\n')
 let ruim = 0
 const vistos = (t) => R.cena(t, new Set(['zuleiko'])).filter((x) => !(x.fala && !x.ok))
 for (const l of ERROS) { const t = l.replace(/[«»]/g, ''), a = l.indexOf('«'), b = l.indexOf('»') - 1; if (!vistos(t).some((x) => x.a <= b && x.b >= a)) { ruim++; console.log('NÃO PEGOU:', l) } }

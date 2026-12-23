@@ -138,6 +138,7 @@ export class Revisor {
     for (const q of t.matchAll(/(?<=\S) {2,}(?=\S)/g)) p('espacos', q.index, q.index + q[0].length, 'Espaço a mais.', ' ')
     for (const q of t.matchAll(/(?<=[\p{L}\d]) +(?=[,;:!?](?!\p{L})|\.(?!\.|\d|\p{L}))/gu)) p('espaco-antes', q.index, q.index + q[0].length + 1, 'Não há espaço antes deste sinal.', t[q.index + q[0].length])
     for (const q of t.matchAll(/(?<=\p{L})[,;:!?](?=\p{L})/gu)) p('espaco-depois', q.index, q.index + 1, 'Falta o espaço depois do sinal.', q[0] + ' ')
+    for (const q of t.matchAll(/(?<=[^\s(\[“‘«—])—(?=(.?))/gu)) p('travessao', q.index, q.index + 1, 'Falta o espaço antes do travessão.', /[\p{L}\d]/u.test(q[1]) ? ' — ' : ' —')
     for (const q of t.matchAll(/(?<=\p{Ll}{2})\.(?=\p{Lu}\p{Ll})/gu)) p('espaco-depois', q.index, q.index + 1, 'Falta o espaço depois do ponto.', '. ')
     for (const q of t.matchAll(/,,+|(?<!\.)\.\.(?!\.)|(?<!\.)\.,|,\.(?!\.)|;;+|::+/g)) { if (q[0] === '.,' && this.abrev.has((t.slice(0, q.index + 1).match(/\S+$/) || [''])[0].toLowerCase())) continue; p('sinal-duplo', q.index, q.index + q[0].length, 'Sinal de pontuação duplicado.', q[0][0]) }
     for (const q of t.matchAll(/(?<=\p{L}{3})\. +(\p{Ll})/gu)) {
