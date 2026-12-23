@@ -247,7 +247,7 @@ export function exemplo () {
   }
 }
 
-// Capa simples desenhada na hora, para a estante, a lista de projetos e o ePub terem o que mostrar. A Mesa a guarda na nuvem como qualquer capa.
+// Capa simples desenhada na hora, para o Início, a lista de projetos e o ePub terem o que mostrar. A Mesa a guarda na nuvem como qualquer capa.
 export function capaExemplo () {
   const cv = document.createElement('canvas'), W = cv.width = 480, H = cv.height = 720, g = cv.getContext('2d')
   const ceu = g.createLinearGradient(0, 0, 0, H); ceu.addColorStop(0, '#10232e'); ceu.addColorStop(0.62, '#2c5560'); ceu.addColorStop(1, '#0c1a21')
