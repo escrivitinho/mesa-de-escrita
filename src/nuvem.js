@@ -400,9 +400,11 @@ async function projetos () {
 }
 const capaP = (c) => { const u = M.imgU(c); return /^data:image\/(jpeg|gif);base64,[A-Za-z0-9+/=]+(#[0-9a-f]{64})?$/.test(u) ? ` style="background:url('${u}') center/cover"` : '' }
 const icP = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`
+// Abrir leva ao Início do projeto; Continuar escrita, direto ao editor, na última cena alterada
+const botoesP = (id, t) => `<div class="pjb"><button data-pj="abrir" data-id="${id}" aria-label="Abrir ${t}">Abrir</button><button class="pjk" data-pj="escrever" data-id="${id}" aria-label="Continuar escrita de ${t}">Continuar escrita</button></div>`
 const cartaoP = (p) => {
   const aberto = p.id === meta.id, t = escH(p.titulo || 'Sem título')
-  return `<div class="pjc${aberto ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"${capaP(p.capa)}></span><span class="pji">${aberto ? '<em>Aberto neste aparelho</em>' : ''}<strong>${t}</strong><small>Atualizado ${quando(p.atualizado_em)}</small><span class="pjb">${aberto ? 'Continuar' : 'Abrir'}</span></span></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" title="Mandar para a lixeira" aria-label="Mandar ${t} para a lixeira">${icP('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>')}</button></div>`
+  return `<div class="pjc${aberto ? ' at' : ''}"><div class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"${capaP(p.capa)}></span><div class="pji">${aberto ? '<em>Aberto neste aparelho</em>' : ''}<strong>${t}</strong><small>Atualizado ${quando(p.atualizado_em)}</small>${botoesP(p.id, t)}</div></div><button class="pjx" data-pj="lixeira" data-id="${p.id}" title="Mandar para a lixeira" aria-label="Mandar ${t} para a lixeira">${icP('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>')}</button></div>`
 }
 const comecoP = (a, titulo, texto, icone) => `<button class="pjo" data-pj="${a}">${icP(icone)}<span><strong>${titulo}</strong><small>${texto}</small></span></button>`
 function desenha (box, lista, lixo = []) {
@@ -415,7 +417,7 @@ function desenha (box, lista, lixo = []) {
     ...(lista?.length && !lista.some((p) => p.exemplo) ? [['exemplo', 'Projeto de exemplo', 'Uma série pequena, já preenchida, para explorar.', '<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>']] : [])
   ]
   box.innerHTML = `<div class="pj"><div class="pjt"><img class="logo" src="/icone-luminaria-v2.svg" alt=""><div class="grow"><h2>Seus projetos</h2><p class="m">${escH(M.email || '')}</p></div>${meta.id ? '<button class="pjf" data-pj="fechar" aria-label="Fechar">✕</button>' : ''}</div>
-  ${lista ? '' : `<p class="av" style="padding:10px 12px;border-radius:10px">Sem internet. Dá para continuar no projeto que está neste aparelho${atual?.titulo ? `, "${escH(atual.titulo)}"` : ''}; a lista volta quando a conexão voltar.</p>${meta.id ? '<div class="row" style="margin-top:14px"><button class="p" data-pj="fechar">Continuar no projeto aberto</button></div>' : ''}`}
+  ${lista ? '' : `<p class="av" style="padding:10px 12px;border-radius:10px">Sem internet. Dá para continuar no projeto que está neste aparelho${atual?.titulo ? `, "${escH(atual.titulo)}"` : ''}; a lista volta quando a conexão voltar.</p>${meta.id ? `<div class="at" style="margin-top:14px">${botoesP(meta.id, escH(atual?.titulo || 'o projeto'))}</div>` : ''}`}
   ${lista && !lista.length ? '<div class="mnx"><p><strong>Primeira vez aqui?</strong> Abra o projeto de exemplo para ver a Mesa funcionando, com um passeio pelo manual. Ou comece direto pelo seu livro, logo abaixo.</p><div class="row"><button class="p" data-pj="exemplo">Abrir o projeto de exemplo</button></div></div>' : ''}
   ${lista?.length ? `<div class="pjg">${lista.map(cartaoP).join('')}</div>` : ''}
   ${lista ? `<h3 class="pjh">Começar um projeto</h3><div class="pjos">${comecos.map((c) => comecoP(...c)).join('')}</div><input type="file" accept=".json,application/json" id="pjF" hidden><input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" id="pjW" hidden>` : ''}
@@ -425,17 +427,22 @@ function desenha (box, lista, lixo = []) {
   ${lixo.length ? `<div class="pjl" id="pjLx" hidden><p class="m">Projetos apagados ficam aqui até você restaurar ou apagar de vez.</p>${lixo.map((p) => `<div class="rg"><div><strong>${escH(p.titulo || 'Sem título')}</strong><br><small>Apagado ${quando(p.apagado_em)}</small></div><button data-pj="restaurar" data-id="${p.id}">Restaurar</button><button data-pj="apagar" data-id="${p.id}">Apagar de vez</button></div>`).join('')}</div>` : ''}</div>
   <div class="pj" id="pjLog" hidden><div class="pjt"><button data-pj="voltar">← Seus projetos</button><h2 class="grow">Atualizações da Mesa</h2></div>${registroH()}</div>`
 }
-async function abrir (id) {
+async function abrir (id, escrever) {
   const msg = $('pjMsg')
-  if (id === meta.id) { $('projetos').hidden = true; sincronizar(); return }
+  const entra = () => { M.ir?.('Inicio'); if (escrever) M.escrever?.(); $('projetos').hidden = true }
   if (msg) msg.textContent = 'Abrindo…'
+  if (id === meta.id) {
+    // antes de entrar, busca o que outro aparelho tiver salvo: a última cena pode ser de lá. Sem resposta em 4 s, entra assim mesmo
+    await Promise.race([sincronizar(), new Promise((r) => setTimeout(r, 4000))])
+    if (!$('projetos').hidden) entra()
+    return
+  }
   try {
     if (meta.sujo && meta.id) await sincronizar()
     if (meta.sujo && meta.id) { if (msg) msg.textContent = 'O projeto aberto ainda não foi salvo na nuvem. Tente de novo em instantes.'; return }
     const l = await baixaLivro(id)
     meta = { uid: usuario.id, id: l.id, versao: l.versao, sujo: false }; grava()
-    M.usar(l.dados); M.ir?.('Inicio')
-    $('projetos').hidden = true
+    M.usar(l.dados); entra()
     estado('Salvo na nuvem às ' + hora())
     if (imagens.temInteira(l.dados)) setTimeout(() => sincronizar(), 1500)
   } catch (e) { console.warn(e); if (msg) msg.textContent = 'Não consegui abrir. Confira a internet e tente de novo.' }
@@ -486,7 +493,7 @@ document.addEventListener('click', async (e) => {
     if (!lx.hidden) lx.scrollIntoView({ block: 'nearest' })
     return
   }
-  if (a === 'abrir') return abrir(id)
+  if (a === 'abrir' || a === 'escrever') return abrir(id, a === 'escrever')
   if (a === 'exemplo') {
     b.disabled = true; $('pjMsg').textContent = 'Abrindo o exemplo…'
     const er = await M.exemplo()
