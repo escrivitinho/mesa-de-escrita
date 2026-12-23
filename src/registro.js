@@ -5,6 +5,8 @@
 export const REGISTRO = [
   ['2026-12-22', [
     ['Seus projetos mais organizado', 'Os livros aparecem com a capa maior e um botão para abrir ou continuar. As formas de começar um projeto ficaram juntas, cada uma com sua explicação. Atualizações, Feedback, Lixeira e Sair da conta foram para o rodapé.'],
+    ['Quadro do texto fixo', 'Na tela de escrever, o título e as barras ficam parados e só o texto rola, dentro do quadro. No celular, as barras ocupam uma linha só, que desliza para o lado, e com o teclado aberto ficam na tela só o texto e os botões de formatar.'],
+    ['A cena abre no fim do texto', 'Ao abrir uma cena, a tela já mostra o fim do que está escrito, com o cursor pronto para continuar no computador. Voltar com Esc leva ao ponto em que você estava. A busca e os trechos marcados abrem a cena no trecho certo.'],
     ['Sumário no PDF, no Word e no ePub', 'Os arquivos baixados trazem a página do sumário antes do texto, como no Leia o livro. No PDF e no Word, com o número da página de cada capítulo; no ePub, cada linha leva ao capítulo.'],
     ['Importar do Word em outro lugar', 'Saiu de Publicar. Para trazer capítulos ao projeto aberto, use Plano › Estrutura. Para começar um projeto novo com o arquivo, use Seus projetos.'],
     ['Sumário e páginas no Leia o livro', 'O livro ganhou a página do sumário antes do texto, com a página de cada capítulo. O botão Sumário continua na barra, que agora mostra em que página você está. Os números são uma estimativa pelo que já está escrito.'],
