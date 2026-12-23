@@ -322,6 +322,8 @@ if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator
 // ---------- atualizar sozinho (mesma regra do MONEO) ----------
 // Quando sai versão nova com a página aberta, recarrega assim que for seguro: tudo enviado para a nuvem,
 // nenhum campo em edição, nenhum aviso de conflito aberto e 90 s sem mexer (ou ao voltar para a aba).
+// O cursor parado no texto da cena não segura para sempre: depois de 1 min fora da aba ou 10 min sem mexer, recarrega
+// e volta à mesma cena, no mesmo ponto (sessionStorage 'mesa-volta'). No celular o cursor fica no texto por horas.
 // Enquanto não for seguro, mostra um aviso com o botão. Confere a cada minuto e ao voltar para a aba.
 // Uma tentativa automática por versão; sem versão conhecida (ambiente local), não faz nada.
 const VERSAO = __VERSAO__
@@ -330,12 +332,18 @@ if (VERSAO) {
   let achada = ''
   let mexeu = Date.now()
   const tentada = () => { try { return sessionStorage.getItem('mesa-auto-update') || '' } catch (e) { return '' } }
-  const editando = () => { const el = document.activeElement; return !!(el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) }
+  let saiu = 0, fora = 0 // quando a aba foi escondida e quanto tempo ficou assim
+  const editando = (voltando) => { const el = document.activeElement; if (el?.id === 'ed' && (voltando ? fora >= 60 * 1000 : Date.now() - mexeu >= 10 * 60 * 1000)) return false; return !!(el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) }
   const lendo = () => /^Leia/.test(M.tela?.() || '') // quem lê fica minutos sem tocar em nada
-  const seguro = (voltando) => !meta.sujo && !enviando && !$('conflito') && !M.feedbackPendente() && !editando() && !lendo() && (voltando || Date.now() - mexeu >= OCIOSO)
+  const seguro = (voltando) => !meta.sujo && !enviando && !$('conflito') && !M.feedbackPendente() && !editando(voltando) && !lendo() && (voltando || Date.now() - mexeu >= OCIOSO)
   const recarrega = (voltando = false) => {
     if (!achada || tentada() === achada || !seguro(voltando)) return
     try { sessionStorage.setItem('mesa-auto-update', achada) } catch (e) { return }
+    vai()
+  }
+  const vai = () => {
+    M.gravaJa?.()
+    try { const p = M.posicao?.(); if (p && meta.id) sessionStorage.setItem('mesa-volta', JSON.stringify({ ...p, id: meta.id, em: Date.now() })) } catch (e) {}
     location.reload()
   }
   const aviso = () => {
@@ -344,7 +352,7 @@ if (VERSAO) {
     d.id = 'novaVersao'; d.setAttribute('role', 'status')
     d.style.cssText = 'position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;width:min(460px,calc(100% - 24px));padding:8px 8px 8px 16px;border-radius:999px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18);font:14px var(--uf)'
     d.innerHTML = '<span style="flex:1">Nova versão da Mesa. Atualiza sozinha quando você parar de editar.</span><button type="button" style="border-radius:999px;background:var(--pri);color:var(--on);border:0;padding:7px 14px;font-weight:600">Atualizar agora</button>'
-    d.querySelector('button').onclick = async () => { if (meta.sujo && navigator.onLine) await sincronizar(); location.reload() }
+    d.querySelector('button').onclick = async () => { if (meta.sujo && navigator.onLine) await sincronizar(); vai() }
     document.body.append(d)
   }
   const confere = async (voltando = false) => {
@@ -357,12 +365,14 @@ if (VERSAO) {
         if (versao && versao !== VERSAO) { achada = versao; aviso() }
       } catch (e) { return }
     }
+    // ao voltar para a aba, a sincronização começa junto: espera terminar, e desiste se ele já voltou a mexer
+    if (voltando) { const t = mexeu; for (let i = 0; i < 40 && (enviando || meta.sujo); i++) await new Promise((r) => setTimeout(r, 250)); if (mexeu !== t) return }
     recarrega(voltando)
   }
   confere()
   for (const n of ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart']) addEventListener(n, () => { mexeu = Date.now() }, { passive: true })
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') confere(true) })
-  setInterval(confere, 60 * 1000)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { fora = saiu ? Date.now() - saiu : 0; confere(true) } else saiu = Date.now() })
+  setInterval(() => confere(), 60 * 1000)
 }
 
 
@@ -370,8 +380,16 @@ if (VERSAO) {
 let abrindoLista = false
 const quando = (t) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 const escH = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+// Depois de uma atualização, volta direto à cena em que ele estava, sem passar pela lista de projetos.
+let reabre = null
+try { reabre = JSON.parse(sessionStorage.getItem('mesa-volta')); sessionStorage.removeItem('mesa-volta') } catch (e) {}
 async function projetos () {
   if (!usuario || abrindoLista) return
+  if (reabre) {
+    if (reabre === true) return // a sessão avisa duas vezes ao abrir
+    const v = reabre; reabre = null
+    if (v.id === meta.id && meta.uid === usuario.id && Date.now() - v.em < 120000 && M.voltaA?.(v)) { reabre = true; setTimeout(() => { reabre = null }, 3000); sincronizar(); return }
+  }
   abrindoLista = true
   try {
     prepConta()

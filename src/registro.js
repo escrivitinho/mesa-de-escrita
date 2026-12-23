@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-22', [
+    ['Atualização com a cena aberta', 'A Mesa não se atualizava sozinha enquanto o cursor estivesse no texto, e o celular podia ficar horas numa versão antiga. Agora ela se atualiza quando você volta para a aba ou depois de dez minutos parada, com tudo salvo, e reabre a mesma cena no mesmo ponto.', 1],
     ['Aba Estilo na Revisão', 'Conta os advérbios em -mente por cena, mostra os mais repetidos e avisa quando três ou mais se juntam na narração do mesmo parágrafo. Também aponta palavras repetidas a poucas linhas de distância. As falas ficam fora dos avisos, e nada ali é tratado como erro.'],
     ['Capa direto no Início', 'Cada livro da série ganhou no Início o botão Enviar capa, que vira Trocar capa quando já há uma. No projeto de um livro só, ele fica no bloco Continuar. O caminho antigo, em Publicar › Capa e lombada, segue valendo.'],
     ['Livros da série no Início', 'No lugar de Sua estante, o Início mostra os livros do projeto aberto, cada um com sua capa e suas palavras. Tocar num livro continua na última cena que você alterou nele ou cria a primeira, se ele estiver vazio. Os outros projetos ficam só em Seus projetos.'],
