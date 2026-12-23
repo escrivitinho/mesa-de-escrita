@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-22', [
+    ['Espaço antes do travessão', 'Ctrl+3 e os dois hifens conferem se há espaço antes do travessão e põem um quando falta. No começo do parágrafo, a fala continua sem espaço. A Gramática passou a apontar os travessões já escritos sem espaço antes.'],
     ['Feedback', 'O menu ganhou o botão Feedback. Dá para contar um problema ou uma ideia, anexar ou colar prints e acompanhar ali quando o chamado for concluído.'],
     ['Ler a cena e marcar', 'Botão na janela Detalhes da cena que lê o que já está escrito e marca os personagens citados. O lugar é preenchido se estiver vazio e o texto citar só um; com mais de um, você escolhe. Dá para desfazer.'],
     ['Horário da cena no Plano', 'Os cartões do Quadro e as linhas da Lista mostram o horário ao lado da data, quando a cena tem um.'],
