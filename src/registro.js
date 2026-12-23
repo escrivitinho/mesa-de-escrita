@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-23', [
+    ['Leitores convidados', 'Em Publicar › Leitores você escolhe quais cenas ficam no ar e cria um link para cada convidado. A pessoa lê no celular ou no computador, sem conta, e comenta parágrafo por parágrafo. Os comentários chegam na mesma aba, com o número dos novos no menu, e dá para responder dali. Nenhuma cena aparece sem você publicar, e o que mudar depois só chega aos leitores quando você tocar em Atualizar.'],
     ['"Nada demais" não é mais apontado', 'A Gramática mandava trocar "nada demais" por "nada de mais" toda vez que a expressão aparecia. O aviso saiu, na narração e nas falas.', 1],
     ['Mapa dos lugares', 'Em Compêndio › Lugares, histórias que se passam em Salvador ganham uma aba com o mapa da cidade, com bairros e ruas, e os lugares da história no ponto certo. Quem tem nome de bairro aparece sozinho; os outros você põe com um toque no mapa. Tocar num lugar mostra o que fica dentro dele e as cenas que acontecem ali.'],
     ['Estado da cena em bolinhas', 'No menu e no Plano, a etiqueta escrita virou uma bolinha antes do nome da cena: vermelha para rascunho, amarela para revisar e verde para pronta. No Quadro, tocar nela muda o estado. O sinal de aviso no menu virou uma exclamação, para não se confundir com as bolinhas.'],

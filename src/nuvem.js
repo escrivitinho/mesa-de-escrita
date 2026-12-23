@@ -3,6 +3,7 @@ import { iniciaDrive } from './drive.js'
 import { iniciaImagens } from './imagens.js'
 import { registroH } from './registro.js'
 import { iniciaFeedback } from './feedback.js'
+import { iniciaLeitores } from './leitores.js'
 import { exemplo, capaExemplo } from './exemplo.js'
 
 const URL_SB = 'https://uhbfvodsujwuvlbypvrl.supabase.co'
@@ -20,6 +21,7 @@ let mudancas = 0 // conta as gravações, para notar o que mudou durante um envi
 const drive = iniciaDrive({ sb, M, projetoId: () => meta.id })
 const imagens = iniciaImagens({ sb, M, logado: () => !!usuario })
 const feedback = iniciaFeedback({ sb, M, usuario: () => usuario, versao: __VERSAO__ })
+const leitores = iniciaLeitores({ sb, M, usuario: () => usuario, projetoId: () => meta.id })
 M.imgEspera = (ids) => imagens.espera(ids)
 
 function ler () { try { return JSON.parse(localStorage.getItem(KM)) || {} } catch (e) { return {} } }
@@ -144,6 +146,7 @@ async function sincronizar (forcar) {
     imagens.tenta()
     estado('Salvo na nuvem às ' + hora())
     fotoAuto()
+    leitores.confere()
     drive.copiar()
   } catch (e) {
     console.warn(e)
@@ -335,7 +338,7 @@ if (VERSAO) {
   let saiu = 0, fora = 0 // quando a aba foi escondida e quanto tempo ficou assim
   const editando = (voltando) => { const el = document.activeElement; if (el?.id === 'ed' && (voltando ? fora >= 60 * 1000 : Date.now() - mexeu >= 10 * 60 * 1000)) return false; return !!(el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) }
   const lendo = () => /^Leia/.test(M.tela?.() || '') // quem lê fica minutos sem tocar em nada
-  const seguro = (voltando) => !meta.sujo && !enviando && !$('conflito') && !M.feedbackPendente() && !editando(voltando) && !lendo() && (voltando || Date.now() - mexeu >= OCIOSO)
+  const seguro = (voltando) => !meta.sujo && !enviando && !$('conflito') && !M.feedbackPendente() && !M.leitoresPendente() && !editando(voltando) && !lendo() && (voltando || Date.now() - mexeu >= OCIOSO)
   const recarrega = (voltando = false) => {
     if (!achada || tentada() === achada || !seguro(voltando)) return
     try { sessionStorage.setItem('mesa-auto-update', achada) } catch (e) { return }
