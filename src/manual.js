@@ -22,8 +22,8 @@ export const MANUAL = [
       `Veja o livro inteiro em ${ir('Plano', 'Plano')}.`)}
     <p>Nenhum campo é obrigatório. O que ficar em branco não atrapalha: a Mesa só confere o que foi preenchido.</p>
     <h3>O que tem no menu</h3>${tab(['Item', 'Para que serve'], [
-      ['Seus projetos', 'Abrir, criar, importar e apagar projetos. Continuar escrita vai direto à última cena alterada.'],
-      ['Início', 'Voltar à última cena em que você escreveu, ver a meta do dia e o que está pendente.'],
+      ['Seus projetos', 'Abrir, criar, importar e apagar projetos. Continuar escrita vai direto à última cena em que você escreveu.'],
+      ['Início', 'Voltar à última cena em que você escreveu (correções feitas pela Revisão não contam), ver a meta do dia e o que está pendente.'],
       ['Escrever', 'O texto, cena por cena.'],
       ['Plano', 'Quadro, lista, tramas, linha do tempo, sinopse e estrutura.'],
       ['Compêndio', 'Personagens, lugares, objetos, mundo e ideias.'],
@@ -157,7 +157,7 @@ export const MANUAL = [
     ${ex('O dia do retrato é uma volta a 1986, no meio de 1998.', 'Abrir a linha do tempo', 'ver', 'Tempo')}`],
     ['serie', 'Partes, livros e séries', `<p>Tudo isso fica em ${ir('Plano › Estrutura', 'livros', 'pv')}.</p>
     <h3>Partes</h3><p>Crie prólogo, partes e epílogo e diga em qual parte fica cada capítulo. A seta ↓ aplica a escolha a todos os capítulos dali em diante. No Quadro, a parte se escolhe no topo da coluna.</p>
-    <h3>Série</h3><p>Uma série inteira cabe num projeto só. Crie os livros e diga onde começa cada um. Personagens, lugares, tramas, regras e linha do tempo valem para todos. Sinopse e capa são de cada livro. No Início, a capa de cada livro leva à última cena que você alterou nele; se o livro ainda está vazio, cria a primeira. O botão embaixo envia ou troca a capa. Ao baixar, escolha o livro que quer.</p>
+    <h3>Série</h3><p>Uma série inteira cabe num projeto só. Crie os livros e diga onde começa cada um. Personagens, lugares, tramas, regras e linha do tempo valem para todos. Sinopse e capa são de cada livro. No Início, a capa de cada livro leva à última cena em que você escreveu nele; se o livro ainda está vazio, cria a primeira. O botão embaixo envia ou troca a capa. Ao baixar, escolha o livro que quer.</p>
     <p>Livros sem relação entre si ficam melhor em projetos separados.</p>
     <h3>Sinopse</h3><p>${ir('Plano › Sinopse', 'sinopse', 'pv')} guarda premissa, tema e sinopse, com contagem de palavras e botão de copiar.</p>
     <h3>Trazer um texto do Word</h3><p>Para pôr capítulos no projeto aberto, use ${ir('Plano › Estrutura', '', 'wdIr')}, em Importar do Word. Eles entram no fim. Para começar um projeto com o arquivo, use A partir do Word, em ${ir('Seus projetos', '', 'projetos')}.</p><p>O arquivo precisa ser .docx. Títulos e linhas que começam com “Capítulo” viram capítulos, e *** separa cenas. Você confere antes de confirmar. Se as fichas já existirem no projeto, os personagens citados são marcados nas cenas importadas.</p>
