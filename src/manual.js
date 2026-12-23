@@ -89,7 +89,7 @@ export const MANUAL = [
     ['exemplo', 'O projeto de exemplo', '']
   ]],
   ['Escrever', [
-    ['escrever', 'Escrever a cena', `<p>${ir('Escrever', 'Escrever')} abre direto no texto. Tudo é salvo sozinho, neste aparelho e na nuvem.</p>
+    ['escrever', 'Escrever a cena', `<p>${ir('Escrever', 'Escrever')} abre direto no fim do texto, pronto para continuar. O quadro do texto fica fixo e só o texto rola dentro dele. Ao voltar de outra tela com Esc, você cai no ponto em que estava. Tudo é salvo sozinho, neste aparelho e na nuvem.</p>
     <h3>A barra embaixo do texto</h3>${ul(
       '<strong>Anterior e Próxima</strong> levam à cena vizinha e passam de um capítulo para o outro. Na última cena do projeto, Próxima vira Nova cena.',
       `<strong>Ler</strong> mostra a cena pronta. Toque em Escrever para voltar. Para o livro inteiro, veja ${as('Leia o livro', 'leia')}.`,
