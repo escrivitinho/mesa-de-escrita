@@ -147,7 +147,7 @@ export const MANUAL = [
     ['plano', 'Quadro, lista e tramas', `<h3>Quadro</h3><p>Uma coluna por capítulo e um cartão por cena. Arraste o cartão para mudar a ordem ou o capítulo. No celular, segure um instante antes de arrastar, ou use Mover. No próprio cartão dá para escrever o resumo e tocar no estado para mudá-lo.</p>
     <h3>Lista</h3><p>As cenas em sequência, com setas para subir e descer. No fim fica o <strong>Arquivo</strong>, com as cenas que saíram do livro e podem voltar.</p>
     <h3>Tramas</h3><p>Uma linha por trama e uma coluna por capítulo, para ver onde cada história aparece e onde some. Arrastar a cena para outra linha troca a trama. Com ${k('Ctrl')} apertado, a cena fica nas duas.</p>
-    <h3>Arcos de personagem</h3><p>Dentro de Tramas, troque as linhas para Arcos de personagem. PV marca as cenas narradas por ele, e a Mesa avisa quando alguém some por três capítulos ou mais.</p>
+    <h3>Arcos de personagem</h3><p>Dentro de Tramas, troque as linhas para Arcos de personagem. PV marca as cenas narradas por ele, e a linha mostra quando alguém some por vários capítulos antes de voltar.</p>
     <h3>Filtros</h3><p>No topo, filtre por estado, por etiqueta e, numa série, por livro.</p>
     ${ex('O livro tem três tramas, etiquetas e cenas nos três estados.', 'Abrir o Quadro', 'pv', 'quadro')}${ex('Veja em quais capítulos cada trama aparece.', 'Abrir as Tramas', 'pv', 'grade')}`],
     ['tempo', 'Linha do tempo', `<p>${ir('Plano › Linha do tempo', 'Tempo')} põe tudo na ordem em que acontece, mesmo que o livro conte em outra ordem. Entram três coisas: cenas com data, acontecimentos e nascimentos que vêm das fichas.</p>
@@ -200,6 +200,11 @@ export const MANUAL = [
       'nome escrito diferente da ficha;',
       'fio resolvido antes de abrir.')}
     <p>Embaixo ficam os avisos de presença: gente que some por muitos capítulos, cena cheia e nome citado sem a pessoa estar na cena. Esses são lembretes, não erros, e não entram no número do menu.</p>
+    <h3>Quem gera aviso de sumiço</h3><p>Depende do Papel na história, na ficha. Você escolhe a partir de quantos capítulos avisar.</p>${ul(
+      '<strong>Protagonista e antagonista:</strong> avisa quando some e volta e quando não volta mais;',
+      '<strong>Coadjuvante:</strong> avisa só quando não volta mais;',
+      '<strong>Secundário, Mencionado e sem papel:</strong> não avisa. Podem aparecer uma vez e nunca mais.')}
+    <p>Para fugir da regra com alguém, use <strong>Não avisar sobre</strong> no próprio aviso ou Avisar se sumir da história, na ficha. Capítulo sem texto não conta como ausência, e marcar o personagem numa cena futura, mesmo vazia, já vale como volta. Numa série, cada livro é contado em separado.</p>
     <h3>O aviso está errado?</h3><p>Toque em <strong>Está certo</strong>. Ele sai das pendências e vai para Confirmados por você, no fim da tela, de onde pode voltar.</p>
     <h3>Fios</h3><p>São as perguntas que o leitor espera ver respondidas. Escreva [?quem abriu a porta?] no ponto em que a dúvida nasce e [!quem abriu a porta?] onde ela se resolve, com a mesma pergunta. Também dá para cadastrar em ${ir('Revisão › Fios', 'Fios')}. Fio aberto há quatro cenas ou mais fica em vermelho.</p>
     <h3>Regras</h3><p>Em ${ir('Revisão › Regras', 'regras', 'mnRv')}: personagem que só aparece a partir de uma data ou até uma data, palavra proibida e anotação, que a Mesa guarda sem conferir.</p>
