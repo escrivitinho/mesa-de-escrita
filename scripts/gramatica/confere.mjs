@@ -45,7 +45,12 @@ A maioria das pessoas foi embora antes da chuva.
 — Deixa comigo — ela respondeu, se virando e fechando a janela — Amanhã eu resolvo.
 Maria, vem cá. Maria, disse ele, vem cá.
 Daqui a dois dias ela chega.
-“— Vou agora”, ele disse.`.split('\n')
+“— Vou agora”, ele disse.
+Não era nada demais.
+— Não foi nada demais, relaxe.
+Não era nada de mais.
+Era tarde demais e havia gente demais na rua.
+Os demais ficaram calados.`.split('\n')
 let ruim = 0
 const vistos = (t) => R.cena(t, new Set(['zuleiko'])).filter((x) => !(x.fala && !x.ok))
 for (const l of ERROS) { const t = l.replace(/[«»]/g, ''), a = l.indexOf('«'), b = l.indexOf('»') - 1; if (!vistos(t).some((x) => x.a <= b && x.b >= a)) { ruim++; console.log('NÃO PEGOU:', l) } }

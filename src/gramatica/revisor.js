@@ -70,6 +70,7 @@ export class Revisor {
         const id = nomeR(c.r.id), orig = s.slice(c.a, c.b)
         if (/^COLOCACAO/.test(id) && f.tk.some((p) => p.ini === c.a && p.r.some((x) => /^V.N/.test(x.p || '')))) continue // depois de infinitivo o pronome pode ficar
         if (id === 'AUXILIARY_VERB_INFINITIVE' && /sse(?:m|mos)? \p{L}+ri(?:a|am|amos)$/u.test(orig)) continue // "se pudesse iria"
+        if (id === 'CONFUSÃO_NADA_DEMAIS') continue // "nada demais" é uso corrente no Brasil, não se troca por "nada de mais"
         if (id === 'IR_CONTRACTION_NOUN' && /(?:^|\P{L})(?:foi|foram|fora|fosse|era)\s*$/iu.test(s.slice(0, c.a))) continue
         const seco = (x) => x.replace(/[,–-]| (?=[,–-])/g, ''), sg = c.s.filter((x) => x !== orig && !/^\(.*\)$/.test(x) && !(c.r.c === 'GRAMMAR' && /[,–-]/.test(x) && seco(x) === seco(orig))); if (c.s.length && !sg.length) continue
         poe({ id, a: de + c.a, b: de + c.b, t: tipoLT(c.r), m: c.m.replace(/<\/?suggestion>/g, (x) => x[1] === '/' ? '”' : '“').replace(/<[^>]+>/g, ''), s: sg.slice(0, 3), pri: c.r.pri || 0, ok: (FALA_OK.has(c.r.c) || FALA_ID.test(id)) && !FALA_NAO.test(id) || (id === 'GENERAL_NUMBER_AGREEMENT_ERRORS' && /^(?:o|a|um|uma|esse|essa|este|esta|meu|minha|seu|sua) .*s$/i.test(orig)) })

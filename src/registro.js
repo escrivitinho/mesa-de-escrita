@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-23', [
+    ['"Nada demais" não é mais apontado', 'A Gramática mandava trocar "nada demais" por "nada de mais" toda vez que a expressão aparecia. O aviso saiu, na narração e nas falas.', 1],
     ['Mapa dos lugares', 'Em Compêndio › Lugares, histórias que se passam em Salvador ganham uma aba com o mapa da cidade, com bairros e ruas, e os lugares da história no ponto certo. Quem tem nome de bairro aparece sozinho; os outros você põe com um toque no mapa. Tocar num lugar mostra o que fica dentro dele e as cenas que acontecem ali.'],
     ['Estado da cena em bolinhas', 'No menu e no Plano, a etiqueta escrita virou uma bolinha antes do nome da cena: vermelha para rascunho, amarela para revisar e verde para pronta. No Quadro, tocar nela muda o estado. O sinal de aviso no menu virou uma exclamação, para não se confundir com as bolinhas.'],
     ['Zoom nas fotos', 'O botão Reposicionar virou Enquadrar. Além de arrastar, dá para aproximar a foto com o controle, a roda do mouse ou dois dedos. O enquadramento vale em todas as telas. Fotos enviadas a partir de agora ficam guardadas com o dobro do tamanho, para não perder nitidez.'],
