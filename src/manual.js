@@ -213,7 +213,7 @@ export const MANUAL = [
     <h3>Estilo</h3><p>${ir('Revisão › Estilo', 'estilo', 'mnRv')} mostra dois hábitos que pesam na leitura. Nada ali é erro.</p>${ul(
       '<strong>Advérbios em -mente:</strong> quantos há na narração, os mais repetidos e a contagem por cena. Toque na cena para vê-los destacados no texto. O aviso só aparece com três ou mais na narração do mesmo parágrafo. Os das falas são contados à parte;',
       '<strong>Palavras repetidas:</strong> a mesma palavra a poucas linhas de distância, na mesma cena. Nomes próprios, palavras de ligação, verbos muito comuns e falas não contam. As repetições mais leves ficam escondidas até você marcar a caixa.')}
-    <p>Repetiu de propósito? Toque em <strong>Está certo</strong> ou em <strong>Não avisar sobre</strong> a palavra. Dá para voltar atrás em Confirmados por você, no fim da tela.</p>
+    <p>Usou de propósito? Toque em <strong>Aceitar como está</strong>. Vale para um trecho, para a cena inteira ou para uma palavra no projeto todo. O que você aceita sai da lista e pode voltar em Aceitos por você, no fim da tela.</p>
     <h3>Análise</h3><p>${ir('Revisão › Análise', 'numeros', 'mnRv')} mostra palavras por capítulo, metas, quem narra cada parte, presença e falas de cada personagem e os trechos que você marcou.</p>
     ${ex('A água no armazém tem erros de propósito para a Gramática achar.', 'Revisar o exemplo', 'ver', 'Revisao')}`]
   ]],

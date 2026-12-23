@@ -85,4 +85,4 @@ export function trecho (ps, os, perto = 9) {
   return o
 }
 
-if (typeof window !== 'undefined') window.ESTILO = { leCena, trecho }
+if (typeof window !== 'undefined') window.ESTILO = { leCena, trecho, ACUMULO }
