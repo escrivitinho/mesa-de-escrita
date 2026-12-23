@@ -307,12 +307,12 @@ sb.auth.onAuthStateChange(async (ev, sess) => {
     if (s) { const { error } = await sb.auth.updateUser({ password: s }); alert(error ? traduz(error) : 'Senha trocada.') }
   }
   const novo = sess?.user || null
-  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); imagens.tenta(); projetos(true); drive.confere(novo.id); feedback.confere() }
+  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); imagens.tenta(); projetos(); drive.confere(novo.id); feedback.confere() }
   if (!novo && ev === 'SIGNED_OUT') { usuario = null; telaEntrar() }
 })
 
 sb.auth.getSession().then(({ data: { session } }) => {
-  if (session?.user) { usuario = session.user; M.email = usuario.email; imagens.tenta(); projetos(true); drive.confere(usuario.id); feedback.confere() }
+  if (session?.user) { usuario = session.user; M.email = usuario.email; imagens.tenta(); projetos(); drive.confere(usuario.id); feedback.confere() }
   else if (!navigator.onLine && meta.uid) { estado('Sem internet: salvo neste aparelho') }
   else telaEntrar(recusa)
 })
@@ -370,7 +370,7 @@ if (VERSAO) {
 let abrindoLista = false
 const quando = (t) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 const escH = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-async function projetos (inicio) {
+async function projetos () {
   if (!usuario || abrindoLista) return
   abrindoLista = true
   try {
@@ -383,7 +383,7 @@ async function projetos (inicio) {
     if (navigator.onLine) {
       // antes de listar, manda o que estiver pendente do projeto aberto
       if (meta.sujo && meta.id) { try { await sincronizar() } catch (e) {} }
-      const { data, error } = await sb.from('mesa_livros').select('id,titulo,atualizado_em,apagado_em,capa:dados->>capaImg').order('atualizado_em', { ascending: false })
+      const { data, error } = await sb.from('mesa_livros').select('id,titulo,atualizado_em,apagado_em,capa:dados->>capaImg,exemplo:dados->>exemplo').order('atualizado_em', { ascending: false })
       const nome = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' })
       data?.sort((a, b) => nome.compare((a.titulo || 'Sem título').trim(), (b.titulo || 'Sem título').trim()))
       if (!error) { lista = data.filter((p) => !p.apagado_em); lixo = data.filter((p) => p.apagado_em) }
@@ -395,21 +395,34 @@ async function projetos (inicio) {
       await sincronizar(true)
       return
     }
-    desenha(box, lista, inicio, lixo)
+    desenha(box, lista, lixo)
   } finally { abrindoLista = false }
 }
 const capaP = (c) => { const u = M.imgU(c); return /^data:image\/(jpeg|gif);base64,[A-Za-z0-9+/=]+(#[0-9a-f]{64})?$/.test(u) ? ` style="background:url('${u}') center/cover"` : '' }
-function desenha (box, lista, inicio, lixo = []) {
+const icP = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`
+const cartaoP = (p) => {
+  const aberto = p.id === meta.id, t = escH(p.titulo || 'Sem título')
+  return `<div class="pjc${aberto ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"${capaP(p.capa)}></span><span class="pji">${aberto ? '<em>Aberto neste aparelho</em>' : ''}<strong>${t}</strong><small>Atualizado ${quando(p.atualizado_em)}</small><span class="pjb">${aberto ? 'Continuar' : 'Abrir'}</span></span></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" title="Mandar para a lixeira" aria-label="Mandar ${t} para a lixeira">${icP('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>')}</button></div>`
+}
+const comecoP = (a, titulo, texto, icone) => `<button class="pjo" data-pj="${a}">${icP(icone)}<span><strong>${titulo}</strong><small>${texto}</small></span></button>`
+function desenha (box, lista, lixo = []) {
   const atual = M.dados()
-  box.innerHTML = `<div class="pj"><div class="pjt"><img class="logo" src="/icone-luminaria-v2.svg" alt=""><div class="grow"><h2>Seus projetos</h2><p class="m">${escH(M.email || '')}</p></div>${meta.id ? '<button data-pj="fechar" aria-label="Fechar">✕</button>' : ''}</div>
-  ${lista ? '' : `<p class="av" style="padding:10px 12px;border-radius:10px">Sem internet. Dá para continuar no projeto que está neste aparelho${atual?.titulo ? `, "${escH(atual.titulo)}"` : ''}; a lista volta quando a conexão voltar.</p>`}
-  ${lista && !lista.length ? '<div class="mnx"><p><strong>Primeira vez aqui?</strong> Abra o projeto de exemplo para ver a Mesa funcionando, com um passeio pelo manual. Ou comece direto pelo seu livro, em Novo projeto.</p><div class="row"><button class="p" data-pj="exemplo">Abrir o projeto de exemplo</button></div></div>' : ''}
-  <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"${capaP(p.capa)}></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" aria-label="Mandar ${escH(p.titulo)} para a lixeira">Apagar</button></div>`).join('')}
-  ${lista ? '<button class="pjc pjn" data-pj="novo"><span>+</span>Novo projeto</button>' : ''}</div>
-  <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label><label class="pjimp"><input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" id="pjW" hidden><span>Criar projeto a partir do Word</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}${lista?.length ? '<button data-pj="exemplo">Projeto de exemplo</button>' : ''}<button data-pj="log">Atualizações</button><button data-pj="feedback">Feedback</button><span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
+  const comecos = [
+    ['novo', 'Projeto em branco', 'Dê um nome e comece a escrever.', '<path d="M12 5v14M5 12h14"/>'],
+    ['word', 'A partir do Word', 'Um arquivo .docx vira capítulos e cenas.', '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'],
+    ['backup', 'A partir de um backup', 'Abre um arquivo .json da Mesa como projeto novo.', '<path d="M12 4v11M8 11l4 4 4-4M5 16v4h14v-4"/>'],
+    // com o exemplo já na lista, ele se abre pelo cartão; na conta vazia, pelo convite do topo
+    ...(lista?.length && !lista.some((p) => p.exemplo) ? [['exemplo', 'Projeto de exemplo', 'Uma série pequena, já preenchida, para explorar.', '<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>']] : [])
+  ]
+  box.innerHTML = `<div class="pj"><div class="pjt"><img class="logo" src="/icone-luminaria-v2.svg" alt=""><div class="grow"><h2>Seus projetos</h2><p class="m">${escH(M.email || '')}</p></div>${meta.id ? '<button class="pjf" data-pj="fechar" aria-label="Fechar">✕</button>' : ''}</div>
+  ${lista ? '' : `<p class="av" style="padding:10px 12px;border-radius:10px">Sem internet. Dá para continuar no projeto que está neste aparelho${atual?.titulo ? `, "${escH(atual.titulo)}"` : ''}; a lista volta quando a conexão voltar.</p>${meta.id ? '<div class="row" style="margin-top:14px"><button class="p" data-pj="fechar">Continuar no projeto aberto</button></div>' : ''}`}
+  ${lista && !lista.length ? '<div class="mnx"><p><strong>Primeira vez aqui?</strong> Abra o projeto de exemplo para ver a Mesa funcionando, com um passeio pelo manual. Ou comece direto pelo seu livro, logo abaixo.</p><div class="row"><button class="p" data-pj="exemplo">Abrir o projeto de exemplo</button></div></div>' : ''}
+  ${lista?.length ? `<div class="pjg">${lista.map(cartaoP).join('')}</div>` : ''}
+  ${lista ? `<h3 class="pjh">Começar um projeto</h3><div class="pjos">${comecos.map((c) => comecoP(...c)).join('')}</div><input type="file" accept=".json,application/json" id="pjF" hidden><input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" id="pjW" hidden>` : ''}
   <div id="pjWd" role="status"></div>
-  ${lixo.length ? `<details class="pjl"><summary>Lixeira (${lixo.length})</summary><p class="m">Projetos apagados ficam aqui até você restaurar ou apagar de vez.</p>${lixo.map((p) => `<div class="rg"><div><strong>${escH(p.titulo || 'Sem título')}</strong><br><small>Apagado ${quando(p.apagado_em)}</small></div><button data-pj="restaurar" data-id="${p.id}">Restaurar</button><button data-pj="apagar" data-id="${p.id}">Apagar de vez</button></div>`).join('')}</details>` : ''}
-  <p class="m" id="pjMsg" role="status" style="margin-top:10px"></p></div>
+  <p class="m" id="pjMsg" role="status"></p>
+  <div class="pjr"><button data-pj="log">Atualizações</button><button data-pj="feedback">Feedback</button>${lixo.length ? `<button data-pj="lixo" aria-expanded="false" aria-controls="pjLx">Lixeira (${lixo.length})</button>` : ''}<button class="pjs" data-pj="sair">Sair da conta</button></div>
+  ${lixo.length ? `<div class="pjl" id="pjLx" hidden><p class="m">Projetos apagados ficam aqui até você restaurar ou apagar de vez.</p>${lixo.map((p) => `<div class="rg"><div><strong>${escH(p.titulo || 'Sem título')}</strong><br><small>Apagado ${quando(p.apagado_em)}</small></div><button data-pj="restaurar" data-id="${p.id}">Restaurar</button><button data-pj="apagar" data-id="${p.id}">Apagar de vez</button></div>`).join('')}</div>` : ''}</div>
   <div class="pj" id="pjLog" hidden><div class="pjt"><button data-pj="voltar">← Seus projetos</button><h2 class="grow">Atualizações da Mesa</h2></div>${registroH()}</div>`
 }
 async function abrir (id) {
@@ -467,6 +480,12 @@ document.addEventListener('click', async (e) => {
     return
   }
   if (a === 'feedback') return M.feedback()
+  if (a === 'word' || a === 'backup') return $(a === 'word' ? 'pjW' : 'pjF').click()
+  if (a === 'lixo') {
+    const lx = $('pjLx'); lx.hidden = !lx.hidden; b.setAttribute('aria-expanded', String(!lx.hidden))
+    if (!lx.hidden) lx.scrollIntoView({ block: 'nearest' })
+    return
+  }
   if (a === 'abrir') return abrir(id)
   if (a === 'exemplo') {
     b.disabled = true; $('pjMsg').textContent = 'Abrindo o exemplo…'
@@ -498,14 +517,14 @@ document.addEventListener('click', async (e) => {
       if (error) throw error
       if (a === 'lixeira' && id === meta.id) { meta = { uid: usuario.id, sujo: false }; grava() }
       await projetos()
-      if ($('pjMsg')) $('pjMsg').textContent = a === 'lixeira' ? 'Projeto foi para a lixeira. Dá para restaurar lá embaixo.' : 'Projeto restaurado.'
+      if ($('pjMsg')) $('pjMsg').textContent = a === 'lixeira' ? 'Projeto foi para a lixeira. Dá para restaurar em Lixeira, no fim desta tela.' : 'Projeto restaurado.'
     } catch (err) { console.warn(err); if (msg) msg.textContent = 'Não deu certo. Confira a internet e tente de novo.' }
     return
   }
   if (a === 'apagar') {
     if (apagarConfirma !== id) {
       apagarConfirma = id; b.textContent = 'Tocar de novo apaga'; b.classList.add('perigo')
-      setTimeout(() => { if (apagarConfirma === id) { apagarConfirma = null; if (b.isConnected) { b.textContent = 'Apagar'; b.classList.remove('perigo') } } }, 4000)
+      setTimeout(() => { if (apagarConfirma === id) { apagarConfirma = null; if (b.isConnected) { b.textContent = 'Apagar de vez'; b.classList.remove('perigo') } } }, 4000)
       return
     }
     apagarConfirma = null
@@ -534,7 +553,7 @@ document.addEventListener('change', async (e) => {
     wd = r.cs
     box.innerHTML = `<div class="av" style="background:var(--side);margin-top:14px"><label>Nome do projeto<input id="pjWt" value="${escH(x.name.replace(/\.docx$/i, '').replace(/_+/g, ' ').trim())}"></label>${M.wdPrevia(r)}<div class="row"><button class="p" data-pj="wdOk">Criar projeto</button><button data-pj="wdNao">Cancelar</button></div></div>`
     box.scrollIntoView({ block: 'nearest' }); $('pjWt').select()
-  } catch (err) { box.innerHTML = `<p class="m" style="margin-top:12px">${escH(err.message)}</p>` }
+  } catch (err) { box.innerHTML = `<p class="m" style="margin-top:12px">${escH(err.message)}</p><button data-pj="wdNao" style="margin-top:8px">Fechar</button>` }
 })
 document.addEventListener('change', async (e) => {
   if (e.target.id !== 'pjF') return
