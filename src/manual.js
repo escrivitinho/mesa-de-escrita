@@ -110,7 +110,7 @@ export const MANUAL = [
     ['detalhes', 'Detalhes da cena', `<p>Ao lado do texto, o painel <strong>Nesta cena</strong> mostra o que já está preenchido. O botão <strong>Editar</strong> abre a janela com todos os campos. A mesma janela abre pelo botão Editar do cartão, no Quadro. No celular, toque nos botões que ficam abaixo do título.</p>
     <h3>Os campos</h3>${ul(
       '<strong>Data e horário:</strong> alimentam a Linha do tempo, a idade e os avisos.',
-      '<strong>Estado:</strong> Rascunho, Revisar ou Pronta.',
+      '<strong>Estado:</strong> Rascunho, Revisar ou Pronta. Nas listas de cenas ele aparece como uma bolinha: vermelha para rascunho, amarela para revisar e verde para pronta.',
       '<strong>Lugar:</strong> um por cena. Escolha o mais preciso, como a cozinha em vez da casa.',
       '<strong>Ponto de vista:</strong> quem conta a cena. A pessoa entra na cena automaticamente.',
       '<strong>Quem está na cena:</strong> toque num nome para pôr ou tirar.',
@@ -144,7 +144,7 @@ export const MANUAL = [
     ${ex('Em Quatro xícaras, “Janaina” está sem acento de propósito.', 'Ver o aviso', 'cena', 'xcsemavo')}`]
   ]],
   ['Planejar', [
-    ['plano', 'Quadro, lista e tramas', `<h3>Quadro</h3><p>Uma coluna por capítulo e um cartão por cena. Arraste o cartão para mudar a ordem ou o capítulo. No celular, segure um instante antes de arrastar, ou use Mover. No próprio cartão dá para escrever o resumo e tocar no estado para mudá-lo.</p>
+    ['plano', 'Quadro, lista e tramas', `<h3>Quadro</h3><p>Uma coluna por capítulo e um cartão por cena. Arraste o cartão para mudar a ordem ou o capítulo. No celular, segure um instante antes de arrastar, ou use Mover. No próprio cartão dá para escrever o resumo e tocar na bolinha ao lado do nome para mudar o estado: vermelha é rascunho, amarela é revisar e verde é pronta. A bolinha do capítulo fica verde quando todas as cenas dele estão prontas.</p>
     <h3>Lista</h3><p>As cenas em sequência, com setas para subir e descer. No fim fica o <strong>Arquivo</strong>, com as cenas que saíram do livro e podem voltar.</p>
     <h3>Tramas</h3><p>Uma linha por trama e uma coluna por capítulo, para ver onde cada história aparece e onde some. Arrastar a cena para outra linha troca a trama. Com ${k('Ctrl')} apertado, a cena fica nas duas.</p>
     <h3>Arcos de personagem</h3><p>Dentro de Tramas, troque as linhas para Arcos de personagem. PV marca as cenas narradas por ele, e a linha mostra quando alguém some por vários capítulos antes de voltar.</p>
