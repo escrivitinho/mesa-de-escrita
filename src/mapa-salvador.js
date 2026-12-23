@@ -1,0 +1,213 @@
+// Compêndio > Lugares > Mapa de Salvador. Desenha em canvas os dados de public/mapa/ (OpenStreetMap, gerados por scripts/mapa/)
+// e põe por cima os lugares das fichas. Nada é pedido a serviço externo de mapas.
+// Onde fica cada lugar: f.geo = [lat, lon] se foi posto à mão, 0 se foi tirado do mapa; sem f.geo, vale o nome de um bairro.
+const VERSAO_DADOS = 1
+const KX = 111320 * Math.cos(12.9 * Math.PI / 180), KY = 110600
+const mx = (lon) => (lon + 38.5) * KX, my = (lat) => -(lat + 12.9) * KY
+const paraGeo = (x, y) => [+(-y / KY - 12.9).toFixed(5), +(x / KX - 38.5).toFixed(5)]
+const LIM = { x0: mx(-38.80), x1: mx(-38.25), y0: my(-12.65), y1: my(-13.15) }
+const CIDADE = { x0: mx(-38.565), x1: mx(-38.30), y0: my(-12.775), y1: my(-13.025) }
+const KMIN = 0.012, KMAX = 3, CEL = 2500
+const norm = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
+
+function decodifica (s) {
+  const o = []; let i = 0, a = 0, b = 0
+  const n = () => { let r = 0, d = 0, c; do { c = s.charCodeAt(i++) - 63; r |= (c & 31) << d; d += 5 } while (c >= 32); return r & 1 ? ~(r >> 1) : r >> 1 }
+  while (i < s.length) { a += n(); b += n(); o.push(mx(b / 1e5), my(a / 1e5)) }
+  return o
+}
+function traca (p, pts, fecha) { p.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) p.lineTo(pts[i], pts[i + 1]); if (fecha) p.closePath() }
+function area (l) { const p = new Path2D(); for (const an of l) for (const s of an) traca(p, decodifica(s), true); return p }
+function risco (l) { const p = new Path2D(); for (const s of l) traca(p, decodifica(s)); return p }
+// As vias ficam em quadras de 2,5 km: só se desenha o que está à vista.
+function quadras (vias) {
+  const q = new Map()
+  for (const [nome, l] of vias) for (const s of l) {
+    const pts = decodifica(s); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9
+    for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]) }
+    const k = Math.floor((x0 + x1) / 2 / CEL) + ',' + Math.floor((y0 + y1) / 2 / CEL)
+    let c = q.get(k); if (!c) q.set(k, c = { p: new Path2D(), x0, x1, y0, y1, n: [] })
+    c.x0 = Math.min(c.x0, x0); c.x1 = Math.max(c.x1, x1); c.y0 = Math.min(c.y0, y0); c.y1 = Math.max(c.y1, y1)
+    traca(c.p, pts); if (nome) c.n.push([nome, pts])
+  }
+  return [...q.values()]
+}
+
+let base, ruas, pBase, pRuas, vista = null, desmonta = null
+async function baixa (n) { const r = await fetch(`/mapa/${n}.json?v=${VERSAO_DADOS}`); if (!r.ok) throw new Error('mapa ' + r.status); return r.json() }
+const pegaBase = () => pBase ||= baixa('salvador').then((d) => {
+  base = { mar: area(d.mar), agua: area(d.agua), verde: area(d.verde), areia: area(d.areia), rio: risco(d.rio), trilho: risco(d.trilho), lim: risco(d.lim), v1: quadras(d.v1), v2: quadras(d.v2), v3: quadras(d.v3), bairros: d.bairros.map(([n, la, lo, nv]) => ({ n, x: mx(lo), y: my(la), geo: [la, lo], nv })), nomes: new Map(), pontos: new Map() }
+  for (const b of [...base.bairros].reverse()) base.nomes.set(norm(b.n), b.geo)
+  for (const [ns, la, lo] of d.pontos) for (const n of ns.split('|')) base.pontos.set(norm(n), [la, lo])
+}).catch((e) => { pBase = null; throw e })
+const pegaRuas = () => pRuas ||= baixa('ruas').then((d) => { ruas = { t: quadras(d.t), r: quadras(d.r) } }).catch(() => { setTimeout(() => { pRuas = null }, 15000) })
+
+// Procura o lugar pelo nome e pelas formas que aparecem no texto. O que está dentro de outro só vale para pontos conhecidos:
+// um “Garcia” dentro de uma casa não é o bairro do Garcia.
+function peloNome (l) {
+  for (const n of [l.n, ...(l.al || '').split(',')]) {
+    const k = norm(n); if (!k) continue
+    const c = k.replace(/^(vila|bairro|comunidade|largo) (de |do |da |dos |das )?/, '')
+    const g = base.pontos.get(k) || (!l.em && (base.nomes.get(k) || base.nomes.get(c)))
+    if (g) return g
+  }
+  return null
+}
+
+export async function montar (el, o) {
+  desmonta?.(); desmonta = null
+  if (!base) {
+    el.innerHTML = '<p class="m" role="status" style="padding:16px">Abrindo o mapa…</p>'
+    try { await pegaBase() } catch (e) {
+      if (!el.isConnected) return
+      el.innerHTML = '<div style="padding:16px"><p class="m">O mapa não abriu. Na primeira vez ele precisa de internet.</p><button data-m="denovo">Tentar de novo</button></div>'
+      el.querySelector('button').onclick = () => montar(el, o); return
+    }
+  }
+  if (!el.isConnected) return
+  const U = o.U, L = o.lugares.map((l) => { const g = Array.isArray(l.geo) ? l.geo : l.geo === 0 ? null : peloNome(l); return { ...l, g, auto: !!g && !Array.isArray(l.geo), x: g && mx(g[1]), y: g && my(g[0]) } })
+  const por = (i) => L.find((l) => l.id === i), pai = (l) => l.em && por(l.em), onde = (l) => { for (let p = l, n = 0; p && n < 4; p = pai(p), n++) if (p.g) return p; return null }
+  if (U.ms && !por(U.ms)) U.ms = ''
+  if (U.mpo && !por(U.mpo)) U.mpo = ''
+  el.innerHTML = `<div class="mps-m"><div class="mps-t" tabindex="0" role="group" aria-label="Mapa de Salvador. Setas movem, mais e menos aproximam e afastam."><canvas></canvas><div class="mps-p"></div></div>
+   <div class="mps-z"><button data-m="mais" aria-label="Aproximar" title="Aproximar">+</button><button data-m="menos" aria-label="Afastar" title="Afastar">−</button><button data-m="cidade" aria-label="Ver a cidade inteira" title="Ver a cidade inteira"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+   <div class="mps-e" aria-hidden="true"><i></i><span></span></div>
+   <a class="mps-o" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a><div class="mps-b" role="status" hidden></div></div><div class="mps-l"></div>`
+  const quadro = el.querySelector('.mps-t'), cv = el.querySelector('canvas'), cx = cv.getContext('2d'), camada = el.querySelector('.mps-p'), lado = el.querySelector('.mps-l'), faixa = el.querySelector('.mps-b')
+  let W = 0, H = 0, cor = null, raf = 0
+  const X = (x) => (x - vista.x) * vista.k + W / 2, Y = (y) => (y - vista.y) * vista.k + H / 2
+  const limita = () => { vista.k = Math.min(KMAX, Math.max(KMIN, vista.k)); vista.x = Math.min(LIM.x1, Math.max(LIM.x0, vista.x)); vista.y = Math.min(LIM.y1, Math.max(LIM.y0, vista.y)) }
+  const enquadra = (b) => { vista = { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, k: Math.min(W / (b.x1 - b.x0), H / (b.y1 - b.y0)) }; limita() }
+  const zoom = (f, px = W / 2, py = H / 2) => { const a = vista.x + (px - W / 2) / vista.k, b = vista.y + (py - H / 2) / vista.k; vista.k *= f; limita(); vista.x = a - (px - W / 2) / vista.k; vista.y = b - (py - H / 2) / vista.k; limita(); pede() }
+  const pede = () => { raf ||= requestAnimationFrame(() => { raf = 0; if (el.isConnected) desenha() }) }
+
+  // As cores saem do tema em uso.
+  function cores () {
+    const s = document.createElement('i'); el.append(s)
+    const v = (c) => { s.style.color = c; return getComputedStyle(s).color }, m = (c, p) => v(`color-mix(in srgb,${c} ${p}%,var(--card))`)
+    cx.clearRect(0, 0, 1, 1); cx.fillStyle = v('var(--card)'); cx.fillRect(0, 0, 1, 1); const [r, g, b] = cx.getImageData(0, 0, 1, 1).data, esc_ = r * .3 + g * .59 + b * .11 < 128
+    cor = { terra: v('var(--card)'), mar: m(esc_ ? '#3f7f94' : '#7fb2c0', esc_ ? 34 : 46), verde: m('#7c9a4c', esc_ ? 20 : 24), areia: m('#dcb56a', esc_ ? 26 : 42), v1: m('var(--ink)', esc_ ? 52 : 48), v2: m('var(--ink)', esc_ ? 40 : 36), v3: m('var(--ink)', esc_ ? 30 : 26), r: m('var(--ink)', esc_ ? 20 : 17), lim: m('var(--ink)', 45), txt: v('var(--mut)'), tin: v('var(--ink)'), agua: m(esc_ ? '#8cc4d4' : '#2f6878', 75), fonte: getComputedStyle(el).fontFamily }
+    s.remove()
+  }
+
+  function desenha () {
+    const d = devicePixelRatio || 1, k = vista.k
+    if (k > .045 && !ruas) pegaRuas().then(() => { if (ruas && el.isConnected) pede() })
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = cor.terra; cx.fillRect(0, 0, cv.width, cv.height)
+    cx.setTransform(d * k, 0, 0, d * k, d * (W / 2 - vista.x * k), d * (H / 2 - vista.y * k)); cx.lineJoin = cx.lineCap = 'round'
+    const vx0 = vista.x - W / 2 / k, vx1 = vista.x + W / 2 / k, vy0 = vista.y - H / 2 / k, vy1 = vista.y + H / 2 / k
+    const vis = (q) => q.filter((c) => c.x1 > vx0 && c.x0 < vx1 && c.y1 > vy0 && c.y0 < vy1)
+    const pinta = (p, c) => { cx.fillStyle = c; cx.fill(p, 'evenodd') }, linha = (p, c, w) => { cx.strokeStyle = c; cx.lineWidth = w / k; cx.stroke(p) }
+    const via = (q, c, w) => { for (const x of vis(q)) linha(x.p, c, w) }
+    pinta(base.verde, cor.verde); pinta(base.areia, cor.areia); pinta(base.mar, cor.mar); linha(base.rio, cor.mar, Math.min(5, .8 + k * 12)); pinta(base.agua, cor.mar)
+    const e = Math.min(1, Math.max(0, Math.log2(k / .02) / 6)), g = (a, b) => a + (b - a) * e
+    if (ruas && k > .045) via(ruas.r, cor.r, Math.max(.6, k * 7))
+    if (ruas && k > .03) via(ruas.t, cor.v3, Math.max(.7, k * 9))
+    if (k > .017) via(base.v3, cor.v3, Math.max(g(.8, 4), k * 10))
+    via(base.v2, cor.v2, Math.max(g(1.1, 5), k * 12)); via(base.v1, cor.v1, Math.max(g(1.7, 6), k * 14))
+    if (k > .03) { cx.setLineDash([5 / k, 4 / k]); linha(base.trilho, cor.lim, 1); cx.setLineDash([]) }
+    cx.setLineDash([2 / k, 5 / k]); linha(base.lim, cor.lim, 1.2); cx.setLineDash([])
+    cx.setTransform(d, 0, 0, d, 0, 0); cx.textAlign = 'center'; cx.textBaseline = 'middle'
+    const cheio = alfinetes(), bate = (r) => cheio.some((c) => r[0] < c[2] && r[2] > c[0] && r[1] < c[3] && r[3] > c[1])
+    const escreve = (t, x, y, c, f, gira) => { cx.font = f; cx.save(); cx.translate(x, y); if (gira) cx.rotate(gira); cx.lineWidth = 3.5; cx.strokeStyle = cor.terra; cx.globalAlpha = .85; if (c !== cor.agua) cx.strokeText(t, 0, 0); cx.globalAlpha = 1; cx.fillStyle = c; cx.fillText(t, 0, 0); cx.restore() }
+    for (const [t, lo, la, k0] of [['Baía de Todos os Santos', -38.548, -12.915, 0], ['Oceano Atlântico', -38.40, -13.05, 0], ['Baía de Aratu', -38.465, -12.80, .03]]) if (k > k0) { const x = X(mx(lo)), y = Y(my(la)); cx.font = `italic 13px ${cor.fonte}`; const w = cx.measureText(t).width / 2 + 4, r = [x - w, y - 9, x + w, y + 9]; if (r[0] > 0 && r[2] < W && !bate(r)) { escreve(t, x, y, cor.agua, cx.font); cheio.push(r) } }
+    for (const b of base.bairros) {
+      if (b.nv === 1 && k < .016 || b.nv === 2 && k < .042 || b.nv === 3 && k < .15 || b.nv === 0 && k > .12 || b.n === 'Salvador' && k > .016) continue
+      const x = X(b.x), y = Y(b.y); if (x < -60 || x > W + 60 || y < -20 || y > H + 20) continue
+      const f = `${b.nv === 0 ? 700 : 500} ${b.nv === 0 ? 13.5 : b.nv === 1 ? 12.5 : 12}px ${cor.fonte}`; cx.font = f
+      const w = cx.measureText(b.n).width / 2 + 5, r = [x - w, y - 9, x + w, y + 9]; if (bate(r)) continue
+      cheio.push(r); escreve(b.n, x, y, b.nv === 0 ? cor.tin : cor.txt, f)
+    }
+    if (k > .16) {
+      const f = `11.5px ${cor.fonte}`, ja = new Map(); cx.font = f
+      for (const q of [base.v1, base.v2, base.v3, ...(ruas && k > .4 ? [ruas.t] : []), ...(ruas && k > .75 ? [ruas.r] : [])]) for (const c of vis(q)) for (const [n, p] of c.n) {
+        let m = 0, j = -1
+        for (let i = 2; i < p.length; i += 2) { const x = (p[i] + p[i - 2]) / 2, y = (p[i + 1] + p[i - 1]) / 2; if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue; const t = Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); if (t > m) { m = t; j = i } }
+        if (j < 0) continue
+        const w = cx.measureText(n).width; if (m * k < w * .8) continue
+        const x = X((p[j] + p[j - 2]) / 2), y = Y((p[j + 1] + p[j - 1]) / 2), l = ja.get(n) || []; if (l.some((a) => Math.hypot(a[0] - x, a[1] - y) < 380)) continue
+        let a = Math.atan2(p[j + 1] - p[j - 1], p[j] - p[j - 2]); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI
+        const rw = Math.abs(Math.cos(a)) * w / 2 + 6, rh = Math.abs(Math.sin(a)) * w / 2 + 6, r = [x - rw, y - rh, x + rw, y + rh]; if (bate(r)) continue
+        cheio.push(r); l.push([x, y]); ja.set(n, l); escreve(n, x, y, cor.txt, f, a)
+      }
+    }
+    const alvo = 110 / k, p = 10 ** Math.floor(Math.log10(alvo)), v = [5, 2, 1].map((n) => n * p).find((n) => n <= alvo), es = el.querySelector('.mps-e'); es.firstChild.style.width = v * k + 'px'; es.lastChild.textContent = v >= 1000 ? v / 1000 + ' km' : v + ' m'
+  }
+
+  // Alfinetes: o nome vai para o lado que estiver livre; o que está dentro de outro só aparece quando se afasta dele na tela.
+  const bot = new Map()
+  for (const l of L) if (l.g) {
+    const b = document.createElement('button'); b.className = 'mps-a' + (l.em ? ' de' : ''); b.dataset.i = l.id; b.innerHTML = `<i></i><span>${esc(l.n)}</span>`; b.setAttribute('aria-label', `${l.n}, ${l.cenas.length} ${l.cenas.length === 1 ? 'cena' : 'cenas'}`)
+    b.onclick = () => { if (U.mpo) return; U.ms = U.ms === l.id ? '' : l.id; painel(); pede() }; camada.append(b); bot.set(l.id, b)
+  }
+  for (const b of bot.values()) b._w = b.lastChild.offsetWidth
+  function alfinetes () {
+    const cheio = [], ord = L.filter((l) => l.g).sort((a, b) => (b.id === U.ms) - (a.id === U.ms) || !!a.em - !!b.em), pts = ord.map((l) => [X(l.x), Y(l.y)])
+    pts.forEach(([x, y]) => cheio.push([x - 11, y - 28, x + 11, y + 3]))
+    ord.forEach((l, i) => {
+      const b = bot.get(l.id), [x, y] = pts[i], p = pai(l) && onde(pai(l)), s = l.id === U.ms
+      b.hidden = x < -200 || x > W + 200 || y < -40 || y > H + 60 || !!p && !s && Math.hypot(X(p.x) - x, Y(p.y) - y) < 26
+      if (b.hidden) { cheio[i] = [0, 0, -1, -1]; return }
+      const w = b._w ||= b.lastChild.offsetWidth, op = { d: [x + 13, y - 27, x + 15 + w, y - 1], e: [x - 15 - w, y - 27, x - 13, y - 1], b: [x - w / 2, y + 5, x + w / 2, y + 31], c: [x - w / 2, y - 56, x + w / 2, y - 30] }
+      let l2 = 'd'; const ok = Object.keys(op).find((q) => !cheio.some((c, j) => j !== i && op[q][0] < c[2] && op[q][2] > c[0] && op[q][1] < c[3] && op[q][3] > c[1]) && op[q][0] > 0 && op[q][2] < W)
+      if (ok) l2 = ok
+      b.className = `mps-a p${l2}${l.em ? ' de' : ''}${s ? ' on' : ''}${ok || s ? '' : ' so'}`; if (ok || s) cheio.push(op[l2]); b.style.transform = `translate(${x}px,${y}px)`
+    })
+    return cheio
+  }
+
+  const vai = (l) => { const p = onde(l); if (!p) return; vista.x = p.x; vista.y = p.y; vista.k = Math.max(vista.k, .09); limita() }
+  function painel () {
+    const l = U.ms && por(U.ms), q = U.mpo && por(U.mpo)
+    faixa.hidden = !q; quadro.classList.toggle('mira', !!q)
+    faixa.innerHTML = q ? `<span>Toque no mapa onde fica <strong>${esc(q.n)}</strong></span><button data-m="cancela">Cancelar</button>` : ''
+    const it = (x) => `<li><button class="fl" data-m="sel" data-i="${esc(x.id)}">${esc(x.n)}${x.cenas.length ? ` <small class="m">${x.cenas.length} ${x.cenas.length === 1 ? 'cena' : 'cenas'}</small>` : ''}</button></li>`
+    if (!l) {
+      const no = L.filter((x) => x.g), fora = L.filter((x) => !onde(x) && !x.em)
+      lado.innerHTML = `<h3>No mapa <small>${no.length}</small></h3>${no.length ? `<ul>${no.map(it).join('')}</ul>` : '<p class="m">Nenhum lugar deste projeto foi achado em Salvador pelo nome. Escolha um abaixo e toque no mapa para dar o ponto dele.</p>'}${fora.length ? `<h3>Fora do mapa <small>${fora.length}</small></h3><ul>${fora.map((x) => `<li class="mps-f"><span>${esc(x.n)}</span><button data-m="poe" data-i="${esc(x.id)}" aria-label="Pôr ${esc(x.n)} no mapa">Pôr no mapa</button></li>`).join('')}</ul>` : ''}`
+      return
+    }
+    const de = L.filter((x) => x.em === l.id), p = pai(l), pt = onde(l)
+    lado.innerHTML = `<button data-m="todos">← Todos os lugares</button><h3 class="mps-n">${esc(l.n)}</h3>${p ? `<p class="m">em <button class="lk" data-m="sel" data-i="${esc(p.id)}">${esc(p.n)}</button></p>` : ''}${l.d ? `<p>${esc(l.d.length > 260 ? l.d.slice(0, 260).trimEnd() + '…' : l.d)}</p>` : ''}
+     ${l.auto ? '<p class="m">O ponto foi achado pelo nome. Se não for aí, use Mudar o ponto.</p>' : pt && pt !== l ? `<p class="m">Sem ponto próprio: fica junto de ${esc(pt.n)}.</p>` : !pt ? '<p class="m">Ainda não está no mapa.</p>' : ''}
+     <div class="row"><button class="p" data-m="ficha" data-i="${esc(l.id)}">Abrir ficha</button><button data-m="poe" data-i="${esc(l.id)}">${l.g ? 'Mudar o ponto' : pt ? 'Dar um ponto próprio' : 'Pôr no mapa'}</button>${l.g ? `<button data-m="tira" data-i="${esc(l.id)}">Tirar do mapa</button>` : ''}</div>
+     ${de.length ? `<h4>O que fica dentro</h4><div class="row mps-d">${de.map((x) => `<button class="chip" data-m="sel" data-i="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div>` : ''}
+     <h4>Cenas aqui <small>${l.cenas.length}</small></h4>${l.cenas.map((c) => `<button class="ref" data-m="cena" data-i="${esc(c.id)}">${esc(c.t)} <small>${esc(c.dt)}</small></button>`).join('') || '<p class="m">Nenhuma cena marcada neste lugar.</p>'}`
+  }
+  // No celular a lista fica embaixo do mapa: ao escolher um lugar, o mapa volta para a vista.
+  const mostra = () => { if (matchMedia('(max-width:860px)').matches) el.scrollIntoView({ block: 'start' }) }
+  const poe = (i) => { U.mpo = i; U.ms = i; painel(); pede(); mostra() }
+  el.onclick = (e) => {
+    const b = e.target.closest('[data-m]'); if (!b) return; const i = b.dataset.i
+    ;({ mais: () => zoom(1.7), menos: () => zoom(1 / 1.7), cidade: () => { enquadra(CIDADE); pede() }, todos: () => { U.ms = U.mpo = ''; painel(); pede() }, cancela: () => { U.mpo = ''; painel() }, sel: () => { U.ms = i; U.mpo = ''; vai(por(i)); painel(); pede(); mostra() }, poe: () => poe(i), tira: () => o.poe(i, 0), ficha: () => o.ficha(i), cena: () => o.cena(i) })[b.dataset.m]?.()
+  }
+
+  // Arrastar, pinça, roda e teclado
+  const dedos = new Map(); let andou = 0, pin = null
+  quadro.onpointerdown = (e) => { if (e.target.closest('.mps-a') && !U.mpo || e.button) return; const r = quadro.getBoundingClientRect(); dedos.set(e.pointerId, [e.clientX - r.left, e.clientY - r.top]); if (dedos.size === 1) andou = 0; pin = null; quadro.setPointerCapture(e.pointerId) }
+  quadro.onpointermove = (e) => {
+    const a = dedos.get(e.pointerId); if (!a) return; const r = quadro.getBoundingClientRect(), n = [e.clientX - r.left, e.clientY - r.top]; dedos.set(e.pointerId, n)
+    if (dedos.size === 1) { andou += Math.hypot(n[0] - a[0], n[1] - a[1]); if (andou < 5) return; vista.x -= (n[0] - a[0]) / vista.k; vista.y -= (n[1] - a[1]) / vista.k; limita(); pede(); return }
+    andou = 99; const [p, q] = [...dedos.values()], di = Math.hypot(p[0] - q[0], p[1] - q[1]), c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
+    if (pin) { vista.x -= (c[0] - pin.c[0]) / vista.k; vista.y -= (c[1] - pin.c[1]) / vista.k; zoom(di / pin.di, c[0], c[1]) } pin = { di: di || 1, c }
+  }
+  quadro.onpointerup = quadro.onpointercancel = (e) => {
+    const a = dedos.get(e.pointerId); if (!a) return; dedos.delete(e.pointerId); pin = null
+    if (e.type === 'pointerup' && andou < 5 && !dedos.size && U.mpo) { const i = U.mpo; U.mpo = ''; U.ms = i; o.poe(i, paraGeo(vista.x + (a[0] - W / 2) / vista.k, vista.y + (a[1] - H / 2) / vista.k)) }
+  }
+  quadro.addEventListener('wheel', (e) => { e.preventDefault(); const r = quadro.getBoundingClientRect(); zoom(Math.exp(-Math.max(-120, Math.min(120, e.deltaMode ? e.deltaY * 30 : e.deltaY)) * (e.ctrlKey ? .012 : .0028)), e.clientX - r.left, e.clientY - r.top) }, { passive: false })
+  quadro.ondblclick = (e) => { if (U.mpo || e.target.closest('.mps-a')) return; const r = quadro.getBoundingClientRect(); zoom(2, e.clientX - r.left, e.clientY - r.top) }
+  quadro.onkeydown = (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; const p = 70 / vista.k, m = { ArrowLeft: [-p, 0], ArrowRight: [p, 0], ArrowUp: [0, -p], ArrowDown: [0, p] }[e.key]; if (m) { vista.x += m[0]; vista.y += m[1]; limita(); pede() } else if (e.key === '+' || e.key === '=') zoom(1.5); else if (e.key === '-') zoom(1 / 1.5); else return; e.preventDefault() }
+
+  const mede = () => {
+    const w = quadro.clientWidth, h = quadro.clientHeight; if (!w || !h) return; const d = devicePixelRatio || 1
+    W = w; H = h; cv.width = Math.round(w * d); cv.height = Math.round(h * d); if (!vista) enquadra(CIDADE)
+    if (U.mf) { const l = por(U.ms); if (l) vai(l); U.mf = 0 } cores(); pede()
+  }
+  const ro = new ResizeObserver(mede); ro.observe(quadro)
+  const mo = new MutationObserver(() => { cores(); pede() }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] })
+  const mq = matchMedia('(prefers-color-scheme: dark)'), tema = () => { cores(); pede() }; mq.addEventListener('change', tema)
+  desmonta = () => { ro.disconnect(); mo.disconnect(); mq.removeEventListener('change', tema); cancelAnimationFrame(raf) }
+  painel(); mede()
+}
