@@ -27,7 +27,7 @@ export const MANUAL = [
       ['Escrever', 'O texto, cena por cena.'],
       ['Plano', 'Quadro, lista, tramas, linha do tempo, sinopse e estrutura.'],
       ['Compêndio', 'Personagens, lugares, objetos, mundo e ideias.'],
-      ['Revisão', 'Avisos de contradição, fios, regras, gramática e análise.'],
+      ['Revisão', 'Avisos de contradição, fios, regras, gramática, estilo e análise.'],
       ['Publicar', 'Baixar em Word, PDF, ePub ou texto, capa e dedicatória.'],
       ['Buscar', `Achar cena, ficha, característica ou trecho do texto (${k('Ctrl K')}).`],
       ['Ajustes', 'Editor, aparência, acessibilidade, backup e atalhos.'],
@@ -209,7 +209,11 @@ export const MANUAL = [
     <h3>Fios</h3><p>São as perguntas que o leitor espera ver respondidas. Escreva [?quem abriu a porta?] no ponto em que a dúvida nasce e [!quem abriu a porta?] onde ela se resolve, com a mesma pergunta. Também dá para cadastrar em ${ir('Revisão › Fios', 'Fios')}. Fio aberto há quatro cenas ou mais fica em vermelho.</p>
     <h3>Regras</h3><p>Em ${ir('Revisão › Regras', 'regras', 'mnRv')}: personagem que só aparece a partir de uma data ou até uma data, palavra proibida e anotação, que a Mesa guarda sem conferir.</p>
     ${ex('Os avisos do exemplo foram postos de propósito. Resolva um deles para ver como funciona.', 'Abrir os avisos', 'ver', 'Canone')}`],
-    ['gramatica', 'Gramática e análise', `<h3>Gramática</h3><p>${ir('Revisão › Gramática', 'Revisao')} lê o livro, um capítulo ou uma cena e aponta concordância, crase, acento, pontuação e ortografia. Cada ponto tem botão para trocar, abrir no texto ou dizer que está certo. Nas falas, ela só cobra o que é erro em qualquer registro, e uma caixa liga a norma culta também ali.</p><p>Tudo roda no seu aparelho, sem enviar o texto. Na primeira vez precisa de internet para baixar o dicionário. Ela não substitui um revisor.</p>
+    ['gramatica', 'Gramática, estilo e análise', `<h3>Gramática</h3><p>${ir('Revisão › Gramática', 'Revisao')} lê o livro, um capítulo ou uma cena e aponta concordância, crase, acento, pontuação e ortografia. Cada ponto tem botão para trocar, abrir no texto ou dizer que está certo. Nas falas, ela só cobra o que é erro em qualquer registro, e uma caixa liga a norma culta também ali.</p><p>Tudo roda no seu aparelho, sem enviar o texto. Na primeira vez precisa de internet para baixar o dicionário. Ela não substitui um revisor.</p>
+    <h3>Estilo</h3><p>${ir('Revisão › Estilo', 'estilo', 'mnRv')} mostra dois hábitos que pesam na leitura. Nada ali é erro.</p>${ul(
+      '<strong>Advérbios em -mente:</strong> quantos há na narração, os mais repetidos e a contagem por cena. Toque na cena para vê-los destacados no texto. O aviso só aparece com três ou mais na narração do mesmo parágrafo. Os das falas são contados à parte;',
+      '<strong>Palavras repetidas:</strong> a mesma palavra a poucas linhas de distância, na mesma cena. Nomes próprios, palavras de ligação, verbos muito comuns e falas não contam. As repetições mais leves ficam escondidas até você marcar a caixa.')}
+    <p>Repetiu de propósito? Toque em <strong>Está certo</strong> ou em <strong>Não avisar sobre</strong> a palavra. Dá para voltar atrás em Confirmados por você, no fim da tela.</p>
     <h3>Análise</h3><p>${ir('Revisão › Análise', 'numeros', 'mnRv')} mostra palavras por capítulo, metas, quem narra cada parte, presença e falas de cada personagem e os trechos que você marcou.</p>
     ${ex('A água no armazém tem erros de propósito para a Gramática achar.', 'Revisar o exemplo', 'ver', 'Revisao')}`]
   ]],

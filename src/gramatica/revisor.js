@@ -3,6 +3,7 @@
 import { Motor, comMai } from './motor.js'
 import { regrasMesa } from './regras-mesa.js'
 import { sugere } from './sugestoes.js'
+import { limpa, falas } from './texto.js'
 
 export const TIPOS = { conc: 'Concordância e regência', crase: 'Crase e acento', troca: 'Palavra trocada', pont: 'Pontuação', orto: 'Ortografia' }
 
@@ -22,32 +23,6 @@ function tipoLT (r) {
   return 'conc'
 }
 
-// Tira as marcas da Mesa (negrito, itálico, fio, alinhamento) guardando de onde veio cada letra.
-export function limpa (bruto) {
-  const m = []; let t = '', i = 0
-  const s = bruto.match(/^\{[ecdj]\}\s*/); if (s) i = s[0].length
-  while (i < bruto.length) {
-    const c = bruto[i]
-    if (c === '\u2060') { i++; continue }
-    if (c === '*' || (c === '=' && bruto[i + 1] === '=') || (c === '+' && bruto[i + 1] === '+')) { i += c === '*' ? 1 : 2; continue }
-    if (c === '[' && (bruto[i + 1] === '?' || bruto[i + 1] === '!')) { const f = bruto.indexOf(']', i); if (f > 0) { i = f + 1; if ((!t || t.endsWith(' ')) && bruto[i] === ' ') i++; continue } }
-    t += c; m.push(i); i++
-  }
-  m.push(bruto.length)
-  return { t, m }
-}
-
-// Trechos de fala de um parágrafo: depois do travessão de abertura, alternando com a narração; e o que está entre aspas.
-export function falas (t) {
-  const o = [], ab = t.match(/^\s*[—–-]\s*/)
-  if (ab) {
-    let a = ab[0].length, dentro = true
-    for (const q of t.slice(a).matchAll(/\s[—–-](?=[\s,.;:!?])|[—–](?=[,.;:]?\s)/g)) { const p = ab[0].length + q.index; if (dentro) o.push([a, p]); dentro = !dentro; a = p + q[0].length }
-    if (dentro) o.push([a, t.length])
-  }
-  for (const q of t.matchAll(/“[^”]*(?:”|$)|"[^"]*(?:"|$)|«[^»]*(?:»|$)/g)) o.push([q.index, q.index + q[0].length])
-  return o
-}
 const REP_OK = /^(?:blá|bla|se|já|logo|fácil|tuk|tum|toc|tic|tac|nhem|ha|he|hi|hã|lá|la|ai|ei|oi|xô|psiu|não|sim|muito|quase|bem|pá|pum|bum|tim|ti|ah|oh|ô|que|como|para|era|vai|vem|calma|anda|corre|há|dia|gota|passo|cara|frente|pouco|um|dois|três|\d+)$/iu
 
 export class Revisor {
