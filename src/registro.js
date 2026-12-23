@@ -4,6 +4,8 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-22', [
+    ['Sumário e páginas no Leia o livro', 'O livro ganhou a página do sumário antes do texto, com a página de cada capítulo. O botão Sumário continua na barra, que agora mostra em que página você está. Os números são uma estimativa pelo que já está escrito.'],
+    ['Estimativa de páginas pelo texto', 'Em Capa e lombada, a conta partia de um mínimo de 24 páginas e somava 8 fixas, mesmo sem texto. Agora distribui o que você já escreveu no formato escolhido, com capítulos e partes em página nova.', 1],
     ['Editar no cartão do nome', 'O cartão que aparece ao parar o mouse num nome ganhou o botão Editar. Dá para mudar papel, idade, olhos, cabelo e anotações sem sair da cena e escolher se a mudança vale para todos os livros ou só daquele em diante.'],
     ['Leia o livro', 'Uma tela para ler o livro inteiro como leitor, com capa, partes e capítulos em sequência e sem menus em volta. Tem sumário, guarda onde você parou e leva ao ponto certo do texto quando você quer mudar algo. Abre pelo Início, em Publicar e em Mais, na barra do editor.'],
     ['Manual', 'O menu ganhou o botão Manual, embaixo de Ajustes. Explica onde cadastrar cada coisa, o que se reflete em outras telas e como resolver as dúvidas mais comuns. Tem busca, e os assuntos também aparecem no Buscar.'],
