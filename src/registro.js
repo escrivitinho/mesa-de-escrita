@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-22', [
+    ['Todas as repetições destacadas no texto', 'Na aba Estilo, Abrir no texto mostra em azul todas as ocorrências daquele aviso, e não só uma. O destaque continua enquanto você edita, some de cada palavra trocada e sai com Tirar destaque. Ele não entra no texto nem nos arquivos.'],
     ['Advérbios só quando podem sobrar', 'A aba Estilo parou de listar todos os advérbios em -mente e não avisa mais quando há três no parágrafo. Agora aponta só três casos: o verbo já diz (gritou ruidosamente), a emoção vem explicada junto da fala (disse tristemente) e o reforço é vazio (completamente vazio). O que você já aceitou continua aceito.'],
     ['Aceitar como está, no Estilo', 'Cada advérbio e cada repetição da aba Estilo tem o botão Aceitar como está, sempre um por um. Nas repetições, um termo próprio da história pode ser liberado no projeto todo. O que você aceita sai da lista, e dá para desfazer na hora ou depois, em Aceitos por você.'],
     ['Atualização com a cena aberta', 'A Mesa não se atualizava sozinha enquanto o cursor estivesse no texto, e o celular podia ficar horas numa versão antiga. Agora ela se atualiza quando você volta para a aba ou depois de dez minutos parada, com tudo salvo, e reabre a mesma cena no mesmo ponto.', 1],
