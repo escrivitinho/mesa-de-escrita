@@ -46,7 +46,7 @@ export const MANUAL = [
       ['Uma família, turma ou equipe', 'Compêndio › Personagens › Grupos.'],
       ['O que muda no personagem', 'Na ficha: em Como é em cada livro ou em Como muda ao longo da história.'],
       ['Uma cidade, uma casa, um quarto', `${ir('Compêndio › Lugares', 'Lugares')}. A casa fica dentro da cidade e o quarto dentro da casa.`],
-      ['Onde o lugar fica em Salvador', `${ir('Compêndio › Lugares', 'Lugares')}, em Mapa de Salvador.`],
+      ['Onde o lugar fica em Salvador', `${ir('Compêndio › Lugares', 'Lugares')}, em Mapa.`],
       ['Um objeto importante', `${ir('Compêndio › Objetos', 'Objetos')}.`],
       ['Costumes, história, crenças', `${ir('Compêndio › Mundo', 'Mundo')}.`],
       ['Uma ideia solta', `${ir('Compêndio › Ideias', 'Ideias')}.`],
@@ -188,7 +188,7 @@ export const MANUAL = [
     <h3>Grupos</h3><p>Família, turma, equipe. O mesmo personagem pode estar em vários.</p>
     ${ex('Três gerações da família Teles, montadas a partir das fichas.', 'Abrir a árvore', 'mnPm', 'arv')}${ex('Janaína no centro, com família, amizade, amor e conflito.', 'Abrir o mapa', 'mpVer', 'xpjana')}`],
     ['lugares', 'Lugares, objetos, mundo e ideias', `<h3>Lugares</h3><p>Têm três níveis: <strong>lugar</strong>, <strong>espaço</strong> e <strong>ambiente</strong>. Por exemplo: a vila, a casa, a cozinha. Escolha em Fica dentro de, ou acrescente os de dentro na ficha do maior. Uma cena na cozinha conta também para a casa e para a vila.</p><p>Apagar um lugar não apaga o que está dentro. Os de dentro sobem um nível.</p>
-    <h3>Mapa de Salvador</h3><p>Para histórias que se passam em Salvador e arredores. A aba aparece quando o projeto tem algum lugar de lá, como Pelourinho, Itapuã ou a própria Salvador. Em Compêndio › Lugares, toque em <strong>Mapa de Salvador</strong>. O lugar com nome de bairro aparece sozinho; se o ponto não for aquele, use Mudar o ponto. Os outros ficam na lista Fora do mapa: toque em Pôr no mapa e depois no ponto certo. O que está dentro de um lugar fica junto dele até ganhar um ponto próprio. Tocar num lugar mostra a descrição, o que fica dentro e as cenas.</p><p>Aproxime com os botões, a roda do mouse ou dois dedos. De perto aparecem as ruas e os nomes delas.</p>
+    <h3>Mapa</h3><p>Para histórias que se passam em Salvador e arredores. A aba aparece quando o projeto tem algum lugar de lá, como Pelourinho, Itapuã ou a própria Salvador. Em Compêndio › Lugares, toque em <strong>Mapa</strong>. O lugar com nome de bairro aparece sozinho; se o ponto não for aquele, use Mudar o ponto. Os outros ficam na lista Fora do mapa: toque em Pôr no mapa e depois no ponto certo. O que está dentro de um lugar fica junto dele até ganhar um ponto próprio. Tocar num lugar mostra a descrição, o que fica dentro e as cenas.</p><p>Aproxime com os botões, a roda do mouse ou dois dedos. De perto aparecem as ruas e os nomes delas.</p>
     <h3>Objetos</h3><p>Só os que importam para a história: uma carta, uma chave, uma arma. A ficha já vem com Dono e Onde está, que podem mudar a partir de uma cena.</p>
     <h3>Mundo</h3><p>Notas sobre o que não é pessoa, lugar nem objeto: história, costumes, crenças, instituições. As categorias são suas.</p>
     <h3>Ideias</h3><p>Uma folha solta para o que ainda não virou cena.</p>
