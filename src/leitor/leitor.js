@@ -73,7 +73,7 @@ function casa () {
   }).join('')
   const um = varios ? '' : capa(L.livros[0]?.id || '')
   tudo.innerHTML = barra(false, '') + `<main class="casa"><div class="rosto">${um}<div><h1>${esc(L.titulo)}</h1>${L.por ? `<p class="por">${esc(L.por)}</p>` : ''}${caps.length ? `<button class="p" data-a="cap" data-i="${esc((ult || caps[0]).id)}">${ult ? 'Continuar: ' + esc(nCap(ult)) : 'Começar a ler'}</button>` : ''}</div></div>
-  <p class="nota">${L.autor ? 'Este é o seu link de autor. Você vê o que os convidados veem, e o que comentar aqui sai marcado como autor.' : `Olá, ${esc(L.nome)}. Para comentar, toque no balão ao lado do parágrafo. Quem escreve e os outros convidados veem o seu nome e o que você comentar. Este link é só seu: não repasse.`}</p>
+  <p class="nota">${L.autor ? 'Este é o seu link de autor. Aqui você vê os comentários de todos; cada convidado só vê os dele e as suas respostas. O que você comentar num parágrafo aparece para todos, marcado como autor.' : `Olá, ${esc(L.nome)}. Para comentar, toque no balão ao lado do parágrafo. Só quem escreve o livro lê o que você comentar, e as respostas aparecem aqui. Este link é só seu: não repasse.`}</p>
   ${caps.length ? `<ul class="caps">${itens}</ul>` : '<p class="m">Nenhuma cena foi publicada ainda. Quando sair a primeira, ela aparece aqui, neste mesmo link.</p>'}</main>`
 }
 
@@ -143,7 +143,7 @@ function abre (e) {
 function lista () {
   const c = cenas.find((x) => x.id === sel.cena), p = c.pars.find((x) => x.id === sel.par), cs = conversas(c.com.filter((x) => x.par === sel.par))
   const um = (x, r) => `<div class="com"><div class="q">${x.texto === null ? '' : `<strong>${esc(x.nome)}</strong>${x.autor ? '<span class="au">autor</span>' : ''}`}<small>${quando(x.em)}</small></div><p class="x${x.texto === null ? ' m' : ''}">${x.texto === null ? 'Comentário apagado' : esc(x.texto)}</p>${x.texto === null ? '' : `<div>${r ? '' : `<button class="lk" data-a="resp" data-i="${x.id}">Responder</button>`}${x.meu ? `<button class="lk" data-a="apaga" data-i="${x.id}">Apagar</button>` : ''}</div>`}${r || !x.resp.length ? '' : `<div class="r">${x.resp.map((y) => um(y, true)).join('')}</div>`}</div>`
-  $('lista').innerHTML = `<p class="cita">${esc(semMarcas(p.s))}</p>${cs.map((x) => um(x)).join('') || '<p class="m">Ninguém comentou este parágrafo ainda.</p>'}`
+  $('lista').innerHTML = `<p class="cita">${esc(semMarcas(p.s))}</p>${cs.map((x) => um(x)).join('') || `<p class="m">${L.autor ? 'Ninguém comentou' : 'Você ainda não comentou'} este parágrafo${L.autor ? ' ainda' : ''}.</p>`}`
   const q = resp && c.com.find((x) => x.id === resp && x.texto !== null)
   if (!q) resp = null
   $('aQuem').hidden = !q
