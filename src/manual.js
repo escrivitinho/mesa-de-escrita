@@ -210,6 +210,7 @@ export const MANUAL = [
   ]],
   ['Guardar e publicar', [
     ['publicar', 'Baixar o livro', `<h3>Baixar o livro</h3><p>${ir('Publicar', 'Publicar')} gera Word, PDF, ePub e texto. Numa série, escolha o livro antes. Fios, trechos marcados, notas e resumos não saem no arquivo.</p>
+    <p>Word, PDF e ePub levam uma página de sumário antes do texto. Ao abrir o Word, ele pode perguntar se deve atualizar os campos do documento: responda Sim, para conferir os números das páginas. No PDF, os números saem pelo Chrome ou pelo Edge; em outros navegadores, como o do iPhone, o sumário vai sem eles.</p>
     <h3>Contorno</h3><p>É o plano em texto corrido: resumo, data, lugar, personagens e tramas de cada cena.</p>
     <h3>Capa e lombada</h3><p>Envie a imagem da frente. Para a gráfica, a Mesa calcula a lombada pelo papel e pelas páginas e baixa um gabarito no tamanho certo.</p>`],
     ['guardar', 'Onde fica guardado', `<h3>Nuvem e aparelho</h3><p>O projeto fica neste aparelho e na sua conta. Sem internet dá para continuar, e as mudanças sobem quando a conexão volta. Se dois aparelhos mudarem o mesmo projeto sem se falar, a Mesa pergunta qual versão manter e baixa a outra.</p>
