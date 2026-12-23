@@ -4,6 +4,7 @@ import { iniciaImagens } from './imagens.js'
 import { registroH } from './registro.js'
 import { iniciaFeedback } from './feedback.js'
 import { iniciaLeitores } from './leitores.js'
+import { iniciaIA } from './ia.js'
 import { exemplo, capaExemplo } from './exemplo.js'
 
 const URL_SB = 'https://uhbfvodsujwuvlbypvrl.supabase.co'
@@ -22,6 +23,7 @@ const drive = iniciaDrive({ sb, M, projetoId: () => meta.id })
 const imagens = iniciaImagens({ sb, M, logado: () => !!usuario })
 const feedback = iniciaFeedback({ sb, M, usuario: () => usuario, versao: __VERSAO__ })
 const leitores = iniciaLeitores({ sb, M, usuario: () => usuario, projetoId: () => meta.id })
+const ia = iniciaIA({ sb, M, usuario: () => usuario, projetoId: () => meta.id })
 M.imgEspera = (ids) => imagens.espera(ids)
 
 function ler () { try { return JSON.parse(localStorage.getItem(KM)) || {} } catch (e) { return {} } }
@@ -147,6 +149,7 @@ async function sincronizar (forcar) {
     estado('Salvo na nuvem às ' + hora())
     fotoAuto()
     leitores.confere()
+    ia.confere()
     drive.copiar()
   } catch (e) {
     console.warn(e)
@@ -338,7 +341,7 @@ if (VERSAO) {
   let saiu = 0, fora = 0 // quando a aba foi escondida e quanto tempo ficou assim
   const editando = (voltando) => { const el = document.activeElement; if (el?.id === 'ed' && (voltando ? fora >= 60 * 1000 : Date.now() - mexeu >= 10 * 60 * 1000)) return false; return !!(el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) }
   const lendo = () => /^Leia/.test(M.tela?.() || '') // quem lê fica minutos sem tocar em nada
-  const seguro = (voltando) => !meta.sujo && !enviando && !$('conflito') && !M.feedbackPendente() && !M.leitoresPendente() && !editando(voltando) && !lendo() && (voltando || Date.now() - mexeu >= OCIOSO)
+  const seguro = (voltando) => !meta.sujo && !enviando && !$('conflito') && !M.feedbackPendente() && !M.leitoresPendente() && !M.iaPendente() && !editando(voltando) && !lendo() && (voltando || Date.now() - mexeu >= OCIOSO)
   const recarrega = (voltando = false) => {
     if (!achada || tentada() === achada || !seguro(voltando)) return
     try { sessionStorage.setItem('mesa-auto-update', achada) } catch (e) { return }
@@ -381,6 +384,8 @@ if (VERSAO) {
 
 // ---------- projetos (tela inicial) ----------
 let abrindoLista = false
+let nomes = new Map() // título de cada projeto, para a lista de conexões
+M.projetoNome = (i) => i === meta.id ? M.dados().titulo : nomes.get(i)
 const quando = (t) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 const escH = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 // Depois de uma atualização, volta direto à cena em que ele estava, sem passar pela lista de projetos.
@@ -407,7 +412,7 @@ async function projetos () {
       const { data, error } = await sb.from('mesa_livros').select('id,titulo,atualizado_em,apagado_em,capa:dados->>capaImg,exemplo:dados->>exemplo').order('atualizado_em', { ascending: false })
       const nome = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' })
       data?.sort((a, b) => nome.compare((a.titulo || 'Sem título').trim(), (b.titulo || 'Sem título').trim()))
-      if (!error) { lista = data.filter((p) => !p.apagado_em); lixo = data.filter((p) => p.apagado_em) }
+      if (!error) { nomes = new Map(data.map((p) => [p.id, p.titulo])); lista = data.filter((p) => !p.apagado_em); lixo = data.filter((p) => p.apagado_em) }
     }
     if (lista && !lista.length && !lixo.length && !vazio(M.dados())) {
       // primeira vez nesta conta: o que estiver neste aparelho vira o primeiro projeto
@@ -464,6 +469,7 @@ async function abrir (id, escrever) {
     const l = await baixaLivro(id)
     meta = { uid: usuario.id, id: l.id, versao: l.versao, sujo: false }; grava()
     M.usar(l.dados); entra()
+    ia.confere()
     estado('Salvo na nuvem às ' + hora())
     if (imagens.temInteira(l.dados)) setTimeout(() => sincronizar(), 1500)
   } catch (e) { console.warn(e); if (msg) msg.textContent = 'Não consegui abrir. Confira a internet e tente de novo.' }

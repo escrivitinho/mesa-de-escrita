@@ -6,8 +6,8 @@ const VERSAO = process.env.VERCEL_GIT_COMMIT_SHA || ''
 
 export default defineConfig({
   define: { __VERSAO__: JSON.stringify(VERSAO) },
-  // duas páginas: a Mesa e a leitura dos convidados (/ler/)
-  build: { rollupOptions: { input: ['index.html', 'ler/index.html'] } },
+  // três páginas: a Mesa, a leitura dos convidados (/ler/) e a autorização de uma IA (/conectar/)
+  build: { rollupOptions: { input: ['index.html', 'ler/index.html', 'conectar/index.html'] } },
   plugins: [{
     name: 'versao-json',
     generateBundle () { this.emitFile({ type: 'asset', fileName: 'versao.json', source: JSON.stringify({ versao: VERSAO }) }) }
