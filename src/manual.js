@@ -28,7 +28,7 @@ export const MANUAL = [
       ['Plano', 'Quadro, lista, tramas, linha do tempo, sinopse e estrutura.'],
       ['Compêndio', 'Personagens, lugares, objetos, mundo e ideias.'],
       ['Revisão', 'Avisos de contradição, fios, regras, gramática, estilo e análise.'],
-      ['Publicar', 'Baixar em Word, PDF, ePub ou texto, capa e dedicatória.'],
+      ['Publicar', 'Baixar em Word, PDF, ePub ou texto, capa, dedicatória e leitores convidados.'],
       ['Buscar', `Achar cena, ficha, característica ou trecho do texto (${k('Ctrl K')}).`],
       ['Ajustes', 'Editor, aparência, acessibilidade, backup e atalhos.'],
       ['Feedback', 'Contar um problema ou uma ideia, com prints.']])}
@@ -225,6 +225,11 @@ export const MANUAL = [
     <p>Word, PDF e ePub levam uma página de sumário antes do texto. Ao abrir o Word, ele pode perguntar se deve atualizar os campos do documento: responda Sim, para conferir os números das páginas. No PDF, os números saem pelo Chrome ou pelo Edge; em outros navegadores, como o do iPhone, o sumário vai sem eles.</p>
     <h3>Contorno</h3><p>É o plano em texto corrido: resumo, data, lugar, personagens e tramas de cada cena.</p>
     <h3>Capa e lombada</h3><p>Envie a imagem da frente aqui ou direto no Início. Para a gráfica, a Mesa calcula a lombada pelo papel e pelas páginas e baixa um gabarito no tamanho certo.</p>`],
+    ['leitores', 'Leitores convidados', `<p>${ir('Publicar › Leitores', 'leitores', 'mnPub')} abre o livro para quem você convidar, com comentários em cada parágrafo.</p>
+    <h3>Publicar cenas</h3><p>Em Cenas, publique uma por uma ou o capítulo de uma vez. O convidado só vê o que estiver publicado, nunca as fichas, as notas, o plano ou o título interno da cena. O que vai para o ar é uma cópia: se você mexer no texto depois, a Mesa avisa que a cena mudou, e os leitores só recebem a versão nova quando você tocar em Atualizar. Retirar tira a cena do ar e guarda os comentários.</p>
+    <h3>Convidar</h3><p>Em Convidados, escreva o nome da pessoa e mande o link que a Mesa copia. Ela não precisa de conta. Cada link é de uma pessoa só e vale para o projeto inteiro, então numa série ele mostra todos os livros com cenas publicadas. Quem recebe o link consegue entrar; se ele se espalhar, desative.</p>
+    <h3>Comentários</h3><p>O leitor toca no balão ao lado do parágrafo. Os convidados veem os comentários uns dos outros e podem responder. Em Comentários você lê tudo junto do trecho comentado, responde, apaga e abre a cena naquele ponto. O número no menu Publicar mostra quantos são novos.</p><p>Se você editar o parágrafo e atualizar a cena, os comentários continuam nele. Se o parágrafo sair do texto, só você continua vendo o que foi dito ali.</p>
+    <h3>Ver como leitor</h3><p>Abre a página como os convidados a veem. O que você comentar por ali aparece marcado como autor.</p>`],
     ['guardar', 'Onde fica guardado', `<h3>Nuvem e aparelho</h3><p>O projeto fica neste aparelho e na sua conta. Sem internet dá para continuar, e as mudanças sobem quando a conexão volta. Se dois aparelhos mudarem o mesmo projeto sem se falar, a Mesa pergunta qual versão manter e baixa a outra.</p>
     <h3>Voltar a uma versão antiga</h3><p>No editor, toque em Histórico. <strong>Esta cena</strong> guarda as oito últimas versões dela. <strong>Livro inteiro</strong> guarda cópias automáticas, permite salvar uma com nome e restaurar um capítulo ou tudo.</p>
     <h3>Cópias suas</h3><p>Em ${ir('Ajustes › Backup', 'backup', 'ajSec')} você baixa o projeto completo num arquivo e pode ligar a cópia automática no Google Drive. Para abrir um backup sem mexer no que já existe, use A partir de um backup, em ${ir('Seus projetos', '', 'projetos')}.</p>
