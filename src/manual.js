@@ -132,7 +132,7 @@ export const MANUAL = [
     ${ex('Os dois livros do exemplo podem ser lidos do começo ao fim.', 'Ler o exemplo', 'lrAbre')}`],
     ['nomes', 'Nomes no texto', `<p>Quando um nome do texto é igual ao de uma ficha, ele ganha cor e vira um atalho para ela. Personagens, lugares e objetos têm cores diferentes.</p>
     <h3>O que dá para fazer com um nome</h3>${ul(
-      '<strong>Parar o mouse</strong> em cima mostra um cartão com o resumo da ficha. No celular, toque no nome no modo Ler.',
+      '<strong>Parar o mouse</strong> em cima mostra um cartão com o resumo da ficha. No celular, toque no nome no modo Ler. O botão <strong>Editar</strong> do cartão muda os dados ali mesmo; numa série, você escolhe se vale para todos os livros ou só daquele em diante. Clicar fora guarda, Cancelar descarta.',
       '<strong>Clicar</strong> abre a ficha ao lado do texto, do jeito que ela está naquela cena.')}
     <h3>Quais nomes são reconhecidos</h3><p>Nos personagens, valem o nome, o nome de exibição, os apelidos e, se a caixa estiver marcada, só o primeiro nome. Nos lugares e objetos, vale o que estiver em <strong>Como aparece no texto</strong>. Se quiser que “farol” com minúscula também conte, escreva as duas formas: Farol, farol. Acento diferente não impede o reconhecimento.</p>
     <h3>Quando a Mesa se engana</h3>${ul(
