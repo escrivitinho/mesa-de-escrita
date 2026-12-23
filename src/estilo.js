@@ -1,9 +1,9 @@
-// Aba Estilo da Revisão: advérbios em -mente e palavras repetidas a poucas linhas. Roda no aparelho, sem dicionário e sem rede.
-// Nada aqui é erro: a tela conta e mostra, e só avisa quando há acúmulo. Fala de personagem fica fora dos avisos.
+// Aba Estilo da Revisão: advérbios em -mente que podem sobrar e palavras repetidas a poucas linhas. Roda no aparelho, sem dicionário e sem rede.
+// Nada aqui é erro: são pontos para olhar. Fala de personagem fica fora dos avisos.
 import { limpa, falas } from './gramatica/texto.js'
+import { sobra } from './estilo-mente.js'
 import { NAO_ADV, LIGA, VERBOS } from './estilo-palavras.js'
 
-export const ACUMULO = 3 // advérbios na narração do mesmo parágrafo
 const PAR = 25 // duas vezes a até tantas palavras (umas duas linhas)
 const PERTO = 10
 const GRUPO = 45 // três vezes ou mais, com no máximo tantas palavras entre uma e a seguinte (umas quatro linhas)
@@ -26,14 +26,13 @@ export function raiz (w) {
 
 // Lê uma cena. gente: palavras que são nome de personagem, em minúsculas. As posições a e b são do texto original.
 export function leCena (bruto, gente = new Set()) {
-  const ps = [], adv = [], tk = []; let base = 0, n = 0, narra = 0
+  const ps = [], adv = [], tk = []; let base = 0, n = 0
   for (const linha of bruto.split('\n')) {
     const { t, m } = limpa(linha), fs = falas(t), p = ps.length
     ps.push({ t })
     for (const q of t.matchAll(RX)) {
       const i = q.index, f = i + q[0].length, w = q[0].toLowerCase(), fala = fs.some(([x, y]) => i >= x && i < y)
       const o = { p, i, f, a: base + m[i], b: base + m[f - 1] + 1, w, fala, n: n++, mai: q[0] !== w, ini: !/[\p{L}\d,;:)”"»]\s*$/u.test(t.slice(0, i)) }
-      if (!fala) narra++
       if (ehMente(w)) adv.push(o)
       tk.push(o)
     }
@@ -62,9 +61,11 @@ export function leCena (bruto, gente = new Set()) {
   // Forte: três vezes ou mais, ou duas quase juntas (menos de uma linha). As outras só aparecem quando a pessoa pede.
   for (const x of rep) x.forte = x.os.length > 2 || x.os[1].n - x.os[0].n <= PERTO
   rep.sort((x, y) => x.os[0].a - y.os[0].a)
-  const ac = []
-  for (const o of adv) if (!o.fala) { const u = ac[ac.length - 1]; if (u && u.p === o.p) u.os.push(o); else ac.push({ p: o.p, os: [o] }) }
-  return { ps, adv, rep, narra, acum: ac.filter((x) => x.os.length >= ACUMULO) }
+  // Dos advérbios, só os que caem num dos três casos de estilo-mente.js.
+  const porP = new Map(), mente = []
+  for (const o of tk) { porP.has(o.p) || porP.set(o.p, []); porP.get(o.p).push(o) }
+  for (const o of adv) if (!o.fala) { const l = porP.get(o.p), x = sobra(l, l.indexOf(o), ps[o.p].t); if (x) mente.push({ ...x, o }) }
+  return { ps, adv, rep, mente }
 }
 
 // Pedaços de texto para a tela: [texto, marcado?] e null na troca de parágrafo. Mostra perto palavras em volta de cada marca e pula o resto.
@@ -85,4 +86,4 @@ export function trecho (ps, os, perto = 9) {
   return o
 }
 
-if (typeof window !== 'undefined') window.ESTILO = { leCena, trecho, ACUMULO }
+if (typeof window !== 'undefined') window.ESTILO = { leCena, trecho }

@@ -4,7 +4,8 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-22', [
-    ['Aceitar como está, no Estilo', 'Cada advérbio e cada repetição da aba Estilo tem o botão Aceitar como está. Dá para aceitar um trecho, a cena inteira ou uma palavra no projeto todo. O que você aceita sai da lista, e dá para desfazer na hora ou depois, em Aceitos por você.'],
+    ['Advérbios só quando podem sobrar', 'A aba Estilo parou de listar todos os advérbios em -mente e não avisa mais quando há três no parágrafo. Agora aponta só três casos: o verbo já diz (gritou ruidosamente), a emoção vem explicada junto da fala (disse tristemente) e o reforço é vazio (completamente vazio). O que você já aceitou continua aceito.'],
+    ['Aceitar como está, no Estilo', 'Cada advérbio e cada repetição da aba Estilo tem o botão Aceitar como está, sempre um por um. Nas repetições, um termo próprio da história pode ser liberado no projeto todo. O que você aceita sai da lista, e dá para desfazer na hora ou depois, em Aceitos por você.'],
     ['Atualização com a cena aberta', 'A Mesa não se atualizava sozinha enquanto o cursor estivesse no texto, e o celular podia ficar horas numa versão antiga. Agora ela se atualiza quando você volta para a aba ou depois de dez minutos parada, com tudo salvo, e reabre a mesma cena no mesmo ponto.', 1],
     ['Aba Estilo na Revisão', 'Conta os advérbios em -mente por cena, mostra os mais repetidos e avisa quando três ou mais se juntam na narração do mesmo parágrafo. Também aponta palavras repetidas a poucas linhas de distância. As falas ficam fora dos avisos, e nada ali é tratado como erro.'],
     ['Capa direto no Início', 'Cada livro da série ganhou no Início o botão Enviar capa, que vira Trocar capa quando já há uma. No projeto de um livro só, ele fica no bloco Continuar. O caminho antigo, em Publicar › Capa e lombada, segue valendo.'],
