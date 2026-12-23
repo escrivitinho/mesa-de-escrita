@@ -331,7 +331,8 @@ if (VERSAO) {
   let mexeu = Date.now()
   const tentada = () => { try { return sessionStorage.getItem('mesa-auto-update') || '' } catch (e) { return '' } }
   const editando = () => { const el = document.activeElement; return !!(el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) }
-  const seguro = (voltando) => !meta.sujo && !enviando && !$('conflito') && !M.feedbackPendente() && !editando() && (voltando || Date.now() - mexeu >= OCIOSO)
+  const lendo = () => /^Leia/.test(M.tela?.() || '') // quem lê fica minutos sem tocar em nada
+  const seguro = (voltando) => !meta.sujo && !enviando && !$('conflito') && !M.feedbackPendente() && !editando() && !lendo() && (voltando || Date.now() - mexeu >= OCIOSO)
   const recarrega = (voltando = false) => {
     if (!achada || tentada() === achada || !seguro(voltando)) return
     try { sessionStorage.setItem('mesa-auto-update', achada) } catch (e) { return }
