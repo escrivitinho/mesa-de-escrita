@@ -166,6 +166,7 @@ export const MANUAL = [
   ['Compêndio', [
     ['personagens', 'Personagens', `<p>Em ${ir('Compêndio › Personagens', 'Fichas')}, toque em Novo personagem. Só o nome é preciso para salvar.</p>
     <h3>Nome e nome de exibição</h3><p>O nome é o completo. O <strong>nome de exibição</strong> é como a pessoa aparece nas telas: Otávio Teles pode aparecer como Seu Otávio.</p>
+    <h3>Foto</h3><p>Toque em <strong>Enquadrar</strong>, na foto da ficha ou do painel ao lado da cena. Arraste para mover e aproxime com o controle, a roda do mouse ou dois dedos. O mesmo enquadramento vale em todas as telas. Trocar a foto começa um enquadramento novo.</p>
     <h3>As partes da ficha</h3>${ul(
       '<strong>Quem é, Aparência, Jeito de ser, O que move, Passado e Na história:</strong> campos prontos. Preencha os que ajudarem.',
       '<strong>Nascimento e mapa astral:</strong> com data, hora e cidade, a Mesa calcula o mapa.',
