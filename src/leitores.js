@@ -1,5 +1,6 @@
 // Publicar › Leitores: o lado de quem escreve na versão para convidados (a página de leitura está em ler/ e src/leitor/).
 // O leitor nunca lê o projeto: ao publicar, uma cópia da cena vai para mesa_publicadas, e é ela que aparece no link.
+// Só cena marcada como Pronta pode ser publicada ou atualizada. A que já está no ar e deixa de ser Pronta continua na lista, para dar para retirar.
 // Mudou a cena depois? Fica valendo a cópia antiga até tocar em Atualizar. Retirar esconde a cena e guarda os comentários.
 import { esc, semMarcas, herdaIds, conversas } from './leitor/texto.js'
 
@@ -89,7 +90,7 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
     await mandaLivro(S.L)
     const linhas = []
     S.lista.forEach((c, i) => {
-      if (quais.has(c.id) && c.pars.length) linhas.push({ livro_id: id, cena_id: c.id, ordem: i, lv: c.lv, parte: c.parte, cap: c.cap, rot: c.rot, pars: herdaIds(c.p?.pars || [], c.pars), atualizado_em: agora, retirada_em: null })
+      if (quais.has(c.id) && c.pars.length && c.st === 'ok') linhas.push({ livro_id: id, cena_id: c.id, ordem: i, lv: c.lv, parte: c.parte, cap: c.cap, rot: c.rot, pars: herdaIds(c.p?.pars || [], c.pars), atualizado_em: agora, retirada_em: null })
       else if (c.no && c.p.ordem !== i) linhas.push({ livro_id: id, cena_id: c.id, ordem: i, lv: c.p.lv, parte: c.p.parte, cap: c.p.cap, rot: c.p.rot, pars: c.p.pars, atualizado_em: c.p.atualizado_em, retirada_em: null })
     })
     for (let i = 0; i < linhas.length; i += 40) {
@@ -123,22 +124,24 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
 
   // ---------- telas ----------
   function cenasH () {
-    const S = situacao(), mud = S.noAr.filter((c) => c.mudou)
+    const S = situacao(), mud = S.noAr.filter((c) => c.mudou && c.st === 'ok')
+    const mostra = S.lista.filter((c) => c.no || c.st === 'ok'), prontas = S.lista.filter((c) => c.st === 'ok').length, fora = S.lista.length - mostra.length
     if (!S.lista.length) return '<p class="m">O projeto ainda não tem cenas.</p>'
     const nc = new Map()
     for (const c of coms) if (!c.apagado_em) nc.set(c.cena_id, (nc.get(c.cena_id) || 0) + 1)
     const gs = []
-    for (const c of S.lista) { const u = gs.at(-1); if (u && u.lv === c.lv && u.parte === c.parte && u.cap === c.cap) u.cs.push(c); else gs.push({ lv: c.lv, parte: c.parte, cap: c.cap, cs: [c] }) }
+    for (const c of mostra) { const u = gs.at(-1); if (u && u.lv === c.lv && u.parte === c.parte && u.cap === c.cap) u.cs.push(c); else gs.push({ lv: c.lv, parte: c.parte, cap: c.cap, cs: [c] }) }
     let lv
-    return `<p class="m">${S.noAr.length ? `${n(S.noAr.length, 'cena publicada', 'cenas publicadas')} de ${S.lista.length}.` : 'Nenhuma cena publicada ainda.'} Os convidados só veem o que você publicar aqui, e o que mudar no texto depois só chega a eles quando você tocar em Atualizar.</p>
+    return `<p class="m">${S.noAr.length ? `${n(S.noAr.length, 'cena publicada', 'cenas publicadas')}.` : 'Nenhuma cena publicada ainda.'} ${fora ? `Aqui só aparecem cenas marcadas como Pronta; ${n(fora, 'cena em rascunho ou revisão ficou', 'cenas em rascunho ou revisão ficaram')} de fora. ` : ''}Os convidados só veem o que você publicar aqui, e o que mudar no texto depois só chega a eles quando você tocar em Atualizar.</p>
+    ${prontas ? '' : '<p style="margin-top:12px">Nenhuma cena está marcada como Pronta. Para mudar o estado, toque na bolinha da cena em <button class="lnk" data-a="pv" data-i="quadro">Plano › Quadro</button>.</p>'}
     ${mud.length || S.geral ? `<div class="av ltv"><p>${mud.length ? `${n(mud.length, 'cena mudou', 'cenas mudaram')} depois de publicada${mud.length === 1 ? '' : 's'}.` : 'O título, a capa ou a ordem das cenas mudou.'} Os convidados ainda veem a versão anterior.</p><button data-lt="atualiza">Atualizar ${mud.length > 1 ? 'todas' : ''}</button></div>` : ''}
     ${S.sumidas.map((c) => `<div class="av ltv"><p>Uma cena de “${esc(c.cap || 'Sem título')}” foi apagada do projeto e continua publicada.</p><button data-lt="retira" data-i="${esc(c.cena_id)}">Retirar</button></div>`).join('')}
     ${gs.map((g) => {
       const h = g.lv !== lv && S.L.livros.length > 1 ? `<h3 class="sec">${esc(S.L.livros.find((l) => l.id === g.lv)?.n || '')}</h3>` : ''
       lv = g.lv
-      const falta = g.cs.filter((c) => !c.no && c.pars.length)
-      return `${h}<div class="ltg"><h4>${esc(g.cap || 'Sem título')}${g.parte && g.parte !== g.cap ? ` <small>${esc(g.parte)}</small>` : ''}</h4>${falta.length > 1 ? `<button data-lt="publica" data-i="${esc(falta.map((c) => c.id).join(' '))}">Publicar ${falta.length === g.cs.length ? 'o capítulo' : 'as ' + falta.length + ' que faltam'}</button>` : ''}</div>
-      ${g.cs.map((c) => `<div class="rg"><div>${M.bolinha(c.st)} ${esc(c.tit || 'Sem título')}<small class="lts">${c.no ? `<b>Publicada</b> em ${quando(c.p.publicado_em)}${c.mudou ? ', mudou depois' : ''}${nc.get(c.id) ? ' · ' + n(nc.get(c.id), 'comentário', 'comentários') : ''}` : c.pars.length ? (c.p ? 'Retirada' : 'Só você vê') : 'Sem texto'}</small></div>${c.mudou ? `<button class="p" data-lt="publica" data-i="${esc(c.id)}">Atualizar</button>` : ''}${c.no ? `<button data-lt="retira" data-i="${esc(c.id)}">Retirar</button>` : c.pars.length ? `<button data-lt="publica" data-i="${esc(c.id)}">Publicar</button>` : ''}</div>`).join('')}`
+      const falta = g.cs.filter((c) => !c.no && c.pars.length), todas = S.lista.filter((c) => c.lv === g.lv && c.parte === g.parte && c.cap === g.cap).length
+      return `${h}<div class="ltg"><h4>${esc(g.cap || 'Sem título')}${g.parte && g.parte !== g.cap ? ` <small>${esc(g.parte)}</small>` : ''}</h4>${falta.length > 1 ? `<button data-lt="publica" data-i="${esc(falta.map((c) => c.id).join(' '))}">Publicar ${falta.length === todas ? 'o capítulo' : 'as ' + falta.length + (g.cs.some((c) => c.no) ? ' que faltam' : ' prontas')}</button>` : ''}</div>
+      ${g.cs.map((c) => `<div class="rg"><div>${M.bolinha(c.st)} ${esc(c.tit || 'Sem título')}<small class="lts">${c.no ? `<b>Publicada</b> em ${quando(c.p.publicado_em)}${c.mudou ? ', mudou depois' : ''}${c.st === 'ok' ? '' : '. Não está mais como Pronta, mas os convidados continuam vendo'}${nc.get(c.id) ? ' · ' + n(nc.get(c.id), 'comentário', 'comentários') : ''}` : c.pars.length ? (c.p ? 'Retirada' : 'Só você vê') : 'Sem texto'}</small></div>${c.mudou && c.st === 'ok' ? `<button class="p" data-lt="publica" data-i="${esc(c.id)}">Atualizar</button>` : ''}${c.no ? `<button data-lt="retira" data-i="${esc(c.id)}">Retirar</button>` : c.pars.length ? `<button data-lt="publica" data-i="${esc(c.id)}">Publicar</button>` : ''}</div>`).join('')}`
     }).join('')}`
   }
   function convitesH () {
