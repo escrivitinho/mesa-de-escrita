@@ -70,7 +70,7 @@ export async function montar (el, o) {
   const por = (i) => L.find((l) => l.id === i), pai = (l) => l.em && por(l.em), onde = (l) => { for (let p = l, n = 0; p && n < 4; p = pai(p), n++) if (p.g) return p; return null }
   if (U.ms && !por(U.ms)) U.ms = ''
   if (U.mpo && !por(U.mpo)) U.mpo = ''
-  el.innerHTML = `<div class="mps-m"><div class="mps-t" tabindex="0" role="group" aria-label="Mapa de Salvador. Setas movem, mais e menos aproximam e afastam."><canvas></canvas><div class="mps-p"></div></div>
+  el.innerHTML = `<div class="mps-m"><div class="mps-t" tabindex="0" role="group" aria-label="Mapa. Setas movem, mais e menos aproximam e afastam."><canvas></canvas><div class="mps-p"></div></div>
    <div class="mps-z"><button data-m="mais" aria-label="Aproximar" title="Aproximar">+</button><button data-m="menos" aria-label="Afastar" title="Afastar">−</button><button data-m="cidade" aria-label="Ver a cidade inteira" title="Ver a cidade inteira"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
    <div class="mps-e" aria-hidden="true"><i></i><span></span></div>
    <a class="mps-o" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a><div class="mps-b" role="status" hidden></div></div><div class="mps-l"></div>`
