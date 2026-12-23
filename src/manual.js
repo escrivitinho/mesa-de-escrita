@@ -209,7 +209,7 @@ export const MANUAL = [
   ['Guardar e publicar', [
     ['publicar', 'Baixar e importar', `<h3>Baixar o livro</h3><p>${ir('Publicar', 'Publicar')} gera Word, PDF, ePub e texto. Numa série, escolha o livro antes. Fios, trechos marcados, notas e resumos não saem no arquivo.</p>
     <h3>Contorno</h3><p>É o plano em texto corrido: resumo, data, lugar, personagens e tramas de cada cena.</p>
-    <h3>Capa e lombada</h3><p>Envie a imagem da frente. Para a gráfica, a Mesa calcula a lombada pelo papel e pelas páginas e baixa um gabarito no tamanho certo. As páginas são estimadas pelo texto já escrito, até você informar o número real.</p>
+    <h3>Capa e lombada</h3><p>Envie a imagem da frente. Para a gráfica, a Mesa calcula a lombada pelo papel e pelas páginas e baixa um gabarito no tamanho certo.</p>
     <h3>Trazer um livro do Word</h3><p>Em ${ir('Publicar › Importar Word', 'importar', 'mnPub')}, escolha o .docx. Títulos e linhas que começam com “Capítulo” viram capítulos, e *** separa cenas. Você confere antes de confirmar. Se as fichas já existirem, os personagens citados são marcados nas cenas importadas.</p>`],
     ['guardar', 'Onde fica guardado', `<h3>Nuvem e aparelho</h3><p>O projeto fica neste aparelho e na sua conta. Sem internet dá para continuar, e as mudanças sobem quando a conexão volta. Se dois aparelhos mudarem o mesmo projeto sem se falar, a Mesa pergunta qual versão manter e baixa a outra.</p>
     <h3>Voltar a uma versão antiga</h3><p>No editor, toque em Histórico. <strong>Esta cena</strong> guarda as oito últimas versões dela. <strong>Livro inteiro</strong> guarda cópias automáticas, permite salvar uma com nome e restaurar um capítulo ou tudo.</p>
