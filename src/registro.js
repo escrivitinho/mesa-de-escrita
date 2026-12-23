@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-22', [
+    ['Avisos de presença mais certeiros', 'O aviso de sumiço segue o papel da ficha. Protagonista e antagonista avisam quando somem; coadjuvante, só quando não volta mais; secundário e mencionado podem aparecer uma vez só. Saiu o aviso que contava cena por cena, e quem é só mencionado não conta para cena cheia. Dá para mudar a regra de cada personagem no próprio aviso ou na ficha.'],
     ['Continuar escrita em Seus projetos', 'Cada livro ganhou dois botões. Abrir leva ao Início do projeto. Continuar escrita vai direto ao editor, na última cena que você alterou.'],
     ['Seus projetos mais organizado', 'Os livros aparecem com a capa maior e os botões ao lado. As formas de começar um projeto ficaram juntas, cada uma com sua explicação. Atualizações, Feedback, Lixeira e Sair da conta foram para o rodapé.'],
     ['Quadro do texto fixo', 'Na tela de escrever, o título e as barras ficam parados e só o texto rola, dentro do quadro. No celular, as barras ocupam uma linha só, que desliza para o lado, e com o teclado aberto ficam na tela só o texto e os botões de formatar.'],
