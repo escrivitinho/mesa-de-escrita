@@ -1,0 +1,284 @@
+// Manual da Mesa (menu, embaixo de Ajustes). O texto mora aqui; a tela é montada por manual() no index.html.
+// Mudou como algo funciona? Mude também o assunto dele aqui. Fale só da Mesa, sem citar outros programas de escrita.
+// ir(texto, tela) leva a uma tela do projeto aberto. ex(texto, botão, ação, id) aponta para algo do projeto de exemplo (src/exemplo.js).
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const ir = (t, i, a = 'ver') => `<button class="mnl" data-a="${a}" data-i="${i}">${t}</button>`
+const as = (t, i) => `<button class="mnl" data-a="mn" data-i="${i}">${t}</button>`
+const ex = (t, b, a, i = '') => `<div class="mnx"><p><strong>No exemplo.</strong> ${t}</p><button data-a="mnEx" data-i="${a}" data-d="${i}">${b}</button></div>`
+const ul = (...l) => `<ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul>`
+const ol = (...l) => `<ol>${l.map((x) => `<li>${x}</li>`).join('')}</ol>`
+const tab = (c, l) => `<div class="mnt"><table><thead><tr>${c.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${l.map((r) => `<tr>${r.map((x, i) => `<td data-c="${c[i]}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+const k = (t) => `<kbd>${t}</kbd>`
+
+// [grupo, [[id, título, texto]]]. Cada <h3> separa um bloco, que a busca mostra sozinho.
+export const MANUAL = [
+  ['Começar', [
+    ['inicio', 'Por onde começar', `<p>A Mesa junta o texto do livro e tudo o que você precisa lembrar sobre ele. Você escreve em <strong>cenas</strong>. Personagens, lugares e objetos têm <strong>fichas</strong>. A Mesa liga uma coisa à outra pelos nomes que aparecem no texto.</p>
+    <h3>Os primeiros passos</h3>${ol(
+      `Dê um nome ao livro em ${ir('Ajustes › Conta', 'conta', 'ajSec')}.`,
+      `Cadastre dois ou três personagens em ${ir('Compêndio › Personagens', 'Fichas')}. Só o nome já basta.`,
+      `Escreva a primeira cena em ${ir('Escrever', 'Escrever')}. Quando você digitar o nome de um personagem, ele entra na cena sozinho.`,
+      `Toque em Editar, no painel ao lado do texto, e ponha a data e o lugar da cena.`,
+      `Veja o livro inteiro em ${ir('Plano', 'Plano')}.`)}
+    <p>Nenhum campo é obrigatório. O que ficar em branco não atrapalha: a Mesa só confere o que foi preenchido.</p>
+    <h3>O que tem no menu</h3>${tab(['Item', 'Para que serve'], [
+      ['Seus projetos', 'Abrir, criar, importar e apagar projetos.'],
+      ['Início', 'Voltar à última cena em que você escreveu, ver a meta do dia e o que está pendente.'],
+      ['Escrever', 'O texto, cena por cena.'],
+      ['Plano', 'Quadro, lista, tramas, linha do tempo, sinopse e estrutura.'],
+      ['Compêndio', 'Personagens, lugares, objetos, mundo e ideias.'],
+      ['Revisão', 'Avisos de contradição, fios, regras, gramática e análise.'],
+      ['Publicar', 'Baixar em Word, PDF, ePub ou texto, capa e importação.'],
+      ['Buscar', `Achar cena, ficha, característica ou trecho do texto (${k('Ctrl K')}).`],
+      ['Ajustes', 'Editor, aparência, acessibilidade, backup e atalhos.'],
+      ['Feedback', 'Contar um problema ou uma ideia, com prints.']])}
+    <p>No celular, o menu abre no botão ☰ Menu, no topo da tela.</p>
+    <h3>Como voltar</h3><p>${k('Esc')} fecha o que estiver aberto por cima. Sem nada aberto, volta à tela anterior. No celular, use o menu.</p>`],
+    ['onde', 'Onde cadastrar cada coisa', `${tab(['Quero cadastrar', 'Onde fica'], [
+      ['Uma cena', `${ir('Escrever', 'Escrever')}, em Mais › Nova cena depois desta. Também no ${ir('Quadro', 'quadro', 'pv')}, em + Cena, e no fim do menu.`],
+      ['Um capítulo', `${ir('Plano › Quadro', 'quadro', 'pv')}, em + Capítulo. O nome se muda no topo da coluna.`],
+      ['Prólogo, partes e epílogo', `No topo da coluna do Quadro, ou em ${ir('Plano › Estrutura', 'livros', 'pv')}.`],
+      ['Os livros de uma série', `${ir('Plano › Estrutura', 'livros', 'pv')}, em Livros da série.`],
+      ['Data, lugar, resumo e quem está na cena', `Botão Editar ao lado do texto ou no cartão do Quadro. Veja ${as('Detalhes da cena', 'detalhes')}.`],
+      ['Um personagem', `${ir('Compêndio › Personagens', 'Fichas')}, em Novo personagem. Dá para criar também de dentro da cena, só com o nome.`],
+      ['Parentesco, amizade, rivalidade', 'Na ficha do personagem, em Relações.'],
+      ['Uma família, turma ou equipe', 'Compêndio › Personagens › Grupos.'],
+      ['O que muda no personagem', 'Na ficha: em Como é em cada livro ou em Como muda ao longo da história.'],
+      ['Uma cidade, uma casa, um quarto', `${ir('Compêndio › Lugares', 'Lugares')}. A casa fica dentro da cidade e o quarto dentro da casa.`],
+      ['Um objeto importante', `${ir('Compêndio › Objetos', 'Objetos')}.`],
+      ['Costumes, história, crenças', `${ir('Compêndio › Mundo', 'Mundo')}.`],
+      ['Uma ideia solta', `${ir('Compêndio › Ideias', 'Ideias')}.`],
+      ['Um fato que acontece fora das cenas', `${ir('Plano › Linha do tempo', 'Tempo')}, em Adicionar acontecimento.`],
+      ['Uma trama', `${ir('Plano › Tramas', 'grade', 'pv')}, em + Nova trama.`],
+      ['Uma pergunta em aberto para o leitor', `No próprio texto, com [?pergunta], ou em ${ir('Revisão › Fios', 'Fios')}.`],
+      ['Uma regra que o livro não pode quebrar', `${ir('Revisão › Regras', 'regras', 'mnRv')}.`],
+      ['Premissa, tema e sinopse', `${ir('Plano › Sinopse', 'sinopse', 'pv')}.`],
+      ['Autor, dedicatória, epígrafe', `${ir('Publicar › Antes e depois', 'extras', 'mnPub')}.`],
+      ['A capa', `${ir('Publicar › Capa e lombada', 'capa', 'mnPub')}.`],
+      ['A meta de palavras', `No ${ir('Início', 'Inicio')}, tocando no anel. A meta do livro e o prazo ficam em ${ir('Revisão › Análise', 'numeros', 'mnRv')}.`]])}`],
+    ['reflete', 'O que se reflete onde', `<p>Você preenche uma vez e a informação aparece nos outros lugares. Esta tabela mostra o caminho de cada uma.</p>${tab(['Quando você', 'A Mesa'], [
+      ['Escreve o nome de um personagem na cena', 'Marca a pessoa em Quem está na cena, colore o nome e mostra a ficha ao lado. A cena passa a contar na ficha, nos Arcos de personagem e na Análise.'],
+      ['Apaga a última menção a ele', 'Tira a pessoa da cena depois de uma pausa. Ficam o ponto de vista e quem você marcou à mão.'],
+      ['Escreve o nome de um objeto', 'Mostra o objeto em Nesta cena e conta a cena na ficha dele.'],
+      ['Põe data e horário na cena', 'Coloca a cena na Linha do tempo, calcula a idade de cada um naquele dia, escolhe o que a ficha pode mostrar e confere contradições de data.'],
+      ['Preenche o Nascimento do personagem', 'Põe o nascimento na Linha do tempo, mostra a idade em cada cena com data e, com hora e cidade, monta o mapa astral.'],
+      ['Cria uma relação', 'Escreve o outro lado na ficha da outra pessoa e desenha a ligação no Mapa de relações. As de família montam também a Árvore. Apagar de um lado apaga do outro.'],
+      ['Troca o nome de um personagem', 'Muda o nome em todas as telas e pergunta se você quer trocar também no texto do livro inteiro.'],
+      ['Preenche Olhos, Cabelo ou Idade', 'Compara com o que o texto diz e avisa quando não bate.'],
+      ['Registra uma mudança a partir de uma cena', 'Mostra o dado novo na ficha só daquela cena em diante. Antes dela, a ficha continua como era.'],
+      ['Muda a ficha num livro ou numa parte', 'Usa essa versão nas cenas daquele livro em diante, ou só naquela parte.'],
+      ['Diz que alguém morre ou vai embora', 'Avisa se a pessoa aparecer numa cena depois dessa.'],
+      ['Põe a cena num quarto', 'Conta a cena também para a casa e para a cidade.'],
+      ['Escreve o resumo da cena', 'Mostra o mesmo resumo no Quadro, na Lista, no Início, ao lado do texto e no contorno. Pode editar em qualquer um deles.'],
+      ['Marca uma trama na cena', 'Põe a cena na linha da trama em Plano › Tramas, a cor no cartão do Quadro e o nome na Linha do tempo.'],
+      ['Põe uma etiqueta na cena', 'Cria um filtro no Plano.'],
+      ['Escreve [?pergunta] no texto', 'Abre um fio em Revisão › Fios e no Início. [!pergunta] fecha. As marcas não saem no livro.'],
+      ['Marca um trecho para rever', 'Junta o trecho em Revisão › Análise › Trechos marcados.'],
+      ['Cria uma regra', 'Confere o livro inteiro e avisa na cena, na Revisão e no número ao lado do menu.'],
+      ['Cria um acontecimento', 'Mostra na Linha do tempo e na ficha de quem participou.'],
+      ['Move uma cena no Quadro', 'Muda a ordem do livro: o menu, a Lista, as Tramas e os arquivos baixados seguem a ordem nova.'],
+      ['Preenche Antes e depois', 'Põe folha de rosto, dedicatória, epígrafe e o resto no Word, no PDF e no ePub.'],
+      ['Troca a capa', 'Atualiza a estante, o menu, Seus projetos e o ePub.']])}
+    <h3>O que não se reflete</h3>${ul(
+      'Citar um lugar no texto não muda o lugar da cena, porque dá para falar de um lugar estando em outro. Quem decide é você, ou o botão Ler a cena e marcar.',
+      'Trocar o nome de um lugar ou de um objeto não mexe no texto. Use Buscar e substituir.',
+      'Apagar uma ficha não apaga o nome do texto.',
+      'A idade escrita no texto é comparada com o campo Idade, não com o Nascimento.',
+      'Notas, recado, sinopse, Mundo e Ideias nunca entram no livro baixado.')}`],
+    ['exemplo', 'O projeto de exemplo', '']
+  ]],
+  ['Escrever', [
+    ['escrever', 'Escrever a cena', `<p>${ir('Escrever', 'Escrever')} abre direto no texto. Tudo é salvo sozinho, neste aparelho e na nuvem.</p>
+    <h3>A barra embaixo do texto</h3>${ul(
+      '<strong>Anterior e Próxima</strong> levam à cena vizinha e passam de um capítulo para o outro. Na última cena do projeto, Próxima vira Nova cena.',
+      '<strong>Ler</strong> mostra a cena pronta. Toque em Escrever para voltar.',
+      '<strong>Ditar</strong> escreve o que você fala. <strong>Ouvir</strong> lê a cena em voz alta.',
+      '<strong>Aa</strong> muda fonte, tamanho e largura do texto.',
+      '<strong>Histórico</strong> guarda versões antigas da cena e do livro.',
+      '<strong>Foco</strong> esconde tudo menos o texto.',
+      '<strong>Mais</strong> cria uma cena depois desta ou arquiva a atual. As arquivadas ficam no fim de Plano › Lista.')}
+    <h3>Formatar</h3><p>Acima do texto ficam negrito, itálico, sublinhado, alinhamento e Marcar, que destaca um trecho para rever depois. O destaque não sai no livro.</p>
+    <h3>Enquanto você digita</h3>${ul(
+      'Dois hifens viram travessão. No meio da frase, o espaço antes dele entra sozinho.',
+      'Aspas retas viram curvas, três pontos viram reticências e acentos esquecidos são corrigidos.',
+      `Se a correção saiu errada, aperte ${k('Backspace')} logo depois e ela é desfeita.`,
+      `Digite o começo de um nome e aperte ${k('Tab')} para completar.`,
+      `Suas abreviações, como “vc”, viram a palavra inteira. A lista fica em ${ir('Ajustes › Editor', 'editor', 'ajSec')}, onde cada correção pode ser desligada.`)}
+    <h3>O rodapé</h3><p>Mostra as palavras da cena e de hoje. Recado pra amanhã deixa um bilhete que aparece no Início. Sprint conta 15 minutos e diz quantas palavras saíram.</p>
+    ${ex('A cena O diário de bordo tem itálico, linha centralizada e um fio aberto no texto.', 'Abrir a cena', 'cena', 'xcdiario')}`],
+    ['detalhes', 'Detalhes da cena', `<p>Ao lado do texto, o painel <strong>Nesta cena</strong> mostra o que já está preenchido. O botão <strong>Editar</strong> abre a janela com todos os campos. A mesma janela abre pelo botão Editar do cartão, no Quadro. No celular, toque nos botões que ficam abaixo do título.</p>
+    <h3>Os campos</h3>${ul(
+      '<strong>Data e horário:</strong> alimentam a Linha do tempo, a idade e os avisos.',
+      '<strong>Estado:</strong> Rascunho, Revisar ou Pronta.',
+      '<strong>Lugar:</strong> um por cena. Escolha o mais preciso, como a cozinha em vez da casa.',
+      '<strong>Ponto de vista:</strong> quem conta a cena. A pessoa entra na cena automaticamente.',
+      '<strong>Quem está na cena:</strong> toque num nome para pôr ou tirar.',
+      '<strong>Resumo:</strong> uma ou duas frases, usadas em várias telas.',
+      '<strong>Notas:</strong> lembretes só seus.',
+      '<strong>Etiquetas e tramas:</strong> servem para filtrar e enxergar o livro no Plano.',
+      `<strong>Campos seus:</strong> crie em ${ir('Plano › Estrutura', 'livros', 'pv')} e eles aparecem em todas as cenas.`)}
+    <h3>Dois atalhos para não preencher tudo</h3>${ul(
+      '<strong>Ler a cena e marcar</strong> lê o texto já escrito e marca os personagens citados. O lugar é preenchido se estiver vazio e o texto citar só um. Com mais de um, a Mesa pergunta.',
+      '<strong>Copiar da cena anterior</strong> traz data, horário, lugar, ponto de vista, personagens, tramas e etiquetas. O que você já preencheu não muda.')}
+    <p>Os dois têm Desfazer.</p>
+    ${ex('O café do avô está com quase tudo preenchido, inclusive a nota e um campo criado para o livro.', 'Abrir a cena', 'cena', 'xccafe')}`],
+    ['nomes', 'Nomes no texto', `<p>Quando um nome do texto é igual ao de uma ficha, ele ganha cor e vira um atalho para ela. Personagens, lugares e objetos têm cores diferentes.</p>
+    <h3>O que dá para fazer com um nome</h3>${ul(
+      '<strong>Parar o mouse</strong> em cima mostra um cartão com o resumo da ficha. No celular, toque no nome no modo Ler.',
+      '<strong>Clicar</strong> abre a ficha ao lado do texto, do jeito que ela está naquela cena.')}
+    <h3>Quais nomes são reconhecidos</h3><p>Nos personagens, valem o nome, o nome de exibição, os apelidos e, se a caixa estiver marcada, só o primeiro nome. Nos lugares e objetos, vale o que estiver em <strong>Como aparece no texto</strong>. Se quiser que “farol” com minúscula também conte, escreva as duas formas: Farol, farol. Acento diferente não impede o reconhecimento.</p>
+    <h3>Quando a Mesa se engana</h3>${ul(
+      'O nome ali é outra coisa? Selecione-o e toque em <strong>Retirar marcação</strong>. Vale só naquele ponto.',
+      'O nome está escrito diferente da ficha? Ele aparece com sublinhado ondulado, e o aviso acima do texto oferece trocar no texto, mudar a ficha ou confirmar que está certo.')}
+    <p>As cores e a marcação automática podem ser desligadas em ${ir('Ajustes › Editor', 'editor', 'ajSec')}.</p>
+    ${ex('Em Quatro xícaras, “Janaina” está sem acento de propósito.', 'Ver o aviso', 'cena', 'xcsemavo')}`]
+  ]],
+  ['Planejar', [
+    ['plano', 'Quadro, lista e tramas', `<h3>Quadro</h3><p>Uma coluna por capítulo e um cartão por cena. Arraste o cartão para mudar a ordem ou o capítulo. No celular, segure um instante antes de arrastar, ou use Mover. No próprio cartão dá para escrever o resumo e tocar no estado para mudá-lo.</p>
+    <h3>Lista</h3><p>As cenas em sequência, com setas para subir e descer. No fim fica o <strong>Arquivo</strong>, com as cenas que saíram do livro e podem voltar.</p>
+    <h3>Tramas</h3><p>Uma linha por trama e uma coluna por capítulo, para ver onde cada história aparece e onde some. Arrastar a cena para outra linha troca a trama. Com ${k('Ctrl')} apertado, a cena fica nas duas.</p>
+    <h3>Arcos de personagem</h3><p>Dentro de Tramas, troque as linhas para Arcos de personagem. PV marca as cenas narradas por ele, e a Mesa avisa quando alguém some por três capítulos ou mais.</p>
+    <h3>Filtros</h3><p>No topo, filtre por estado, por etiqueta e, numa série, por livro.</p>
+    ${ex('O livro tem três tramas, etiquetas e cenas nos três estados.', 'Abrir o Quadro', 'pv', 'quadro')}${ex('Veja em quais capítulos cada trama aparece.', 'Abrir as Tramas', 'pv', 'grade')}`],
+    ['tempo', 'Linha do tempo', `<p>${ir('Plano › Linha do tempo', 'Tempo')} põe tudo na ordem em que acontece, mesmo que o livro conte em outra ordem. Entram três coisas: cenas com data, acontecimentos e nascimentos que vêm das fichas.</p>
+    <h3>Acontecimentos</h3><p>São fatos de fora das cenas, como um casamento antes do começo do livro. Cadastre em Adicionar acontecimento, com data e participantes. Eles aparecem também na ficha de quem participou.</p>
+    <h3>Volta no tempo</h3><p>Se uma cena acontece antes da anterior, a Mesa avisa. Toque em <strong>É volta no tempo</strong> e ela não pergunta de novo.</p>
+    <p>Cena sem data não aparece aqui. A tela diz quantas estão assim.</p>
+    ${ex('O dia do retrato é uma volta a 1986, no meio de 1998.', 'Abrir a linha do tempo', 'ver', 'Tempo')}`],
+    ['serie', 'Partes, livros e séries', `<p>Tudo isso fica em ${ir('Plano › Estrutura', 'livros', 'pv')}.</p>
+    <h3>Partes</h3><p>Crie prólogo, partes e epílogo e diga em qual parte fica cada capítulo. A seta ↓ aplica a escolha a todos os capítulos dali em diante. No Quadro, a parte se escolhe no topo da coluna.</p>
+    <h3>Série</h3><p>Uma série inteira cabe num projeto só. Crie os livros e diga onde começa cada um. Personagens, lugares, tramas, regras e linha do tempo valem para todos. Sinopse e capa são de cada livro. Ao baixar, escolha o livro que quer.</p>
+    <p>Livros sem relação entre si ficam melhor em projetos separados.</p>
+    <h3>Sinopse</h3><p>${ir('Plano › Sinopse', 'sinopse', 'pv')} guarda premissa, tema e sinopse, com contagem de palavras e botão de copiar.</p>
+    ${ex('São dois livros, com prólogo, duas partes e epílogo no primeiro.', 'Abrir a Estrutura', 'pv', 'livros')}`]
+  ]],
+  ['Compêndio', [
+    ['personagens', 'Personagens', `<p>Em ${ir('Compêndio › Personagens', 'Fichas')}, toque em Novo personagem. Só o nome é preciso para salvar.</p>
+    <h3>Nome e nome de exibição</h3><p>O nome é o completo. O <strong>nome de exibição</strong> é como a pessoa aparece nas telas: Otávio Teles pode aparecer como Seu Otávio.</p>
+    <h3>As partes da ficha</h3>${ul(
+      '<strong>Quem é, Aparência, Jeito de ser, O que move, Passado e Na história:</strong> campos prontos. Preencha os que ajudarem.',
+      '<strong>Nascimento e mapa astral:</strong> com data, hora e cidade, a Mesa calcula o mapa.',
+      '<strong>Outros campos:</strong> para o que só esse personagem tem.',
+      '<strong>Arquétipo:</strong> um ou dois, com um parágrafo inicial para você editar.',
+      '<strong>Pesquisa e referências:</strong> anotações e links, que ficam recolhidos ao lado do texto.',
+      '<strong>No livro:</strong> as cenas em que a pessoa está e onde é citada.')}
+    <h3>Quando o personagem muda</h3><p>Há dois jeitos, e eles podem ser usados juntos.</p>${ul(
+      '<strong>Como é em cada livro</strong>, acima de Anotações: escolha o livro ou a parte e mude os campos. O que você não mudar continua igual.',
+      '<strong>Como muda ao longo da história:</strong> para o que muda numa cena certa. Acrescenta uma informação ou substitui um campo daquela cena em diante.')}
+    <p>Ao lado do texto, a ficha mostra só o que já aconteceu até ali e diz quantas mudanças estão escondidas.</p>
+    <h3>Sai da história?</h3><p>Em Na história, marque se a pessoa morre ou vai embora e em qual cena. Se ela aparecer depois, a Mesa avisa.</p>
+    <h3>Achar alguém</h3><p>O campo em cima da lista aceita nome, apelido ou característica, como “olhos verdes” ou “engraçado”.</p>
+    ${ex('Janaína tem relações, mudanças por cena e uma versão diferente no segundo livro.', 'Abrir a ficha', 'abreFicha', 'xpjana')}`],
+    ['relacoes', 'Relações, grupos e árvore', `<h3>Relações</h3><p>Na ficha, abra Relações e leia assim: na ficha da Janaína, “Com Celeste, tipo mãe” quer dizer que Celeste é mãe da Janaína. O outro lado aparece sozinho na ficha da Celeste, como “filha”. Para acertar o feminino e o masculino, a Mesa usa o campo Gênero.</p>
+    <h3>Mapa de relações</h3><p>Mostra um personagem no centro e as ligações dele. Dá para ver um grupo ou todos, e esconder tipos de relação.</p>
+    <h3>Árvore da família</h3><p>Montada só com as relações de família: pai, mãe, filho, irmão, marido, esposa, avô, neto e as parecidas.</p>
+    <h3>Grupos</h3><p>Família, turma, equipe. O mesmo personagem pode estar em vários.</p>
+    ${ex('Três gerações da família Teles, montadas a partir das fichas.', 'Abrir a árvore', 'mnPm', 'arv')}${ex('Janaína no centro, com família, amizade, amor e conflito.', 'Abrir o mapa', 'mpVer', 'xpjana')}`],
+    ['lugares', 'Lugares, objetos, mundo e ideias', `<h3>Lugares</h3><p>Têm três níveis: <strong>lugar</strong>, <strong>espaço</strong> e <strong>ambiente</strong>. Por exemplo: a vila, a casa, a cozinha. Escolha em Fica dentro de, ou acrescente os de dentro na ficha do maior. Uma cena na cozinha conta também para a casa e para a vila.</p><p>Apagar um lugar não apaga o que está dentro. Os de dentro sobem um nível.</p>
+    <h3>Objetos</h3><p>Só os que importam para a história: uma carta, uma chave, uma arma. A ficha já vem com Dono e Onde está, que podem mudar a partir de uma cena.</p>
+    <h3>Mundo</h3><p>Notas sobre o que não é pessoa, lugar nem objeto: história, costumes, crenças, instituições. As categorias são suas.</p>
+    <h3>Ideias</h3><p>Uma folha solta para o que ainda não virou cena.</p>
+    ${ex('Ponta do Sal guarda o farol, a casa, o armazém e o cais, cada um com seus ambientes.', 'Abrir os Lugares', 'ver', 'Lugares')}${ex('A chave do farol troca de dono no epílogo.', 'Abrir a chave', 'abreFicha', 'xochave')}`]
+  ]],
+  ['Revisar', [
+    ['avisos', 'Avisos, fios e regras', `<h3>Avisos</h3><p>A Mesa compara o texto com as fichas, as datas e as regras. O número ao lado de Revisão, no menu, diz quantas contradições estão pendentes. Ela confere sempre:</p>${ul(
+      'cenas fora da ordem das datas;',
+      'alguém em dois lugares no mesmo dia e horário;',
+      'alguém que aparece depois de morrer ou ir embora;',
+      'olhos, cabelo e idade diferentes da ficha;',
+      'nome escrito diferente da ficha;',
+      'fio resolvido antes de abrir.')}
+    <p>Embaixo ficam os avisos de presença: gente que some por muitos capítulos, cena cheia e nome citado sem a pessoa estar na cena. Esses são lembretes, não erros, e não entram no número do menu.</p>
+    <h3>O aviso está errado?</h3><p>Toque em <strong>Está certo</strong>. Ele sai das pendências e vai para Confirmados por você, no fim da tela, de onde pode voltar.</p>
+    <h3>Fios</h3><p>São as perguntas que o leitor espera ver respondidas. Escreva [?quem abriu a porta?] no ponto em que a dúvida nasce e [!quem abriu a porta?] onde ela se resolve, com a mesma pergunta. Também dá para cadastrar em ${ir('Revisão › Fios', 'Fios')}. Fio aberto há quatro cenas ou mais fica em vermelho.</p>
+    <h3>Regras</h3><p>Em ${ir('Revisão › Regras', 'regras', 'mnRv')}: personagem que só aparece a partir de uma data ou até uma data, palavra proibida e anotação, que a Mesa guarda sem conferir.</p>
+    ${ex('Os avisos do exemplo foram postos de propósito. Resolva um deles para ver como funciona.', 'Abrir os avisos', 'ver', 'Canone')}`],
+    ['gramatica', 'Gramática e análise', `<h3>Gramática</h3><p>${ir('Revisão › Gramática', 'Revisao')} lê o livro, um capítulo ou uma cena e aponta concordância, crase, acento, pontuação e ortografia. Cada ponto tem botão para trocar, abrir no texto ou dizer que está certo. Nas falas, ela só cobra o que é erro em qualquer registro, e uma caixa liga a norma culta também ali.</p><p>Tudo roda no seu aparelho, sem enviar o texto. Na primeira vez precisa de internet para baixar o dicionário. Ela não substitui um revisor.</p>
+    <h3>Análise</h3><p>${ir('Revisão › Análise', 'numeros', 'mnRv')} mostra palavras por capítulo, metas, quem narra cada parte, presença e falas de cada personagem e os trechos que você marcou.</p>
+    ${ex('A água no armazém tem erros de propósito para a Gramática achar.', 'Revisar o exemplo', 'ver', 'Revisao')}`]
+  ]],
+  ['Guardar e publicar', [
+    ['publicar', 'Baixar e importar', `<h3>Baixar o livro</h3><p>${ir('Publicar', 'Publicar')} gera Word, PDF, ePub e texto. Numa série, escolha o livro antes. Fios, trechos marcados, notas e resumos não saem no arquivo.</p>
+    <h3>Contorno</h3><p>É o plano em texto corrido: resumo, data, lugar, personagens e tramas de cada cena.</p>
+    <h3>Capa e lombada</h3><p>Envie a imagem da frente. Para a gráfica, a Mesa calcula a lombada pelo papel e pelas páginas e baixa um gabarito no tamanho certo.</p>
+    <h3>Trazer um livro do Word</h3><p>Em ${ir('Publicar › Importar Word', 'importar', 'mnPub')}, escolha o .docx. Títulos e linhas que começam com “Capítulo” viram capítulos, e *** separa cenas. Você confere antes de confirmar. Se as fichas já existirem, os personagens citados são marcados nas cenas importadas.</p>`],
+    ['guardar', 'Onde fica guardado', `<h3>Nuvem e aparelho</h3><p>O projeto fica neste aparelho e na sua conta. Sem internet dá para continuar, e as mudanças sobem quando a conexão volta. Se dois aparelhos mudarem o mesmo projeto sem se falar, a Mesa pergunta qual versão manter e baixa a outra.</p>
+    <h3>Voltar a uma versão antiga</h3><p>No editor, toque em Histórico. <strong>Esta cena</strong> guarda as oito últimas versões dela. <strong>Livro inteiro</strong> guarda cópias automáticas, permite salvar uma com nome e restaurar um capítulo ou tudo.</p>
+    <h3>Cópias suas</h3><p>Em ${ir('Ajustes › Backup', 'backup', 'ajSec')} você baixa o projeto completo num arquivo e pode ligar a cópia automática no Google Drive. Para abrir um backup sem mexer no que já existe, use Importar backup como projeto novo, em ${ir('Seus projetos', '', 'projetos')}.</p>
+    <h3>Apaguei sem querer</h3>${ul(
+      '<strong>Uma cena:</strong> está no Arquivo, no fim de Plano › Lista.',
+      '<strong>Um trecho:</strong> Histórico › Esta cena.',
+      '<strong>Uma ficha:</strong> restaure uma cópia em Histórico › Livro inteiro. Isso volta o projeto todo, então salve antes uma versão com nome.',
+      '<strong>Um projeto:</strong> está na Lixeira, no fim de Seus projetos.')}`],
+    ['ajustes', 'Ajustes e atalhos', `<h3>O que dá para mudar</h3>${ul(
+      `${ir('Editor', 'editor', 'ajSec')}: letra, espaçamento e correções automáticas.`,
+      `${ir('Partes do programa', 'partes', 'ajSec')}: esconda o que você não usa. Nada é apagado.`,
+      `${ir('Aparência', 'aparencia', 'ajSec')}: tema, claro ou escuro e cores.`,
+      `${ir('Acessibilidade', 'acess', 'ajSec')}: tamanho de tudo, contraste e letra para dislexia.`,
+      `${ir('Instalar o app', 'instalar', 'ajSec')}: para abrir a Mesa como programa no computador ou no celular.`)}
+    <p>Editor, partes e aparência ficam guardados em cada projeto. Acessibilidade vale para o aparelho.</p>
+    <h3>Os atalhos mais úteis</h3>${tab(['Tecla', 'O que faz'], [
+      [k('Ctrl K'), 'Buscar cena, ficha, tela, assunto deste manual ou trecho'], [k('Ctrl H'), 'Buscar e substituir no livro inteiro'], [k('Ctrl E'), 'Alternar entre escrever e ler'], [k('Ctrl Shift F'), 'Foco'], [k('Ctrl M'), 'Marcar o trecho selecionado'], [k('Ctrl Alt ↓') + ' ' + k('↑'), 'Próxima cena e cena anterior'], [k('Ctrl Alt N'), 'Nova cena depois desta']])}
+    <p>No Mac, use Cmd no lugar de Ctrl. A lista completa está em ${ir('Ajustes › Atalhos de teclado', 'atalhos', 'ajSec')}.</p>`],
+    ['duvidas', 'Dúvidas comuns', `<h3>Escrevi o nome e ele não ficou colorido</h3><p>Confira se existe ficha com esse nome e se o apelido usado está nela. Em lugares e objetos, veja o campo Como aparece no texto: a maiúscula conta.</p>
+    <h3>O personagem não entrou na cena</h3><p>Se você já o tirou daquela cena uma vez, a Mesa não o põe de volta sozinha. Marque em Editar › Quem está na cena.</p>
+    <h3>A idade não aparece</h3><p>Faltam o Nascimento na ficha ou a data na cena.</p>
+    <h3>A cena não está na Linha do tempo</h3><p>Ela está sem data, ou há um filtro ligado no topo da tela.</p>
+    <h3>Mudei a ficha e a cena mostra o dado antigo</h3><p>A ficha ao lado do texto mostra como a pessoa é <em>naquela cena</em>. Veja se a mudança foi feita em outro livro, em outra parte ou a partir de uma cena posterior.</p>
+    <h3>Uma tela sumiu do menu</h3><p>Ela pode estar desligada em ${ir('Ajustes › Partes do programa', 'partes', 'ajSec')}.</p>
+    <h3>Não achei a resposta</h3><p>Mande em ${ir('Feedback', '', 'feedback')}, com prints se ajudar. Você acompanha por lá quando for resolvido.</p>`]
+  ]]
+]
+// O que está errado de propósito no exemplo, para mostrar os avisos.
+const AVISOS = [
+  ['Seu Otávio aparece depois de morrer', 'Ele só é lembrado em A ponte. É o caso de tocar em Está certo, ou de tirá-lo de Quem está na cena.'],
+  ['Tomás em dois lugares', 'Em 9 de janeiro, ele está no depósito às 16h e no cais às 16h20. Mude o horário de uma das cenas.'],
+  ['Olhos azuis', 'A ficha da Janaína diz castanhos, e A planta escondida diz azuis.'],
+  ['A palavra “celular”', 'Há uma regra que proíbe celular na vila, e Quatro xícaras usa a palavra.'],
+  ['“Janaina” sem acento', 'O aviso oferece trocar no texto.']
+]
+const exemploH = (aberto) => `<p>É uma série pequena, inventada para mostrar a Mesa funcionando: dois livros, treze cenas, personagens, lugares, objetos, tramas e avisos. Mexa à vontade. Ele é um projeto separado e nada do que você fizer nele chega aos seus livros.</p>
+  <div class="row mnb">${aberto ? '<button class="p" data-a="ver" data-i="Inicio">Ir para o Início do exemplo</button><button data-a="mnZera">Voltar o exemplo ao começo</button>' : '<button class="p" data-a="mnEx" data-i="ver" data-d="Inicio">Abrir o projeto de exemplo</button>'}<button data-a="projetos">Seus projetos</button></div><p class="m" id="mnM" role="status"></p>
+  <p>${aberto ? 'Você está nele agora. Para voltar ao seu livro, abra Seus projetos.' : 'O seu projeto é salvo antes, e você volta a ele por Seus projetos.'}</p>
+  <h3>Um passeio de cinco minutos</h3>${ol(
+    `<button class="mnl" data-a="mnEx" data-i="cena" data-d="xccafe">O café do avô</button>: clique no nome da Janaína e veja a ficha abrir ao lado, com a idade dela naquele dia.`,
+    `<button class="mnl" data-a="mnEx" data-i="cena" data-d="xcponte">A ponte</button>: clique de novo no nome dela. É o segundo livro, e a mesma ficha agora mostra 22 anos, cabelo curto e outra profissão.`,
+    `<button class="mnl" data-a="mnEx" data-i="pv" data-d="quadro">Quadro</button>: arraste um cartão para outro capítulo e veja o menu mudar junto.`,
+    `<button class="mnl" data-a="mnEx" data-i="mnPm" data-d="arv">Árvore da família</button>: ninguém desenhou, ela saiu das relações nas fichas.`,
+    `<button class="mnl" data-a="mnEx" data-i="ver" data-d="Tempo">Linha do tempo</button>: cenas, acontecimentos e nascimentos na ordem da história.`,
+    `<button class="mnl" data-a="mnEx" data-i="ver" data-d="Canone">Avisos</button>: resolva um e veja o número do menu diminuir.`)}
+  <h3>Os erros que estão lá de propósito</h3>${ul(...AVISOS.map(([a, b]) => `<strong>${a}.</strong> ${b}`))}<p>A cena A água no armazém também tem erros de português, para testar a Gramática.</p>`
+
+const TODOS = MANUAL.flatMap(([, l]) => l)
+const texto = (id, h, aberto) => id === 'exemplo' ? exemploH(aberto) : h.replaceAll('<div class="mnx"><p>', aberto ? '<div class="mnx"><p>' : '<div class="mnx" title="Abre o projeto de exemplo. O seu continua guardado."><p>')
+const sem = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const limpo = (h) => sem(h.replace(/<[^>]+>/g, ' ').replace(/&\w+;/g, ' '))
+// Busca: cada bloco (título e o que vem até o próximo) ou linha de tabela que tenha todas as palavras.
+function busca (q, aberto) {
+  const ws = sem(q).split(/\s+/).filter(Boolean), tem = (h) => { const t = limpo(h); return ws.every((w) => t.includes(w)) }, out = []
+  for (const [id, t, h0] of TODOS) {
+    const h = texto(id, h0, aberto), bl = h.split(/(?=<h3>)/), ach = []
+    for (const b of bl) {
+      const tb = b.match(/<tbody>(.*?)<\/tbody>/s)
+      if (tb) {
+        const ls = tb[1].split(/(?=<tr>)/).filter(tem)
+        if (ls.length) { ach.push(b.replace(tb[0], `<tbody>${ls.join('')}</tbody>`)); continue }
+        if (tem(b.replace(tb[0], ''))) ach.push(b)
+      } else if (tem(b)) ach.push(b)
+    }
+    if (ach.length || tem(t)) out.push(`<section class="mnr"><h2><button class="mnl" data-a="mn" data-i="${id}">${t}</button></h2>${ach.join('')}</section>`)
+  }
+  return out.join('') || `<p class="m">Nada com “${esc(q)}” no manual. Tente outra palavra, ou pergunte em ${ir('Feedback', '', 'feedback')}.</p>`
+}
+export const manualTemas = () => TODOS.map(([id, t]) => [id, t])
+// Miolo (só a parte da direita), para a busca não redesenhar o campo em que se digita.
+export function manualC (sec, q, aberto) {
+  if (q.trim().length > 1) return `<div class="mnc">${busca(q, aberto)}</div>`
+  const i = Math.max(0, TODOS.findIndex(([id]) => id === sec)), [id, t, h] = TODOS[i], an = TODOS[i - 1], pr = TODOS[i + 1]
+  return `<div class="mnc"><h2>${t}</h2>${texto(id, h, aberto)}<div class="mnp">${an ? `<button data-a="mn" data-i="${an[0]}">← ${an[1]}</button>` : '<span></span>'}${pr ? `<button data-a="mn" data-i="${pr[0]}">${pr[1]} →</button>` : ''}</div></div>`
+}
+export function manualH (sec, q, aberto) {
+  const s = TODOS.some(([id]) => id === sec) ? sec : TODOS[0][0]
+  return `<div class="aj mn"><nav class="aji" aria-label="Assuntos do manual"><input id="mnQ" type="search" autocomplete="off" aria-label="Buscar no manual" placeholder="Buscar no manual" value="${esc(q)}"><select id="mnS" aria-label="Assunto do manual">${MANUAL.map(([g, l]) => `<optgroup label="${g}">${l.map(([id, t]) => `<option value="${id}"${id === s ? ' selected' : ''}>${t}</option>`).join('')}</optgroup>`).join('')}</select>${MANUAL.map(([g, l]) => `<h4>${g}</h4>${l.map(([id, t]) => `<button data-a="mn" data-i="${id}" aria-current="${id === s}">${t}</button>`).join('')}`).join('')}</nav><div class="ajc" id="mnC">${manualC(s, q, aberto)}</div></div>`
+}
+window.MESA = Object.assign(window.MESA || {}, { manualH, manualC, manualTemas })

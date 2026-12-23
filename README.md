@@ -8,6 +8,7 @@ Programa de escrita de romances em português: cenas, fichas com mudanças por l
 - Mapa astral dos personagens: calculado no aparelho com `astronomy-engine` (`src/mapa-astral.js`), sem serviço externo. A lista de cidades (`src/cidades.js`, IBGE e GeoNames, CC BY 4.0) é gerada por `scripts/gera-cidades.mjs`.
 - Revisão gramatical (Revisão > Gramática): roda no aparelho, numa tarefa separada, sem IA e sem enviar o texto (`src/gramatica/`). Usa as regras e os dicionários do [LanguageTool](https://languagetool.org) (LGPL 2.1, `public/gramatica/LICENCA.txt`), convertidos por `scripts/gramatica/`, mais regras próprias em `src/gramatica/regras-mesa.js`. Conferência: `node scripts/gramatica/confere.mjs`. Ao mudar arquivos de `public/gramatica/`, aumente `VERSAO_DADOS` em `src/gramatica/liga.js`.
 - Feedback (`src/feedback.js`): chamados com texto e prints na tabela `mesa_chamados`. Cada conta vê os próprios; quem está em `mesa_admin` vê todos e marca Concluído (RLS).
+- Manual (botão no menu): texto em `src/manual.js`. Mudou como algo funciona, mude também o assunto dele ali. Projeto de exemplo em `src/exemplo.js`: vira um projeto comum na conta, marcado com `exemplo: 1`, e os avisos que ele mostra são de propósito.
 - Registro de atualizações (Seus projetos e Ajustes > Novidades): lista única em `src/registro.js`. Toda mudança visível ganha uma linha ali.
 - Funciona sem internet (service worker em `public/sw.js`) e pode ser instalada como app.
 - Hospedagem: Vercel. Build `npm run build`, saída `dist`.
