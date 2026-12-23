@@ -99,7 +99,7 @@ export const MANUAL = [
       '<strong>Mais</strong> cria uma cena depois desta ou arquiva a atual. As arquivadas ficam no fim de Plano › Lista.')}
     <h3>Formatar</h3><p>Acima do texto ficam negrito, itálico, sublinhado, alinhamento e Marcar, que destaca um trecho para rever depois. O destaque não sai no livro.</p>
     <h3>Enquanto você digita</h3>${ul(
-      'Dois hifens viram travessão de fala.',
+      'Dois hifens viram travessão. No meio da frase, o espaço antes dele entra sozinho.',
       'Aspas retas viram curvas, três pontos viram reticências e acentos esquecidos são corrigidos.',
       `Se a correção saiu errada, aperte ${k('Backspace')} logo depois e ela é desfeita.`,
       `Digite o começo de um nome e aperte ${k('Tab')} para completar.`,
