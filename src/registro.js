@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-22', [
+    ['Corrigir na Revisão não muda onde você parou', 'Depois de ajustar uma cena pela Revisão, o botão Escrever, o Início e Continuar escrita levam à última cena que você estava escrevendo, e não à corrigida. Se você escrever 30 palavras a mais na cena aberta pela Revisão, ela passa a ser a última.', 1],
     ['Gramática e estilo numa aba só', 'As duas abas da Revisão viraram uma. Os erros de gramática ficam separados das escolhas de estilo, e a lista de cenas vale para os dois. O que você já confirmou ou aceitou continua valendo.'],
     ['Destaque azul também na gramática', 'Abrir no texto, nos avisos de gramática, mostra o trecho em azul e o motivo do aviso acima do texto. Clicar fora não apaga. Se o mesmo erro aparece mais vezes na cena, todos ficam destacados.'],
     ['Todas as repetições destacadas no texto', 'Na aba Estilo, Abrir no texto mostra em azul todas as ocorrências daquele aviso, e não só uma. O destaque continua enquanto você edita, some de cada palavra trocada e sai com Tirar destaque. Ele não entra no texto nem nos arquivos.'],
