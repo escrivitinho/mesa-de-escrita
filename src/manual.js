@@ -22,7 +22,7 @@ export const MANUAL = [
       `Veja o livro inteiro em ${ir('Plano', 'Plano')}.`)}
     <p>Nenhum campo é obrigatório. O que ficar em branco não atrapalha: a Mesa só confere o que foi preenchido.</p>
     <h3>O que tem no menu</h3>${tab(['Item', 'Para que serve'], [
-      ['Seus projetos', 'Abrir, criar, importar e apagar projetos.'],
+      ['Seus projetos', 'Abrir, criar, importar e apagar projetos. Continuar escrita vai direto à última cena alterada.'],
       ['Início', 'Voltar à última cena em que você escreveu, ver a meta do dia e o que está pendente.'],
       ['Escrever', 'O texto, cena por cena.'],
       ['Plano', 'Quadro, lista, tramas, linha do tempo, sinopse e estrutura.'],
