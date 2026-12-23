@@ -55,7 +55,7 @@ export const MANUAL = [
       ['Uma regra que o livro não pode quebrar', `${ir('Revisão › Regras', 'regras', 'mnRv')}.`],
       ['Premissa, tema e sinopse', `${ir('Plano › Sinopse', 'sinopse', 'pv')}.`],
       ['Autor, dedicatória, epígrafe', `${ir('Publicar › Antes e depois', 'extras', 'mnPub')}.`],
-      ['A capa', `${ir('Publicar › Capa e lombada', 'capa', 'mnPub')}.`],
+      ['A capa', `No ${ir('Início', 'Inicio')}, em Enviar capa ou Trocar capa. Numa série, o botão fica embaixo de cada livro. Para remover a capa ou calcular a lombada, ${ir('Publicar › Capa e lombada', 'capa', 'mnPub')}.`],
       ['A meta de palavras', `No ${ir('Início', 'Inicio')}, tocando no anel. A meta do livro e o prazo ficam em ${ir('Revisão › Análise', 'numeros', 'mnRv')}.`]])}`],
     ['reflete', 'O que se reflete onde', `<p>Você preenche uma vez e a informação aparece nos outros lugares. Esta tabela mostra o caminho de cada uma.</p>${tab(['Quando você', 'A Mesa'], [
       ['Escreve o nome de um personagem na cena', 'Marca a pessoa em Quem está na cena, colore o nome e mostra a ficha ao lado. A cena passa a contar na ficha, nos Arcos de personagem e na Análise.'],
@@ -157,7 +157,7 @@ export const MANUAL = [
     ${ex('O dia do retrato é uma volta a 1986, no meio de 1998.', 'Abrir a linha do tempo', 'ver', 'Tempo')}`],
     ['serie', 'Partes, livros e séries', `<p>Tudo isso fica em ${ir('Plano › Estrutura', 'livros', 'pv')}.</p>
     <h3>Partes</h3><p>Crie prólogo, partes e epílogo e diga em qual parte fica cada capítulo. A seta ↓ aplica a escolha a todos os capítulos dali em diante. No Quadro, a parte se escolhe no topo da coluna.</p>
-    <h3>Série</h3><p>Uma série inteira cabe num projeto só. Crie os livros e diga onde começa cada um. Personagens, lugares, tramas, regras e linha do tempo valem para todos. Sinopse e capa são de cada livro. No Início, a capa de cada livro leva à última cena que você alterou nele; se o livro ainda está vazio, cria a primeira. Ao baixar, escolha o livro que quer.</p>
+    <h3>Série</h3><p>Uma série inteira cabe num projeto só. Crie os livros e diga onde começa cada um. Personagens, lugares, tramas, regras e linha do tempo valem para todos. Sinopse e capa são de cada livro. No Início, a capa de cada livro leva à última cena que você alterou nele; se o livro ainda está vazio, cria a primeira. O botão embaixo envia ou troca a capa. Ao baixar, escolha o livro que quer.</p>
     <p>Livros sem relação entre si ficam melhor em projetos separados.</p>
     <h3>Sinopse</h3><p>${ir('Plano › Sinopse', 'sinopse', 'pv')} guarda premissa, tema e sinopse, com contagem de palavras e botão de copiar.</p>
     <h3>Trazer um texto do Word</h3><p>Para pôr capítulos no projeto aberto, use ${ir('Plano › Estrutura', '', 'wdIr')}, em Importar do Word. Eles entram no fim. Para começar um projeto com o arquivo, use A partir do Word, em ${ir('Seus projetos', '', 'projetos')}.</p><p>O arquivo precisa ser .docx. Títulos e linhas que começam com “Capítulo” viram capítulos, e *** separa cenas. Você confere antes de confirmar. Se as fichas já existirem no projeto, os personagens citados são marcados nas cenas importadas.</p>
@@ -217,7 +217,7 @@ export const MANUAL = [
     ['publicar', 'Baixar o livro', `<h3>Baixar o livro</h3><p>${ir('Publicar', 'Publicar')} gera Word, PDF, ePub e texto. Numa série, escolha o livro antes. Fios, trechos marcados, notas e resumos não saem no arquivo.</p>
     <p>Word, PDF e ePub levam uma página de sumário antes do texto. Ao abrir o Word, ele pode perguntar se deve atualizar os campos do documento: responda Sim, para conferir os números das páginas. No PDF, os números saem pelo Chrome ou pelo Edge; em outros navegadores, como o do iPhone, o sumário vai sem eles.</p>
     <h3>Contorno</h3><p>É o plano em texto corrido: resumo, data, lugar, personagens e tramas de cada cena.</p>
-    <h3>Capa e lombada</h3><p>Envie a imagem da frente. Para a gráfica, a Mesa calcula a lombada pelo papel e pelas páginas e baixa um gabarito no tamanho certo.</p>`],
+    <h3>Capa e lombada</h3><p>Envie a imagem da frente aqui ou direto no Início. Para a gráfica, a Mesa calcula a lombada pelo papel e pelas páginas e baixa um gabarito no tamanho certo.</p>`],
     ['guardar', 'Onde fica guardado', `<h3>Nuvem e aparelho</h3><p>O projeto fica neste aparelho e na sua conta. Sem internet dá para continuar, e as mudanças sobem quando a conexão volta. Se dois aparelhos mudarem o mesmo projeto sem se falar, a Mesa pergunta qual versão manter e baixa a outra.</p>
     <h3>Voltar a uma versão antiga</h3><p>No editor, toque em Histórico. <strong>Esta cena</strong> guarda as oito últimas versões dela. <strong>Livro inteiro</strong> guarda cópias automáticas, permite salvar uma com nome e restaurar um capítulo ou tudo.</p>
     <h3>Cópias suas</h3><p>Em ${ir('Ajustes › Backup', 'backup', 'ajSec')} você baixa o projeto completo num arquivo e pode ligar a cópia automática no Google Drive. Para abrir um backup sem mexer no que já existe, use A partir de um backup, em ${ir('Seus projetos', '', 'projetos')}.</p>
