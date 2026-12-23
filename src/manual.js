@@ -134,7 +134,7 @@ export const MANUAL = [
     ${ex('Os dois livros do exemplo podem ser lidos do começo ao fim.', 'Ler o exemplo', 'lrAbre')}`],
     ['nomes', 'Nomes no texto', `<p>Quando um nome do texto é igual ao de uma ficha, ele ganha cor e vira um atalho para ela. Personagens, lugares e objetos têm cores diferentes.</p>
     <h3>O que dá para fazer com um nome</h3>${ul(
-      '<strong>Parar o mouse</strong> em cima mostra um cartão com o resumo da ficha. No celular, toque no nome no modo Ler. O botão <strong>Editar</strong> do cartão muda os dados ali mesmo; numa série, você escolhe se vale para todos os livros ou só daquele em diante. Clicar fora guarda, Cancelar descarta.',
+      '<strong>Parar o mouse</strong> em cima mostra um cartão com nome, idade, cargo e o resumo da ficha. O cargo é preenchido em Quem é, na ficha. No celular, toque no nome no modo Ler. O botão <strong>Editar</strong> do cartão muda os dados ali mesmo; numa série, você escolhe se vale para todos os livros ou só daquele em diante. Clicar fora guarda, Cancelar descarta.',
       '<strong>Clicar</strong> abre a ficha ao lado do texto, do jeito que ela está naquela cena.')}
     <h3>Quais nomes são reconhecidos</h3><p>Nos personagens, valem o nome, o nome de exibição, os apelidos e, se a caixa estiver marcada, só o primeiro nome. Nos lugares e objetos, vale o que estiver em <strong>Como aparece no texto</strong>. Se quiser que “farol” com minúscula também conte, escreva as duas formas: Farol, farol. Acento diferente não impede o reconhecimento.</p>
     <h3>Quando a Mesa se engana</h3>${ul(
@@ -262,7 +262,7 @@ const exemploH = (aberto) => `<p>É uma série pequena, inventada para mostrar a
   <p>${aberto ? 'Você está nele agora. Para voltar ao seu livro, abra Seus projetos.' : 'O seu projeto é salvo antes, e você volta a ele por Seus projetos.'}</p>
   <h3>Um passeio de cinco minutos</h3>${ol(
     `<button class="mnl" data-a="mnEx" data-i="cena" data-d="xccafe">O café do avô</button>: clique no nome da Janaína e veja a ficha abrir ao lado, com a idade dela naquele dia.`,
-    `<button class="mnl" data-a="mnEx" data-i="cena" data-d="xcponte">A ponte</button>: clique de novo no nome dela. É o segundo livro, e a mesma ficha agora mostra 22 anos, cabelo curto e outra profissão.`,
+    `<button class="mnl" data-a="mnEx" data-i="cena" data-d="xcponte">A ponte</button>: clique de novo no nome dela. É o segundo livro, e a mesma ficha agora mostra 22 anos, cabelo curto e outro cargo.`,
     `<button class="mnl" data-a="mnEx" data-i="pv" data-d="quadro">Quadro</button>: arraste um cartão para outro capítulo e veja o menu mudar junto.`,
     `<button class="mnl" data-a="mnEx" data-i="mnPm" data-d="arv">Árvore da família</button>: ninguém desenhou, ela saiu das relações nas fichas.`,
     `<button class="mnl" data-a="mnEx" data-i="ver" data-d="Tempo">Linha do tempo</button>: cenas, acontecimentos e nascimentos na ordem da história.`,
