@@ -28,7 +28,7 @@ export const MANUAL = [
       ['Plano', 'Quadro, lista, tramas, linha do tempo, sinopse e estrutura.'],
       ['Compêndio', 'Personagens, lugares, objetos, mundo e ideias.'],
       ['Revisão', 'Avisos de contradição, fios, regras, gramática e análise.'],
-      ['Publicar', 'Baixar em Word, PDF, ePub ou texto, capa e importação.'],
+      ['Publicar', 'Baixar em Word, PDF, ePub ou texto, capa e dedicatória.'],
       ['Buscar', `Achar cena, ficha, característica ou trecho do texto (${k('Ctrl K')}).`],
       ['Ajustes', 'Editor, aparência, acessibilidade, backup e atalhos.'],
       ['Feedback', 'Contar um problema ou uma ideia, com prints.']])}
@@ -38,6 +38,7 @@ export const MANUAL = [
       ['Uma cena', `${ir('Escrever', 'Escrever')}, em Mais › Nova cena depois desta. Também no ${ir('Quadro', 'quadro', 'pv')}, em + Cena, e no fim do menu.`],
       ['Um capítulo', `${ir('Plano › Quadro', 'quadro', 'pv')}, em + Capítulo. O nome se muda no topo da coluna.`],
       ['Prólogo, partes e epílogo', `No topo da coluna do Quadro, ou em ${ir('Plano › Estrutura', 'livros', 'pv')}.`],
+      ['Um texto que já está no Word', `${ir('Plano › Estrutura', '', 'wdIr')}, em Importar do Word.`],
       ['Os livros de uma série', `${ir('Plano › Estrutura', 'livros', 'pv')}, em Livros da série.`],
       ['Data, lugar, resumo e quem está na cena', `Botão Editar ao lado do texto ou no cartão do Quadro. Veja ${as('Detalhes da cena', 'detalhes')}.`],
       ['Um personagem', `${ir('Compêndio › Personagens', 'Fichas')}, em Novo personagem. Dá para criar também de dentro da cena, só com o nome.`],
@@ -159,6 +160,7 @@ export const MANUAL = [
     <h3>Série</h3><p>Uma série inteira cabe num projeto só. Crie os livros e diga onde começa cada um. Personagens, lugares, tramas, regras e linha do tempo valem para todos. Sinopse e capa são de cada livro. Ao baixar, escolha o livro que quer.</p>
     <p>Livros sem relação entre si ficam melhor em projetos separados.</p>
     <h3>Sinopse</h3><p>${ir('Plano › Sinopse', 'sinopse', 'pv')} guarda premissa, tema e sinopse, com contagem de palavras e botão de copiar.</p>
+    <h3>Trazer um texto do Word</h3><p>Para pôr capítulos no projeto aberto, use ${ir('Plano › Estrutura', '', 'wdIr')}, em Importar do Word. Eles entram no fim. Para começar um projeto com o arquivo, use Criar projeto a partir do Word, em ${ir('Seus projetos', '', 'projetos')}.</p><p>O arquivo precisa ser .docx. Títulos e linhas que começam com “Capítulo” viram capítulos, e *** separa cenas. Você confere antes de confirmar. Se as fichas já existirem no projeto, os personagens citados são marcados nas cenas importadas.</p>
     ${ex('São dois livros, com prólogo, duas partes e epílogo no primeiro.', 'Abrir a Estrutura', 'pv', 'livros')}`]
   ]],
   ['Compêndio', [
@@ -207,10 +209,9 @@ export const MANUAL = [
     ${ex('A água no armazém tem erros de propósito para a Gramática achar.', 'Revisar o exemplo', 'ver', 'Revisao')}`]
   ]],
   ['Guardar e publicar', [
-    ['publicar', 'Baixar e importar', `<h3>Baixar o livro</h3><p>${ir('Publicar', 'Publicar')} gera Word, PDF, ePub e texto. Numa série, escolha o livro antes. Fios, trechos marcados, notas e resumos não saem no arquivo.</p>
+    ['publicar', 'Baixar o livro', `<h3>Baixar o livro</h3><p>${ir('Publicar', 'Publicar')} gera Word, PDF, ePub e texto. Numa série, escolha o livro antes. Fios, trechos marcados, notas e resumos não saem no arquivo.</p>
     <h3>Contorno</h3><p>É o plano em texto corrido: resumo, data, lugar, personagens e tramas de cada cena.</p>
-    <h3>Capa e lombada</h3><p>Envie a imagem da frente. Para a gráfica, a Mesa calcula a lombada pelo papel e pelas páginas e baixa um gabarito no tamanho certo.</p>
-    <h3>Trazer um livro do Word</h3><p>Em ${ir('Publicar › Importar Word', 'importar', 'mnPub')}, escolha o .docx. Títulos e linhas que começam com “Capítulo” viram capítulos, e *** separa cenas. Você confere antes de confirmar. Se as fichas já existirem, os personagens citados são marcados nas cenas importadas.</p>`],
+    <h3>Capa e lombada</h3><p>Envie a imagem da frente. Para a gráfica, a Mesa calcula a lombada pelo papel e pelas páginas e baixa um gabarito no tamanho certo.</p>`],
     ['guardar', 'Onde fica guardado', `<h3>Nuvem e aparelho</h3><p>O projeto fica neste aparelho e na sua conta. Sem internet dá para continuar, e as mudanças sobem quando a conexão volta. Se dois aparelhos mudarem o mesmo projeto sem se falar, a Mesa pergunta qual versão manter e baixa a outra.</p>
     <h3>Voltar a uma versão antiga</h3><p>No editor, toque em Histórico. <strong>Esta cena</strong> guarda as oito últimas versões dela. <strong>Livro inteiro</strong> guarda cópias automáticas, permite salvar uma com nome e restaurar um capítulo ou tudo.</p>
     <h3>Cópias suas</h3><p>Em ${ir('Ajustes › Backup', 'backup', 'ajSec')} você baixa o projeto completo num arquivo e pode ligar a cópia automática no Google Drive. Para abrir um backup sem mexer no que já existe, use Importar backup como projeto novo, em ${ir('Seus projetos', '', 'projetos')}.</p>

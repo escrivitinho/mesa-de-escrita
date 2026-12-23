@@ -406,7 +406,8 @@ function desenha (box, lista, inicio, lixo = []) {
   ${lista && !lista.length ? '<div class="mnx"><p><strong>Primeira vez aqui?</strong> Abra o projeto de exemplo para ver a Mesa funcionando, com um passeio pelo manual. Ou comece direto pelo seu livro, em Novo projeto.</p><div class="row"><button class="p" data-pj="exemplo">Abrir o projeto de exemplo</button></div></div>' : ''}
   <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"${capaP(p.capa)}></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" aria-label="Mandar ${escH(p.titulo)} para a lixeira">Apagar</button></div>`).join('')}
   ${lista ? '<button class="pjc pjn" data-pj="novo"><span>+</span>Novo projeto</button>' : ''}</div>
-  <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}${lista?.length ? '<button data-pj="exemplo">Projeto de exemplo</button>' : ''}<button data-pj="log">Atualizações</button><button data-pj="feedback">Feedback</button><span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
+  <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label><label class="pjimp"><input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" id="pjW" hidden><span>Criar projeto a partir do Word</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}${lista?.length ? '<button data-pj="exemplo">Projeto de exemplo</button>' : ''}<button data-pj="log">Atualizações</button><button data-pj="feedback">Feedback</button><span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
+  <div id="pjWd" role="status"></div>
   ${lixo.length ? `<details class="pjl"><summary>Lixeira (${lixo.length})</summary><p class="m">Projetos apagados ficam aqui até você restaurar ou apagar de vez.</p>${lixo.map((p) => `<div class="rg"><div><strong>${escH(p.titulo || 'Sem título')}</strong><br><small>Apagado ${quando(p.apagado_em)}</small></div><button data-pj="restaurar" data-id="${p.id}">Restaurar</button><button data-pj="apagar" data-id="${p.id}">Apagar de vez</button></div>`).join('')}</details>` : ''}
   <p class="m" id="pjMsg" role="status" style="margin-top:10px"></p></div>
   <div class="pj" id="pjLog" hidden><div class="pjt"><button data-pj="voltar">← Seus projetos</button><h2 class="grow">Atualizações da Mesa</h2></div>${registroH()}</div>`
@@ -480,6 +481,16 @@ document.addEventListener('click', async (e) => {
     const d = M.base(); d.titulo = t.trim() || 'Novo projeto'
     return criar(d)
   }
+  if (a === 'wdNao') { wd = null; $('pjWd').innerHTML = ''; $('pjMsg').textContent = ''; return }
+  if (a === 'wdOk') {
+    if (!wd) return
+    const d = M.base(); d.titulo = $('pjWt').value.trim() || 'Novo projeto'
+    d.cenas = M.wdCenas(wd, null, [])
+    b.disabled = true
+    await criar(d, 'Criando o projeto…')
+    b.disabled = false // se não deu certo, a prévia continua ali para tentar de novo
+    return
+  }
   if (a === 'lixeira' || a === 'restaurar') {
     const msg = $('pjMsg')
     try {
@@ -509,6 +520,21 @@ document.addEventListener('click', async (e) => {
       if ($('pjMsg')) $('pjMsg').textContent = 'Projeto apagado de vez. Uma cópia foi baixada como backup.'
     } catch (err) { console.warn(err); if (msg) msg.textContent = 'Não consegui apagar. Nada foi perdido.' }
   }
+})
+let wd = null // capítulos lidos do Word, à espera da confirmação
+document.addEventListener('change', async (e) => {
+  if (e.target.id !== 'pjW') return
+  const x = e.target.files[0]; e.target.value = ''
+  if (!x) return
+  const box = $('pjWd'); wd = null; $('pjMsg').textContent = ''
+  box.innerHTML = '<p class="m" style="margin-top:12px">Lendo o arquivo…</p>'
+  try {
+    const r = await M.lerDocx(x)
+    if (!box.isConnected) return
+    wd = r.cs
+    box.innerHTML = `<div class="av" style="background:var(--side);margin-top:14px"><label>Nome do projeto<input id="pjWt" value="${escH(x.name.replace(/\.docx$/i, '').replace(/_+/g, ' ').trim())}"></label>${M.wdPrevia(r)}<div class="row"><button class="p" data-pj="wdOk">Criar projeto</button><button data-pj="wdNao">Cancelar</button></div></div>`
+    box.scrollIntoView({ block: 'nearest' }); $('pjWt').select()
+  } catch (err) { box.innerHTML = `<p class="m" style="margin-top:12px">${escH(err.message)}</p>` }
 })
 document.addEventListener('change', async (e) => {
   if (e.target.id !== 'pjF') return

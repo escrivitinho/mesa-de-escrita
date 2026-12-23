@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-22', [
+    ['Importar do Word em outro lugar', 'Saiu de Publicar. Para trazer capítulos ao projeto aberto, use Plano › Estrutura. Para começar um projeto novo com o arquivo, use Seus projetos.'],
     ['Sumário e páginas no Leia o livro', 'O livro ganhou a página do sumário antes do texto, com a página de cada capítulo. O botão Sumário continua na barra, que agora mostra em que página você está. Os números são uma estimativa pelo que já está escrito.'],
     ['Editar no cartão do nome', 'O cartão que aparece ao parar o mouse num nome ganhou o botão Editar. Dá para mudar papel, idade, olhos, cabelo e anotações sem sair da cena e escolher se a mudança vale para todos os livros ou só daquele em diante.'],
     ['Leia o livro', 'Uma tela para ler o livro inteiro como leitor, com capa, partes e capítulos em sequência e sem menus em volta. Tem sumário, guarda onde você parou e leva ao ponto certo do texto quando você quer mudar algo. Abre pelo Início, em Publicar e em Mais, na barra do editor.'],
