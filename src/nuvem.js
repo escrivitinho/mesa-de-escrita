@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { iniciaDrive } from './drive.js'
 import { iniciaImagens } from './imagens.js'
 import { registroH } from './registro.js'
+import { iniciaFeedback } from './feedback.js'
 
 const URL_SB = 'https://uhbfvodsujwuvlbypvrl.supabase.co'
 const CHAVE = 'sb_publishable_4VfUJjBuCKgNk1Pq2oRBQg_5bZhQBLO'
@@ -17,6 +18,7 @@ let enviando = false
 let mudancas = 0 // conta as gravações, para notar o que mudou durante um envio
 const drive = iniciaDrive({ sb, M, projetoId: () => meta.id })
 const imagens = iniciaImagens({ sb, M, logado: () => !!usuario })
+const feedback = iniciaFeedback({ sb, M, usuario: () => usuario, versao: __VERSAO__ })
 M.imgEspera = (ids) => imagens.espera(ids)
 
 function ler () { try { return JSON.parse(localStorage.getItem(KM)) || {} } catch (e) { return {} } }
@@ -26,6 +28,10 @@ const hora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', min
 
 // ---------- login ----------
 let criando = false
+// Quando o login com Google é recusado, o motivo volta no endereço da página.
+const volta = new URLSearchParams(location.hash.slice(1) || location.search)
+const recusa = volta.get('error') ? traduz({ message: volta.get('error_description') || volta.get('error') }) : ''
+if (recusa) history.replaceState(null, '', location.pathname)
 function telaEntrar (msg) {
   $('entrar').hidden = false
   $('eMsg').textContent = msg || ''
@@ -68,6 +74,8 @@ function traduz (e) {
   const m = (e?.message || '').toLowerCase()
   if (m.includes('invalid login')) return 'E-mail ou senha errados.'
   if (m.includes('email not confirmed')) return 'Falta confirmar o e-mail. Procure a mensagem na caixa de entrada.'
+  if (m.includes('signups not allowed') || m.includes('signup is disabled')) return 'Esta conta ainda não foi liberada na Mesa. Peça a liberação para quem te convidou.'
+  if (m.includes('logins are disabled') || m.includes('signups are disabled') || m.includes('provider is not enabled')) return 'A entrada com e-mail e senha está desligada. Use Entrar com Google.'
   if (m.includes('already registered')) return 'Esse e-mail já tem conta. Use Entrar.'
   if (m.includes('password')) return 'A senha precisa ter pelo menos 6 caracteres.'
   if (m.includes('rate limit')) return 'Muitas tentativas. Espere alguns minutos.'
@@ -298,14 +306,14 @@ sb.auth.onAuthStateChange(async (ev, sess) => {
     if (s) { const { error } = await sb.auth.updateUser({ password: s }); alert(error ? traduz(error) : 'Senha trocada.') }
   }
   const novo = sess?.user || null
-  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); imagens.tenta(); projetos(true); drive.confere(novo.id) }
+  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); imagens.tenta(); projetos(true); drive.confere(novo.id); feedback.confere() }
   if (!novo && ev === 'SIGNED_OUT') { usuario = null; telaEntrar() }
 })
 
 sb.auth.getSession().then(({ data: { session } }) => {
-  if (session?.user) { usuario = session.user; M.email = usuario.email; imagens.tenta(); projetos(true); drive.confere(usuario.id) }
+  if (session?.user) { usuario = session.user; M.email = usuario.email; imagens.tenta(); projetos(true); drive.confere(usuario.id); feedback.confere() }
   else if (!navigator.onLine && meta.uid) { estado('Sem internet: salvo neste aparelho') }
-  else telaEntrar()
+  else telaEntrar(recusa)
 })
 
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('/sw.js').catch(() => {})
@@ -322,7 +330,7 @@ if (VERSAO) {
   let mexeu = Date.now()
   const tentada = () => { try { return sessionStorage.getItem('mesa-auto-update') || '' } catch (e) { return '' } }
   const editando = () => { const el = document.activeElement; return !!(el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) }
-  const seguro = (voltando) => !meta.sujo && !enviando && !$('conflito') && !editando() && (voltando || Date.now() - mexeu >= OCIOSO)
+  const seguro = (voltando) => !meta.sujo && !enviando && !$('conflito') && !M.feedbackPendente() && !editando() && (voltando || Date.now() - mexeu >= OCIOSO)
   const recarrega = (voltando = false) => {
     if (!achada || tentada() === achada || !seguro(voltando)) return
     try { sessionStorage.setItem('mesa-auto-update', achada) } catch (e) { return }
@@ -395,7 +403,7 @@ function desenha (box, lista, inicio, lixo = []) {
   ${lista ? '' : `<p class="av" style="padding:10px 12px;border-radius:10px">Sem internet. Dá para continuar no projeto que está neste aparelho${atual?.titulo ? `, "${escH(atual.titulo)}"` : ''}; a lista volta quando a conexão voltar.</p>`}
   <div class="pjg">${(lista || []).map((p) => `<div class="pjc${p.id === meta.id ? ' at' : ''}"><button class="pja" data-pj="abrir" data-id="${p.id}"><span class="capa" aria-hidden="true"${capaP(p.capa)}></span><strong>${escH(p.titulo || 'Sem título')}</strong><small>${p.id === meta.id ? 'Aberto neste aparelho · ' : ''}Atualizado ${quando(p.atualizado_em)}</small></button><button class="pjx" data-pj="lixeira" data-id="${p.id}" aria-label="Mandar ${escH(p.titulo)} para a lixeira">Apagar</button></div>`).join('')}
   ${lista ? '<button class="pjc pjn" data-pj="novo"><span>+</span>Novo projeto</button>' : ''}</div>
-  <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}<button data-pj="log">Atualizações</button><span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
+  <div class="row" style="margin-top:16px">${lista ? '<label class="pjimp"><input type="file" accept=".json,application/json" id="pjF" hidden><span>Importar backup como projeto novo</span></label>' : ''}${meta.id && (!lista || inicio) ? '<button data-pj="fechar">Continuar no projeto aberto</button>' : ''}<button data-pj="log">Atualizações</button><button data-pj="feedback">Feedback</button><span class="grow"></span><button data-pj="sair">Sair da conta</button></div>
   ${lixo.length ? `<details class="pjl"><summary>Lixeira (${lixo.length})</summary><p class="m">Projetos apagados ficam aqui até você restaurar ou apagar de vez.</p>${lixo.map((p) => `<div class="rg"><div><strong>${escH(p.titulo || 'Sem título')}</strong><br><small>Apagado ${quando(p.apagado_em)}</small></div><button data-pj="restaurar" data-id="${p.id}">Restaurar</button><button data-pj="apagar" data-id="${p.id}">Apagar de vez</button></div>`).join('')}</details>` : ''}
   <p class="m" id="pjMsg" role="status" style="margin-top:10px"></p></div>
   <div class="pj" id="pjLog" hidden><div class="pjt"><button data-pj="voltar">← Seus projetos</button><h2 class="grow">Atualizações da Mesa</h2></div>${registroH()}</div>`
@@ -441,6 +449,7 @@ document.addEventListener('click', async (e) => {
     box.querySelector(log ? '[data-pj=voltar]' : '[data-pj=log]').focus({ preventScroll: true })
     return
   }
+  if (a === 'feedback') return M.feedback()
   if (a === 'abrir') return abrir(id)
   if (a === 'sair') return M.sair()
   if (a === 'novo') {
