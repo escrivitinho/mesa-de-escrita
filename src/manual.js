@@ -91,7 +91,7 @@ export const MANUAL = [
     ['escrever', 'Escrever a cena', `<p>${ir('Escrever', 'Escrever')} abre direto no texto. Tudo é salvo sozinho, neste aparelho e na nuvem.</p>
     <h3>A barra embaixo do texto</h3>${ul(
       '<strong>Anterior e Próxima</strong> levam à cena vizinha e passam de um capítulo para o outro. Na última cena do projeto, Próxima vira Nova cena.',
-      '<strong>Ler</strong> mostra a cena pronta. Toque em Escrever para voltar.',
+      `<strong>Ler</strong> mostra a cena pronta. Toque em Escrever para voltar. Para o livro inteiro, veja ${as('Leia o livro', 'leia')}.`,
       '<strong>Ditar</strong> escreve o que você fala. <strong>Ouvir</strong> lê a cena em voz alta.',
       '<strong>Aa</strong> muda fonte, tamanho e largura do texto.',
       '<strong>Histórico</strong> guarda versões antigas da cena e do livro.',
@@ -122,6 +122,14 @@ export const MANUAL = [
       '<strong>Copiar da cena anterior</strong> traz data, horário, lugar, ponto de vista, personagens, tramas e etiquetas. O que você já preencheu não muda.')}
     <p>Os dois têm Desfazer.</p>
     ${ex('O café do avô está com quase tudo preenchido, inclusive a nota e um campo criado para o livro.', 'Abrir a cena', 'cena', 'xccafe')}`],
+    ['leia', 'Leia o livro', `<p>${ir('Leia o livro', '', 'lrAbre')} mostra o livro inteiro em sequência, como quem lê: capa, folha de rosto, partes e capítulos, sem menus em volta. O botão fica no Início, ao lado de Continuar escrevendo, e em Publicar.</p>${ul(
+      '<strong>Sumário</strong> leva a qualquer capítulo. Numa série, é ali que se troca de livro: cada um se lê separado.',
+      '<strong>A− e A+</strong> mudam o tamanho da letra, que é o mesmo do editor.',
+      '<strong>O lápis</strong> abre o editor no trecho que está na tela. Esc volta à leitura.',
+      'Para começar de uma cena, abra-a em Escrever e toque em Mais › Leia o livro a partir daqui.')}
+    <p>A leitura continua de onde você parou. Esse ponto fica guardado em cada aparelho, então o celular e o computador têm cada um o seu.</p>
+    <p>Cenas ainda sem texto não aparecem, e o sumário diz quantas são. Fios, trechos marcados e notas também ficam de fora. A capa vem de ${ir('Publicar › Capa e lombada', 'capa', 'mnPub')}; dedicatória e epígrafe, de ${ir('Antes e depois', 'extras', 'mnPub')}.</p>
+    ${ex('Os dois livros do exemplo podem ser lidos do começo ao fim.', 'Ler o exemplo', 'lrAbre')}`],
     ['nomes', 'Nomes no texto', `<p>Quando um nome do texto é igual ao de uma ficha, ele ganha cor e vira um atalho para ela. Personagens, lugares e objetos têm cores diferentes.</p>
     <h3>O que dá para fazer com um nome</h3>${ul(
       '<strong>Parar o mouse</strong> em cima mostra um cartão com o resumo da ficha. No celular, toque no nome no modo Ler. O botão <strong>Editar</strong> do cartão muda os dados ali mesmo; numa série, você escolhe se vale para todos os livros ou só daquele em diante. Clicar fora guarda, Cancelar descarta.',

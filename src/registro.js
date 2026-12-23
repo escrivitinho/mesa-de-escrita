@@ -5,6 +5,7 @@
 export const REGISTRO = [
   ['2026-12-22', [
     ['Editar no cartão do nome', 'O cartão que aparece ao parar o mouse num nome ganhou o botão Editar. Dá para mudar papel, idade, olhos, cabelo e anotações sem sair da cena e escolher se a mudança vale para todos os livros ou só daquele em diante.'],
+    ['Leia o livro', 'Uma tela para ler o livro inteiro como leitor, com capa, partes e capítulos em sequência e sem menus em volta. Tem sumário, guarda onde você parou e leva ao ponto certo do texto quando você quer mudar algo. Abre pelo Início, em Publicar e em Mais, na barra do editor.'],
     ['Manual', 'O menu ganhou o botão Manual, embaixo de Ajustes. Explica onde cadastrar cada coisa, o que se reflete em outras telas e como resolver as dúvidas mais comuns. Tem busca, e os assuntos também aparecem no Buscar.'],
     ['Projeto de exemplo', 'Uma série pequena, já preenchida, para ver tudo funcionando sem mexer nos seus livros. Abre pelo Manual ou por Seus projetos, e pode voltar ao começo quando você quiser.'],
     ['Espaço antes do travessão', 'Ctrl+3 e os dois hifens conferem se há espaço antes do travessão e põem um quando falta. No começo do parágrafo, a fala continua sem espaço. A Gramática passou a apontar os travessões já escritos sem espaço antes.'],
