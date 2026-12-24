@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-24', [
+    ['Aceitar propostas ficou mais rápido', 'Ao aceitar uma proposta da IA, a tela podia ficar muito tempo parada em Aplicando, porque a Mesa reenviava o livro inteiro para guardar uma cópia no Histórico. Agora essa cópia é feita na própria nuvem. Se a internet estiver lenta, a tela avisa que ainda está esperando.', 1],
     ['Regras de maiúsculas', 'Em Revisão › Regras você diz como cada termo do seu livro deve ser escrito, com maiúscula ou minúscula, e a Gramática aponta o que fugir, com o botão de trocar. A regra pode valer só para uma parte do livro, só quando a palavra é nome, e ter exceções. Uma regra à parte cuida das maiúsculas nas falas. A IA conectada também recebe as regras do livro.'],
     ['Editar como o nome é reconhecido', 'Na ficha do personagem, o botão Editar de Reconhecido no texto como agora deixa acrescentar, corrigir e tirar formas do nome, além de desmarcar as que a Mesa deduziu. Se a mesma forma já estiver em outra ficha, aparece um aviso.'],
     ['Aviso de atualizar os leitores', 'Em Publicar › Leitores, o aviso de que o título, a capa ou a ordem mudou continuava na tela depois de tocar em Atualizar. Agora ele some quando os convidados recebem a versão nova.', 1],

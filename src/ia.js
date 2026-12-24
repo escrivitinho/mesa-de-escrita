@@ -92,10 +92,11 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     if (ocupado) return
     if (!navigator.onLine) { diz('Sem internet. Tente de novo quando a conexão voltar.'); return }
     ocupado = true; diz(indo)
+    const lenta = setTimeout(() => diz(indo + ' A internet está lenta, ainda estou esperando a resposta. Não precisa tocar de novo.'), 4000)
     let fim
     try { fim = await fn() || foi } catch (e) { console.warn('ia', e); fim = e.claro || 'Não deu certo. Confira a internet e tente de novo.' }
     await recarrega()
-    ocupado = false; diz(fim)
+    clearTimeout(lenta); ocupado = false; diz(fim)
     desenha()
   }
 
@@ -256,7 +257,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     else if (a === 'copia') { let ok = true; try { await navigator.clipboard.writeText(ENDERECO) } catch (x) { ok = false; $('iaU')?.select() } diz(ok ? 'Endereço copiado.' : 'Selecionei o endereço. Copie com Ctrl C.') }
     else if (a === 'denovo') { erro = false; desenha(); recarrega().then(desenha) }
     else if (a === 'desliga') { if (duas(b, 'Tocar de novo para desligar')) faz('Desligando…', 'Conexão desligada. Essa IA não lê mais o projeto.', async () => { const { data, error } = await sb.from('mesa_conexoes').update({ desativado_em: new Date().toISOString() }).eq('id', i).select('id'); if (error || !data.length) throw error || new Error('nada mudou') }) }
-    else if (a === 'aceita') faz('Aplicando…', '', async () => { const r = await aceita(pend().filter((p) => p.id === +i)); if (em !== 'pr') mostra(); return r })
+    else if (a === 'aceita') { if (navigator.onLine) b.textContent = 'Aplicando…'; faz('Aplicando…', '', async () => { const r = await aceita(pend().filter((p) => p.id === +i)); if (em !== 'pr') mostra(); return r }) }
     else if (a === 'todas') { if (duas(b, `Tocar de novo aceita as ${pend().length}`)) faz('Aplicando…', '', () => aceita(pend())) }
     else if (a === 'abre') { recado = ''; const p = props.find((x) => x.id === +i); if (p) { cv.saiDaFrente(); M.propAbre(p) } }
     else if (a === 'recusa') { recusa = +i; recEm = em; texto = ''; cartoes(); $('prT')?.focus() }

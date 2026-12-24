@@ -242,11 +242,20 @@ M.sincronizar = sincronizar
 
 // ---------- histórico do livro inteiro ----------
 const contaPal = (d) => (d.cenas || []).reduce((n, c) => n + ((c.txt || '').match(/[\p{L}\p{N}]+/gu) || []).length, 0)
+// Com o livro daqui igual ao da nuvem, a cópia é feita lá mesmo: reenviar o livro inteiro leva muitos segundos numa internet lenta.
+async function copiaNaNuvem (nome, d) {
+  if (meta.sujo || !meta.versao) return false
+  const { data, error } = await sb.rpc('mesa_versao_copia', { p_livro: meta.id, p_versao: meta.versao, p_nome: nome || null, p_palavras: contaPal(d) })
+  if (error) console.warn('histórico: cópia na nuvem', error)
+  return !error && data === true
+}
 async function versaoSalvar (nome) {
   if (!usuario || !meta.id) throw new Error('sem projeto')
   const d = M.dados()
-  const { error } = await sb.from('mesa_versoes').insert({ livro_id: meta.id, nome: nome || null, palavras: contaPal(d), dados: d })
-  if (error) throw error
+  if (!await copiaNaNuvem(nome, d)) {
+    const { error } = await sb.from('mesa_versoes').insert({ livro_id: meta.id, nome: nome || null, palavras: contaPal(d), dados: d })
+    if (error) throw error
+  }
   meta.snap = Object.assign(meta.snap || {}, { [meta.id]: Date.now() }); grava()
   poda().catch(() => {})
 }
