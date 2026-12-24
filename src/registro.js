@@ -3,10 +3,9 @@
 // [título curto, o que mudou] ou [título, o que mudou, 1] quando for correção de defeito.
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
-  ['2026-12-24', [
-    ['Conversa com a IA dentro da Mesa', 'Quem tem uma chave de API do Claude, do ChatGPT ou do Gemini pode conversar sem sair do livro. Guarde a chave em Ajustes › Conectar uma IA › Aqui na Mesa, e o botão Conversa aparece no menu. A IA lê o projeto aberto e sabe qual cena está na tela. O que ela propõe aparece na própria conversa, com o antes e o depois, e só entra se você aceitar. A chave fica só no seu aparelho.'],
-  ]],
   ['2026-12-23', [
+    ['Proposta da IA destacada no texto', 'Em Revisão › Propostas, o botão Ver no texto abre a cena com o trecho destacado em azul e mostra, acima do texto, o que entraria no lugar. Se a proposta tem mais de uma troca, Próxima leva à seguinte.'],
+    ['Conversa com a IA dentro da Mesa', 'Quem tem uma chave de API do Claude, do ChatGPT ou do Gemini pode conversar sem sair do livro. Guarde a chave em Ajustes › Conectar uma IA › Aqui na Mesa, e o botão Conversa aparece no menu. A IA lê o projeto aberto e sabe qual cena está na tela. O que ela propõe aparece na própria conversa, com o antes e o depois, e só entra se você aceitar. A chave fica só no seu aparelho.'],
     ['Conectar uma IA', 'Em Ajustes › Conectar uma IA você liga a Mesa ao Claude, ao ChatGPT ou ao Gemini e conversa por lá sobre o seu livro. A IA lê só o projeto que você escolher. Quando ela sugere uma mudança no texto, numa ficha ou no plano, a sugestão aparece em Revisão › Propostas, com o antes e o depois, e só entra no livro se você aceitar. Dá para desligar a qualquer momento.'],
     ['Só cenas prontas para os leitores', 'Em Publicar › Leitores, a lista mostra apenas as cenas marcadas como Pronta. Rascunho e revisão ficam de fora. Se uma cena já publicada deixar de ser Pronta, a Mesa avisa e você decide se retira.'],
     ['Leitores convidados', 'Em Publicar › Leitores você escolhe quais cenas ficam no ar e cria um link para cada convidado. A pessoa lê no celular ou no computador, sem conta, e comenta parágrafo por parágrafo. Só você lê os comentários: um convidado não vê o que o outro escreveu. Eles chegam na mesma aba, com o número dos novos no menu, e dá para responder dali. Nenhuma cena aparece sem você publicar, e o que mudar depois só chega aos leitores quando você tocar em Atualizar.'],

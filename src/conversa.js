@@ -218,6 +218,8 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
     b.hidden = true
     if (dentro && volta?.isConnected) volta.focus({ preventScroll: true })
   }
+  // em tela estreita o painel cobre o livro
+  const saiDaFrente = () => { if (matchMedia('(max-width:1099px)').matches) fecha() }
   // o mesmo botão abre e fecha; sem chave guardada, leva aos ajustes
   M.conversa = () => { if ($('cv') && !$('cv').hidden) fecha(); else if (!abre()) M.iaChave() }
 
@@ -229,7 +231,7 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
     else if (a === 'nova') { nova(); $('cvT').focus() }
     else if (a === 'para') para?.abort()
     else if (a === 'continua') anda()
-    else if (a === 'ajustes') { if (matchMedia('(max-width:1099px)').matches) fecha(); M.iaChave() }
+    else if (a === 'ajustes') { saiDaFrente(); M.iaChave() }
   })
   document.addEventListener('submit', (e) => {
     if (e.target.id !== 'cvF') return
@@ -242,5 +244,5 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fecha() } else if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'cvT' && matchMedia('(hover:hover)').matches) { e.preventDefault(); $('cvF').requestSubmit() }
   }, true)
 
-  return { chaves, abre, desenha, confereProjeto, pendente: () => roda() || !!$('cvT')?.value.trim() }
+  return { chaves, abre, saiDaFrente, desenha, confereProjeto, pendente: () => roda() || !!$('cvT')?.value.trim() }
 }
