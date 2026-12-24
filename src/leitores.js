@@ -2,7 +2,7 @@
 // O leitor nunca lê o projeto: ao publicar, uma cópia da cena vai para mesa_publicadas, e é ela que aparece no link.
 // Só cena marcada como Pronta pode ser publicada ou atualizada. A que já está no ar e deixa de ser Pronta continua na lista, para dar para retirar.
 // Mudou a cena depois? Fica valendo a cópia antiga até tocar em Atualizar. Retirar esconde a cena e guarda os comentários.
-import { esc, semMarcas, herdaIds, conversas } from './leitor/texto.js'
+import { esc, semMarcas, herdaIds, conversas, juntaReacoes } from './leitor/texto.js'
 
 const $ = (i) => document.getElementById(i)
 const quando = (t) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
@@ -11,7 +11,7 @@ const REF = /^img:([0-9a-f]{64})$/
 
 export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
   let id = null // projeto a que os dados abaixo pertencem
-  let pub = null, cenas = [], convites = [], coms = []
+  let pub = null, cenas = [], convites = [], coms = [], reas = []
   let pronto = false, erro = false
   let sub = 'cenas'
   let soNovos = false
@@ -37,20 +37,21 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
       if (data.length < 500) return tudo
     }
   }
-  function zera () { id = projetoId() || null; pub = null; cenas = []; convites = []; coms = []; pronto = false; erro = false; resp = null; texto = ''; recado = ''; eramNovos.clear(); selo() }
+  function zera () { id = projetoId() || null; pub = null; cenas = []; convites = []; coms = []; reas = []; pronto = false; erro = false; resp = null; texto = ''; recado = ''; eramNovos.clear(); selo() }
   async function carrega () {
     if (id !== (projetoId() || null)) zera()
     const este = id
     if (!usuario() || !este) return
-    const [p, c, v, m] = await Promise.all([
+    const [p, c, v, m, r] = await Promise.all([
       sb.from('mesa_publicacoes').select('livro_id,titulo,autor,livros').eq('livro_id', este),
       todas('mesa_publicadas', 'cena_id,ordem,lv,parte,cap,rot,pars,publicado_em,atualizado_em,retirada_em', 'cena_id'),
       todas('mesa_convites', 'id,nome,token,autor,criado_em,visto_em,desativado_em', 'id'),
-      todas('mesa_comentarios', 'id,cena_id,par,trecho,convite_id,autor,nome,pai,texto,criado_em,lido_em,apagado_em', 'id')
+      todas('mesa_comentarios', 'id,cena_id,par,trecho,convite_id,autor,nome,pai,texto,criado_em,lido_em,apagado_em', 'id'),
+      todas('mesa_reacoes', 'convite_id,cena_id,par,trecho,tipo,criado_em', 'criado_em')
     ])
     if (p.error) throw p.error
     if (este !== projetoId() || este !== id) return
-    pub = p.data[0] || null; cenas = c; convites = v; coms = m; pronto = true; erro = false; vistoEm = Date.now()
+    pub = p.data[0] || null; cenas = c; convites = v; coms = m; reas = r.map((x) => ({ ...x, nome: v.find((y) => y.id === x.convite_id)?.nome || 'Convidado' })); pronto = true; erro = false; vistoEm = Date.now()
     selo()
   }
   const recarrega = () => carrega().catch((e) => { console.warn('leitores', e); erro = true })
@@ -135,6 +136,8 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
     if (!S.lista.length) return '<p class="m">O projeto ainda não tem cenas.</p>'
     const nc = new Map()
     for (const c of coms) if (!c.apagado_em) nc.set(c.cena_id, (nc.get(c.cena_id) || 0) + 1)
+    const nr = new Map()
+    for (const r of reas) nr.set(r.cena_id, (nr.get(r.cena_id) || 0) + 1)
     const gs = []
     for (const c of mostra) { const u = gs.at(-1); if (u && u.lv === c.lv && u.parte === c.parte && u.cap === c.cap) u.cs.push(c); else gs.push({ lv: c.lv, parte: c.parte, cap: c.cap, cs: [c] }) }
     let lv
@@ -147,7 +150,7 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
       lv = g.lv
       const falta = g.cs.filter((c) => !c.no && c.pars.length), todas = S.lista.filter((c) => c.lv === g.lv && c.parte === g.parte && c.cap === g.cap).length
       return `${h}<div class="ltg"><h4>${esc(g.cap || 'Sem título')}${g.parte && g.parte !== g.cap ? ` <small>${esc(g.parte)}</small>` : ''}</h4>${falta.length > 1 ? `<button data-lt="publica" data-i="${esc(falta.map((c) => c.id).join(' '))}">Publicar ${falta.length === todas ? 'o capítulo' : 'as ' + falta.length + (g.cs.some((c) => c.no) ? ' que faltam' : ' prontas')}</button>` : ''}</div>
-      ${g.cs.map((c) => `<div class="rg"><div>${M.bolinha(c.st)} ${esc(c.tit || 'Sem título')}<small class="lts">${c.no ? `<b>Publicada</b> em ${quando(c.p.publicado_em)}${c.mudou ? ', mudou depois' : ''}${c.st === 'ok' ? '' : '. Não está mais como Pronta, mas os convidados continuam vendo'}${nc.get(c.id) ? ' · ' + n(nc.get(c.id), 'comentário', 'comentários') : ''}` : c.pars.length ? (c.p ? 'Retirada' : 'Só você vê') : 'Sem texto'}</small></div>${c.mudou && c.st === 'ok' ? `<button class="p" data-lt="publica" data-i="${esc(c.id)}">Atualizar</button>` : ''}${c.no ? `<button data-lt="retira" data-i="${esc(c.id)}">Retirar</button>` : c.pars.length ? `<button data-lt="publica" data-i="${esc(c.id)}">Publicar</button>` : ''}</div>`).join('')}`
+      ${g.cs.map((c) => `<div class="rg"><div>${M.bolinha(c.st)} ${esc(c.tit || 'Sem título')}<small class="lts">${c.no ? `<b>Publicada</b> em ${quando(c.p.publicado_em)}${c.mudou ? ', mudou depois' : ''}${c.st === 'ok' ? '' : '. Não está mais como Pronta, mas os convidados continuam vendo'}${nc.get(c.id) ? ' · ' + n(nc.get(c.id), 'comentário', 'comentários') : ''}${nr.get(c.id) ? ' · ' + n(nr.get(c.id), 'reação', 'reações') : ''}` : c.pars.length ? (c.p ? 'Retirada' : 'Só você vê') : 'Sem texto'}</small></div>${c.mudou && c.st === 'ok' ? `<button class="p" data-lt="publica" data-i="${esc(c.id)}">Atualizar</button>` : ''}${c.no ? `<button data-lt="retira" data-i="${esc(c.id)}">Retirar</button>` : c.pars.length ? `<button data-lt="publica" data-i="${esc(c.id)}">Publicar</button>` : ''}</div>`).join('')}`
     }).join('')}`
   }
   function convitesH () {
@@ -158,18 +161,20 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
   }
   function comentariosH () {
     const S = situacao(), vivos = coms.filter((c) => !c.apagado_em || coms.some((r) => r.pai === c.id && !r.apagado_em))
-    if (!vivos.length) return '<p class="m">Nenhum comentário ainda. Eles aparecem aqui, junto do parágrafo comentado.</p>'
+    if (!vivos.length && !reas.length) return '<p class="m">Nenhum comentário nem reação ainda. Eles aparecem aqui, junto do parágrafo.</p>'
     const novo = (c) => eramNovos.has(c.id)
     const um = (c, r) => `<div class="ltc${novo(c) ? ' novo' : ''}"><div>${c.apagado_em ? '' : `<strong>${esc(c.nome)}</strong>${c.autor ? ' <span class="tag">autor</span>' : ''}${novo(c) ? ' <span class="tag">novo</span>' : ''} `}<small>${quando(c.criado_em)}</small></div><p class="ltx">${c.apagado_em ? '<span class="m">Comentário apagado</span>' : esc(c.texto)}</p>${c.apagado_em ? '' : `<div class="row">${r ? '' : `<button class="lnk" data-lt="resp" data-i="${c.id}">Responder</button>`}<button class="lnk" data-lt="apaga" data-i="${c.id}">Apagar</button></div>`}
       ${resp === c.id ? `<form id="ltR" class="ltr"><textarea id="ltT" rows="3" maxlength="2000" aria-label="Resposta para ${esc(c.nome)}">${esc(texto)}</textarea><div class="row"><button class="p">Responder</button><button type="button" data-lt="respX">Cancelar</button></div></form>` : ''}${r || !c.resp.length ? '' : `<div class="ltq">${c.resp.map((x) => um(x, true)).join('')}</div>`}</div>`
     const ordem = [...S.lista.map((c) => ({ id: c.id, tit: c.tit, cap: c.cap, p: c.p, viva: true })), ...cenas.filter((c) => !S.lista.some((x) => x.id === c.cena_id)).map((c) => ({ id: c.cena_id, tit: 'Cena apagada', cap: c.cap, p: c }))]
     const blocos = ordem.map((c) => {
       const cs = vivos.filter((x) => x.cena_id === c.id)
-      if (!cs.length) return ''
-      const pars = c.p?.pars || [], ps = [...new Set(cs.map((x) => x.par))].map((q) => { const i = pars.findIndex((p) => p.id === q); return { q, i, s: i < 0 ? cs.findLast((x) => x.par === q).trecho : pars[i].s } }).sort((a, b) => (a.i < 0 ? 1e6 : a.i) - (b.i < 0 ? 1e6 : b.i))
+      const rs = soNovos ? [] : reas.filter((x) => x.cena_id === c.id)
+      if (!cs.length && !rs.length) return ''
+      const pars = c.p?.pars || [], ps = [...new Set([...cs, ...rs].map((x) => x.par))].map((q) => { const i = pars.findIndex((p) => p.id === q); return { q, i, s: i < 0 ? [...cs, ...rs].findLast((x) => x.par === q).trecho : pars[i].s } }).sort((a, b) => (a.i < 0 ? 1e6 : a.i) - (b.i < 0 ? 1e6 : b.i))
       const h = ps.map((p) => {
         const conv = conversas(cs.filter((x) => x.par === p.q)).filter((x) => !soNovos || novo(x) || x.resp.some(novo))
-        return conv.length ? `<div class="ltp"><blockquote>${esc(semMarcas(p.s))}</blockquote>${p.i < 0 ? '<small>Este trecho não está mais na versão publicada.</small>' : c.viva ? `<button class="lnk" data-a="cena" data-i="${esc(c.id)}" data-d="${esc(semMarcas(p.s).slice(0, 60).trim())}">Abrir no texto</button>` : ''}${conv.map((x) => um(x)).join('')}</div>` : ''
+        const re = juntaReacoes(rs.filter((x) => x.par === p.q)).map((x) => `<span title="${x.n}">${x.s} ${x.nomes.map(esc).join(', ')}</span>`).join('')
+        return conv.length || re ? `<div class="ltp"><blockquote>${esc(semMarcas(p.s))}</blockquote>${p.i < 0 ? '<small>Este trecho não está mais na versão publicada.</small>' : c.viva ? `<button class="lnk" data-a="cena" data-i="${esc(c.id)}" data-d="${esc(semMarcas(p.s).slice(0, 60).trim())}">Abrir no texto</button>` : ''}${re ? `<p class="ltre">${re}</p>` : ''}${conv.map((x) => um(x)).join('')}</div>` : ''
       }).join('')
       return h && `<h3 class="sec">${esc(c.cap || 'Sem título')} <small>${esc(c.tit || '')}</small></h3>${h}`
     }).join('')

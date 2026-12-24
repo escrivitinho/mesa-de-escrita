@@ -4,6 +4,9 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-24', [
+    ['Glossário', 'Em Compêndio › Glossário você guarda as palavras próprias do seu livro e o que cada uma quer dizer. No texto, o termo ganha um sublinhado pontilhado e a definição aparece ao parar o mouse. A Gramática deixa de estranhar a palavra e, se você quiser, confere as maiúsculas. Os termos das suas regras já aparecem como sugestão.'],
+    ['Acontecimentos com começo e fim', 'Na Linha do tempo, um acontecimento pode durar: ponha a data do fim, e a linha mostra quando começa e quando acaba. As cenas com data nesse período mostram o acontecimento em Durante, ao lado do texto.'],
+    ['Reações dos leitores', 'Os leitores convidados podem reagir a um parágrafo com um toque, sem escrever: amei, ri, que surpresa, que triste ou não entendi. Você vê quem reagiu junto do trecho, em Publicar › Leitores › Comentários. Um convidado não vê a reação do outro.'],
     ['Rota escolhida em destaque', 'No mapa, a rota em que você toca fica azul e mais grossa, com a saída e a chegada marcadas. As outras ficam apagadas ao fundo.'],
     ['Buscar caminho no mapa', 'Ao criar uma rota, escolha a saída e a chegada, por lugar ou tocando no mapa, e a Mesa desenha o caminho pelas ruas. Dá para marcar áreas a evitar, como uma ponte caída ou um bairro interditado, e o caminho desvia delas. Funciona em Salvador e arredores, sem gastar a chave do Google. Em Compêndio › Lugares › Mapa › Rotas.'],
     ['Menu com mais espaço para as cenas', 'Os capítulos ficam recolhidos e só o da cena aberta vem expandido; toque num deles para abrir ou fechar. O botão + Nova está sempre à vista, Seus projetos abre pelo cartão com a capa, e Buscar, Ajustes, Manual e Feedback viraram ícones no pé do menu.'],
