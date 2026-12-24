@@ -138,7 +138,10 @@ export const MANUAL = [
     <h3>O que dá para fazer com um nome</h3>${ul(
       '<strong>Parar o mouse</strong> em cima mostra um cartão com nome, idade, cargo e o resumo da ficha. O cargo é preenchido em Quem é, na ficha. No celular, toque no nome no modo Ler. O botão <strong>Editar</strong> do cartão muda os dados ali mesmo; numa série, você escolhe se vale para todos os livros ou só daquele em diante, e também pode mudar só daquela cena em diante. Clicar fora guarda, Cancelar descarta.',
       '<strong>Clicar</strong> abre a ficha ao lado do texto, do jeito que ela está naquela cena.')}
-    <h3>Quais nomes são reconhecidos</h3><p>Nos personagens, valem o nome, o nome de exibição, os apelidos e, se a caixa estiver marcada, só o primeiro nome. Nos lugares e objetos, vale o que estiver em <strong>Como aparece no texto</strong>. Se quiser que “farol” com minúscula também conte, escreva as duas formas: Farol, farol. Acento diferente não impede o reconhecimento.</p>
+    <h3>Quais nomes são reconhecidos</h3><p>Nos personagens, valem o nome, o nome de exibição, os apelidos e, se a caixa estiver marcada, só o primeiro nome. Nos lugares e objetos, vale o que estiver em <strong>Como aparece no texto</strong>.</p><p>O resto a Mesa deduz sozinha:</p>${ul(
+      '<strong>MAIÚSCULAS</strong>: um grito com o nome inteiro em maiúsculas conta como o nome.',
+      '<strong>Título com minúscula</strong>: “dona Zulmira” e “capitão Souza” valem o mesmo que Dona Zulmira e Capitão Souza.',
+      '<strong>Sobrenome e nome sem título</strong>, só em personagens: Capitã Ana Vasques também é reconhecida como Ana, Vasques e Capitã Vasques. Ficam de fora o sobrenome que aparece em mais de uma ficha e o que também é palavra comum, como Dias ou Cruz. A ficha mostra as formas deduzidas, e um toque desliga a que não servir.')}<p>Se quiser que “farol” com minúscula também conte, escreva as duas formas: Farol, farol. Acento diferente não impede o reconhecimento.</p>
     <h3>Quando a Mesa se engana</h3>${ul(
       'O nome ali é outra coisa? Selecione-o e toque em <strong>Retirar marcação</strong>. Vale só naquele ponto.',
       'O nome está escrito diferente da ficha? Ele aparece com sublinhado ondulado, e o aviso acima do texto oferece trocar no texto, mudar a ficha ou confirmar que está certo.')}
@@ -256,7 +259,7 @@ export const MANUAL = [
     <h3>Os atalhos mais úteis</h3>${tab(['Tecla', 'O que faz'], [
       [k('Ctrl K'), 'Buscar cena, ficha, tela, assunto deste manual ou trecho'], [k('Ctrl H'), 'Buscar e substituir no livro inteiro'], [k('Ctrl E'), 'Alternar entre escrever e ler'], [k('Ctrl Shift F'), 'Foco'], [k('Ctrl M'), 'Marcar o trecho selecionado'], [k('Ctrl Alt ↓') + ' ' + k('↑'), 'Próxima cena e cena anterior'], [k('Ctrl Alt N'), 'Nova cena depois desta']])}
     <p>No Mac, use Cmd no lugar de Ctrl. A lista completa está em ${ir('Ajustes › Atalhos de teclado', 'atalhos', 'ajSec')}.</p>`],
-    ['duvidas', 'Dúvidas comuns', `<h3>Escrevi o nome e ele não ficou colorido</h3><p>Confira se existe ficha com esse nome e se o apelido usado está nela. Em lugares e objetos, veja o campo Como aparece no texto: a maiúscula conta.</p>
+    ['duvidas', 'Dúvidas comuns', `<h3>Escrevi o nome e ele não ficou colorido</h3><p>Confira se existe ficha com esse nome e se o apelido usado está nela. Um sobrenome que serve para mais de uma ficha, ou que também é palavra comum, só vale se estiver em Apelidos. Em lugares e objetos, veja o campo Como aparece no texto: um nome todo em minúsculas não conta.</p>
     <h3>O personagem não entrou na cena</h3><p>Se você já o tirou daquela cena uma vez, a Mesa não o põe de volta sozinha. Marque em Editar › Quem está na cena.</p>
     <h3>A idade não aparece</h3><p>Faltam o Nascimento na ficha ou a data na cena.</p>
     <h3>A cena não está na Linha do tempo</h3><p>Ela está sem data, ou há um filtro ligado no topo da tela.</p>
