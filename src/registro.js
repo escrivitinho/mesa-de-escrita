@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-24', [
+    ['Rota escolhida em destaque', 'No mapa, a rota em que você toca fica azul e mais grossa, com a saída e a chegada marcadas. As outras ficam apagadas ao fundo.'],
     ['Buscar caminho no mapa', 'Ao criar uma rota, escolha a saída e a chegada, por lugar ou tocando no mapa, e a Mesa desenha o caminho pelas ruas. Dá para marcar áreas a evitar, como uma ponte caída ou um bairro interditado, e o caminho desvia delas. Funciona em Salvador e arredores, sem gastar a chave do Google. Em Compêndio › Lugares › Mapa › Rotas.'],
     ['Menu com mais espaço para as cenas', 'Os capítulos ficam recolhidos e só o da cena aberta vem expandido; toque num deles para abrir ou fechar. O botão + Nova está sempre à vista, Seus projetos abre pelo cartão com a capa, e Buscar, Ajustes, Manual e Feedback viraram ícones no pé do menu.'],
     ['Barra do editor mais curta', 'À vista ficam Anterior, Ler, Foco, Mais e Próxima. Ouvir, Ditar, Letra e largura e Histórico foram para Mais, que fecha ao tocar fora. No celular, o recado, a meta do dia e o sprint também estão em Mais, e o texto ganhou esse espaço.'],

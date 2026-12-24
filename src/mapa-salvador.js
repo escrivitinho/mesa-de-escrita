@@ -184,9 +184,10 @@ export async function montar (el, o) {
       cx.globalAlpha = r.forte ? .26 : .15; cx.fillStyle = r.cor; cx.fill(); cx.globalAlpha = 1; cx.strokeStyle = r.cor; cx.lineWidth = (r.forte ? 3 : 2) / k; if (r.evita && !r.forte) cx.setLineDash([6 / k, 5 / k]); cx.stroke(); cx.setLineDash([])
     }
     for (const r of rotas()) {
-      cx.beginPath(); r.pts.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](mx(p[1]), my(p[0]))); cx.globalAlpha = r.fraca ? .35 : 1
-      cx.strokeStyle = cor.terra; cx.lineWidth = (r.forte ? 9 : 6) / k; cx.stroke()
-      cx.setLineDash(TRACO[r.tipo]?.map((n) => n / k) || []); cx.strokeStyle = r.cor; cx.lineWidth = (r.forte ? 5 : 3) / k; cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1
+      cx.beginPath(); r.pts.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](mx(p[1]), my(p[0]))); cx.globalAlpha = r.fraca ? .28 : 1
+      cx.strokeStyle = cor.terra; cx.lineWidth = (r.forte ? 12 : r.fraca ? 4 : 6) / k; cx.stroke()
+      cx.setLineDash(TRACO[r.tipo]?.map((n) => n * (r.forte ? 1.6 : 1) / k) || []); cx.strokeStyle = r.cor; cx.lineWidth = (r.forte ? 7 : r.fraca ? 2 : 3) / k; cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1
+      if (r.forte && !r.ajusta) for (const p of [r.pts[0], r.pts.at(-1)]) { cx.beginPath(); cx.arc(mx(p[1]), my(p[0]), 7 / k, 0, 7); cx.fillStyle = cor.terra; cx.fill(); cx.lineWidth = 4 / k; cx.strokeStyle = r.cor; cx.stroke() }
     }
     cx.setTransform(d, 0, 0, d, 0, 0); cx.textAlign = 'center'; cx.textBaseline = 'middle'
     const cheio = alfinetes(), bate = (r) => cheio.some((c) => r[0] < c[2] && r[2] > c[0] && r[1] < c[3] && r[3] > c[1])
@@ -227,13 +228,13 @@ export async function montar (el, o) {
     if (des?.evita) return [...l, { id: des.id, pts: des.pts, cor: tom('--warn'), evita: true, forte: true }]
     return des && !des.rota ? [...l, { id: des.id, pts: des.pts, cor: pri, forte: true }] : l
   }
-  // Rotas: a escolhida fica forte, e as outras, apagadas. Pelo mar e a pé, a linha é tracejada.
+  // Rotas: a escolhida muda de cor e engrossa, com as pontas marcadas, e as outras ficam apagadas. Pelo mar e a pé, a linha é tracejada.
   const TRACO = { mar: [9, 9], pe: [1, 8] }
   function rotas () {
     if (U.mrx && !des?.rota && !U.mr) return []
-    const cor = tom('--rota'), at = des?.rota ? des.id : U.mr
-    const l = R.filter((r) => r.id !== des?.id && r.pts?.length > 1).map((r) => ({ id: r.id, pts: r.pts, tipo: r.tipo, cor, forte: r.id === at, fraca: !!at && r.id !== at || !!des }))
-    if (des?.rota) l.push({ id: des.id, pts: des.pts, tipo: des.rota.tipo, cor, forte: true })
+    const cor = tom('--rota'), viva = tom('--rota2'), at = des?.rota ? des.id : U.mr
+    const l = R.filter((r) => r.id !== des?.id && r.pts?.length > 1).map((r) => ({ id: r.id, pts: r.pts, tipo: r.tipo, cor: r.id === at ? viva : cor, forte: r.id === at, fraca: !!at && r.id !== at || !!des }))
+    if (des?.rota) l.push({ id: des.id, pts: des.pts, tipo: des.rota.tipo, cor: viva, forte: true, ajusta: true })
     return l.sort((a, b) => a.forte - b.forte)
   }
   function rotasG () {
@@ -242,9 +243,9 @@ export async function montar (el, o) {
     l.forEach((r, z) => [0, 1].forEach((c) => {
       const i = r.id + '|' + c; let p = G.lin.get(i); if (!p) G.lin.set(i, p = new google.maps.Polyline({ map: G.map, clickable: false }))
       const k = JSON.stringify([r, z]); if (p._k === k) return; p._k = k
-      const op = r.fraca ? .35 : 1, w = r.forte ? 5 : 3, t = c && TRACO[r.tipo]
-      p.setOptions({ path: r.pts.map(([lat, lng]) => ({ lat, lng })), strokeColor: c ? r.cor : fundo, strokeWeight: c ? w : w + 4, strokeOpacity: t ? 0 : op, zIndex: 100 + 2 * z + c,
-        icons: t ? [{ icon: { path: `M 0,0 0,${t[0]}`, strokeColor: r.cor, strokeOpacity: op, strokeWeight: w, scale: 1 }, offset: '0', repeat: t[0] + t[1] + 'px' }] : [] })
+      const op = r.fraca ? .28 : 1, w = r.forte ? 7 : r.fraca ? 2 : 3, t = c && TRACO[r.tipo]?.map((n) => n * (r.forte ? 1.6 : 1)), bola = { path: google.maps.SymbolPath.CIRCLE, scale: 7, fillColor: fundo, fillOpacity: 1, strokeColor: r.cor, strokeOpacity: 1, strokeWeight: 4 }
+      p.setOptions({ path: r.pts.map(([lat, lng]) => ({ lat, lng })), strokeColor: c ? r.cor : fundo, strokeWeight: c ? w : w + (r.forte ? 5 : r.fraca ? 2 : 3), strokeOpacity: t ? 0 : op, zIndex: 100 + 2 * z + c,
+        icons: [...t ? [{ icon: { path: `M 0,0 0,${t[0]}`, strokeColor: r.cor, strokeOpacity: op, strokeWeight: w, scale: 1 }, offset: '0', repeat: t[0] + t[1] + 'px' }] : [], ...c && r.forte && !r.ajusta ? [{ icon: bola, offset: '0' }, { icon: bola, offset: '100%' }] : []] })
     }))
   }
   // As rotas sob o toque, da mais perto para a mais longe.
