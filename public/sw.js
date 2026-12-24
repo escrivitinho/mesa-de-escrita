@@ -6,7 +6,7 @@ self.addEventListener('fetch', (e) => {
   if (r.method !== 'GET') return
   const u = new URL(r.url)
   if (u.hostname.endsWith('supabase.co') || u.hostname === 'www.googleapis.com' || u.hostname === 'accounts.google.com' || u.pathname === '/versao.json' || u.pathname.startsWith('/api/')) return
-  if (u.origin === location.origin && u.pathname.startsWith('/ler')) return // página dos leitores: não é a Mesa e não pode ocupar a cópia dela
+  if (u.origin === location.origin && /^\/(ler|conectar|mcp|oauth|\.well-known)\b/.test(u.pathname)) return // outras páginas e o conector: não são a Mesa e não podem ocupar a cópia dela
   if (r.mode === 'navigate') {
     e.respondWith(fetch(r).then((res) => { const c = res.clone(); caches.open(CACHE).then((x) => x.put('/', c)); return res }).catch(() => caches.match('/')))
     return
