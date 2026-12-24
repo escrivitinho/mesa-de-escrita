@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-24', [
+    ['Regiões no mapa', 'Um lugar pode virar uma região, com contorno e nome, e o que fica dentro dele aparece como alfinete nela. Em Compêndio › Lugares › Mapa, toque no lugar e em Desenhar uma região. Depois é só arrastar os pontos do contorno.'],
     ['Mapa só com os lugares do livro', 'No Google Maps, a Mesa agora esconde os nomes, os comércios e o transporte: ficam as ruas, o mar e os pontos do seu livro. O botão Nomes mostra tudo de novo. Ao procurar o ponto de um lugar, os nomes aparecem sozinhos, para você se orientar.'],
     ['Mudanças de outro aparelho', 'Com a Mesa aberta e parada, o que você mudou em outro aparelho chega sozinho em cerca de um minuto, sem precisar sair da aba e voltar.'],
     ['Google Maps nos Lugares', 'Em Ajustes › Google Maps você pode guardar uma chave do Google, e o Mapa de Compêndio › Lugares passa a ser o Google Maps. Ao pôr um lugar no mapa, a Mesa procura o nome da ficha e você escolhe o resultado certo. Tem visão de satélite e serve para qualquer cidade. Sem chave, o mapa da Mesa continua igual.']

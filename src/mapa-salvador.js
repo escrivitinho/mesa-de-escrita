@@ -2,7 +2,8 @@
 // e põe por cima os lugares das fichas. Sem a chave do Google (src/google.js), nada é pedido a serviço externo de mapas.
 // Com a chave, o fundo é o Google Maps, com pesquisa de lugares; os alfinetes e o painel são os mesmos.
 // Onde fica cada lugar: f.geo = [lat, lon] se foi posto à mão, 0 se foi tirado do mapa; f.gid se foi escolhido no Google;
-// sem nenhum dos dois, vale o nome de um bairro, só em projeto que se passa em Salvador. Posição vinda de f.gid só aparece no mapa do Google.
+// f.area é o contorno de uma região: o lugar vira área com nome, e os alfinetes de dentro aparecem nela.
+// Sem ponto nem contorno, vale o nome de um bairro, só em projeto que se passa em Salvador. Posição vinda de f.gid só aparece no mapa do Google.
 const VERSAO_DADOS = 1
 const KX = 111320 * Math.cos(12.9 * Math.PI / 180), KY = 110600
 const mx = (lon) => (lon + 38.5) * KX, my = (lat) => -(lat + 12.9) * KY
@@ -84,7 +85,7 @@ async function pegaGoogle (g, el, centro) {
     draw () { eu.proj = this.getProjection(); eu.ouve.desenha?.() }
     onRemove () { camada.remove() }
   }
-  gm.solta = (b) => OverlayView.preventMapHitsFrom(b)
+  gm.solta = (b) => OverlayView.preventMapHitsFrom(b); gm.gestos = (b) => OverlayView.preventMapHitsAndGesturesFrom(b)
   new Alfinetes().setMap(m)
   m.addListener('bounds_changed', () => eu.ouve.desenha?.())
   m.addListener('click', (e) => eu.ouve.clique?.(e))
@@ -92,6 +93,11 @@ async function pegaGoogle (g, el, centro) {
 }
 const claro = (el) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), s = document.createElement('i'); s.style.color = 'var(--card)'; el.append(s); c.fillStyle = getComputedStyle(s).color; s.remove(); c.fillRect(0, 0, 1, 1); const [r, g, b] = c.getImageData(0, 0, 1, 1).data; return r * .3 + g * .59 + b * .11 >= 128 }
 // a pesquisa aberta sobrevive ao redesenho da tela
+// contorno em edição: { id, pts: [[lat, lon]], sel }
+let des = null
+const centro = (a) => { let x = 0, y = 0, s = 0; a.forEach((p, i) => { const q = a[(i + 1) % a.length], c = p[1] * q[0] - q[1] * p[0]; s += c; x += (p[1] + q[1]) * c; y += (p[0] + q[0]) * c }); return Math.abs(s) > 1e-12 ? [y / 3 / s, x / 3 / s] : a[0] }
+const dentro = (a, [la, lo]) => { let d = false; for (let i = 0, j = a.length - 1; i < a.length; j = i++) if (a[i][0] > la !== a[j][0] > la && lo < (a[j][1] - a[i][1]) * (la - a[i][0]) / (a[j][0] - a[i][0]) + a[i][1]) d = !d; return d }
+const tamanho = (a) => { let s = 0; a.forEach((p, i) => { const q = a[(i + 1) % a.length]; s += p[1] * q[0] - q[1] * p[0] }); return Math.abs(s) }
 let busca = { de: '', q: '', r: null, erro: '', vai: false }
 
 export async function montar (el, o) {
@@ -118,24 +124,25 @@ export async function montar (el, o) {
   }
   if (!el.isConnected) return
   const U = o.U, L = o.lugares.map((l) => {
-    const doG = G && l.gid && o.g.guardado(l.gid), mao = Array.isArray(l.geo), g = doG || (mao ? l.geo : l.geo === 0 || G && l.gid || !o.ssa ? null : peloNome(l))
-    return { ...l, g, auto: !!g && !mao && !doG, busca: !!G && !!l.gid && !doG, x: g && mx(g[1]), y: g && my(g[0]) }
+    const doG = G && l.gid && o.g.guardado(l.gid), mao = Array.isArray(l.geo), area = l.area?.length > 2 ? l.area : null, g = area ? centro(area) : doG || (mao ? l.geo : l.geo === 0 || G && l.gid || !o.ssa ? null : peloNome(l))
+    return { ...l, area, g, auto: !!g && !mao && !doG && !area, busca: !!G && !!l.gid && !doG && !area, x: g && mx(g[1]), y: g && my(g[0]) }
   })
   const por = (i) => L.find((l) => l.id === i), pai = (l) => l.em && por(l.em), onde = (l) => { for (let p = l, n = 0; p && n < 4; p = pai(p), n++) if (p.g) return p; return null }
   if (U.ms && !por(U.ms)) U.ms = ''
   if (U.mpo && !por(U.mpo)) U.mpo = ''
+  if (!U.mar || !por(U.mar)) { U.mar = ''; des = null }
   el.innerHTML = `<div class="mps-m"><div class="mps-t" tabindex="0" role="group" aria-label="Mapa. Setas movem, mais e menos aproximam e afastam.">${G ? '' : '<canvas></canvas><div class="mps-p"></div>'}</div>
    <div class="mps-z">${G ? `<button data-m="sat" class="mps-s" aria-pressed="${!!G.sat}">Satélite</button><button data-m="nomes" class="mps-s" aria-pressed="${o.g.nomes()}" title="Mostrar ou esconder os nomes e os lugares do Google">Nomes</button>` : ''}<button data-m="mais" aria-label="Aproximar" title="Aproximar">+</button><button data-m="menos" aria-label="Afastar" title="Afastar">−</button><button data-m="cidade" aria-label="${G ? 'Ver todos os lugares' : 'Ver a cidade inteira'}" title="${G ? 'Ver todos os lugares' : 'Ver a cidade inteira'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
    ${G ? '' : `<div class="mps-e" aria-hidden="true"><i></i><span></span></div>
    <a class="mps-o" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>`}<div class="mps-b" role="status" hidden></div></div><div class="mps-l"></div>`
   const quadro = el.querySelector('.mps-t'), cv = el.querySelector('canvas'), cx = cv?.getContext('2d'), camada = G ? G.camada : el.querySelector('.mps-p'), lado = el.querySelector('.mps-l'), faixa = el.querySelector('.mps-b')
   let W = 0, H = 0, cor = null, raf = 0
-  if (G) { camada.replaceChildren(); quadro.append(G.div) }
+  if (G) { camada.replaceChildren(); quadro.append(G.div); G.pol?.forEach((p) => p.setMap(null)); G.pol = new Map() }
   const X = (x) => (x - vista.x) * vista.k + W / 2, Y = (y) => (y - vista.y) * vista.k + H / 2
   const limita = () => { vista.k = Math.min(KMAX, Math.max(KMIN, vista.k)); vista.x = Math.min(LIM.x1, Math.max(LIM.x0, vista.x)); vista.y = Math.min(LIM.y1, Math.max(LIM.y0, vista.y)) }
   const enquadra = (b) => { vista = { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, k: Math.min(W / (b.x1 - b.x0), H / (b.y1 - b.y0)) }; limita() }
   const zoom = (f, px = W / 2, py = H / 2) => { const a = vista.x + (px - W / 2) / vista.k, b = vista.y + (py - H / 2) / vista.k; vista.k *= f; limita(); vista.x = a - (px - W / 2) / vista.k; vista.y = b - (py - H / 2) / vista.k; limita(); pede() }
-  const pede = () => { raf ||= requestAnimationFrame(() => { raf = 0; if (el.isConnected) G ? alfinetes() : desenha() }) }
+  const pede = () => { raf ||= requestAnimationFrame(() => { raf = 0; if (el.isConnected) { G ? (regioesG(), alfinetes()) : desenha(); alcas() } }) }
 
   // As cores saem do tema em uso.
   function cores () {
@@ -163,6 +170,10 @@ export async function montar (el, o) {
     via(base.v2, cor.v2, Math.max(g(1.1, 5), k * 12)); via(base.v1, cor.v1, Math.max(g(1.7, 6), k * 14))
     if (k > .03) { cx.setLineDash([5 / k, 4 / k]); linha(base.trilho, cor.lim, 1); cx.setLineDash([]) }
     cx.setLineDash([2 / k, 5 / k]); linha(base.lim, cor.lim, 1.2); cx.setLineDash([])
+    for (const r of regioes()) {
+      cx.beginPath(); r.pts.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](mx(p[1]), my(p[0]))); cx.closePath()
+      cx.globalAlpha = r.forte ? .26 : .15; cx.fillStyle = r.cor; cx.fill(); cx.globalAlpha = 1; cx.strokeStyle = r.cor; cx.lineWidth = (r.forte ? 3 : 2) / k; cx.stroke()
+    }
     cx.setTransform(d, 0, 0, d, 0, 0); cx.textAlign = 'center'; cx.textBaseline = 'middle'
     const cheio = alfinetes(), bate = (r) => cheio.some((c) => r[0] < c[2] && r[2] > c[0] && r[1] < c[3] && r[3] > c[1])
     const escreve = (t, x, y, c, f, gira) => { cx.font = f; cx.save(); cx.translate(x, y); if (gira) cx.rotate(gira); cx.lineWidth = 3.5; cx.strokeStyle = cor.terra; cx.globalAlpha = .85; if (c !== cor.agua) cx.strokeText(t, 0, 0); cx.globalAlpha = 1; cx.fillStyle = c; cx.fillText(t, 0, 0); cx.restore() }
@@ -190,6 +201,77 @@ export async function montar (el, o) {
     const alvo = 110 / k, p = 10 ** Math.floor(Math.log10(alvo)), v = [5, 2, 1].map((n) => n * p).find((n) => n <= alvo), es = el.querySelector('.mps-e'); es.firstChild.style.width = v * k + 'px'; es.lastChild.textContent = v >= 1000 ? v / 1000 + ' km' : v + ' m'
   }
 
+  // Regiões: a que está sendo desenhada aparece com o contorno novo.
+  function regioes () {
+    const s = getComputedStyle(el), loc = s.getPropertyValue('--loc').trim(), pri = s.getPropertyValue('--pri').trim()
+    const l = L.filter((x) => x.area && x.id !== des?.id).map((x) => ({ id: x.id, pts: x.area, cor: x.id === U.ms ? pri : loc, forte: x.id === U.ms })).sort((a, b) => tamanho(b.pts) - tamanho(a.pts))
+    return des ? [...l, { id: des.id, pts: des.pts, cor: pri, forte: true }] : l
+  }
+  function regioesG () {
+    const l = regioes()
+    for (const [i, p] of G.pol) if (!l.some((r) => r.id === i)) { p.setMap(null); G.pol.delete(i) }
+    l.forEach((r, z) => {
+      let p = G.pol.get(r.id)
+      if (!p) { G.pol.set(r.id, p = new google.maps.Polygon({ map: G.map })); p.addListener('click', (e) => G.ouve.clique?.(e)) }
+      const k = JSON.stringify([r, z]); if (p._k === k) return; p._k = k
+      p.setOptions({ paths: r.pts.map(([lat, lng]) => ({ lat, lng })), strokeColor: r.cor, strokeWeight: r.forte ? 3 : 2, fillColor: r.cor, fillOpacity: r.forte ? .26 : .15, zIndex: z })
+    })
+  }
+  // Toque no mapa, fora de um alfinete: escolhe a menor região que contém o ponto.
+  function tocou (g) {
+    if (des) return
+    const r = L.filter((x) => x.area && dentro(x.area, g)).sort((a, b) => tamanho(a.area) - tamanho(b.area))[0]
+    if (r && r.id !== U.ms) { U.ms = r.id; painel(); pede() }
+  }
+  const emTela = (g) => { if (!G) return [X(mx(g[1])), Y(my(g[0]))]; const p = G.proj.fromLatLngToContainerPixel(new google.maps.LatLng(g[0], g[1])); return [p.x, p.y] }
+  const emGeo = (a, b) => { if (!G) return paraGeo(vista.x + (a - W / 2) / vista.k, vista.y + (b - H / 2) / vista.k); const p = G.proj.fromContainerPixelToLatLng(new google.maps.Point(a, b)); return [p.lat(), p.lng()] }
+  const caixa = (a) => { const p = a.map(emTela), x = p.map((q) => q[0]), y = p.map((q) => q[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] }
+
+  // Alças do contorno: as cheias são os cantos; as pequenas, no meio de cada lado, viram um canto novo ao arrastar.
+  let vs = []
+  function alcas () {
+    if (!des) { vs.forEach((v) => v.remove()); vs = []; return }
+    if (G && !G.proj?.fromLatLngToContainerPixel(G.map.getCenter())) return
+    const n = des.pts.length
+    while (vs.length > 2 * n) vs.pop().remove()
+    while (vs.length < 2 * n) { const v = document.createElement('button'), k = vs.length; v.onpointerdown = (e) => pega(e, k); v.onkeydown = (e) => tecla(e, k); G?.gestos(v); camada.append(v); vs.push(v) }
+    const c0 = G && G.map.getCenter(), a0 = G && G.proj.fromLatLngToContainerPixel(c0), b0 = G && G.proj.fromLatLngToDivPixel(c0), dx = G ? b0.x - a0.x : 0, dy = G ? b0.y - a0.y : 0
+    vs.forEach((v, k) => {
+      const meio = k >= n, i = k % n, q = des.pts[(i + 1) % n], g = meio ? [(des.pts[i][0] + q[0]) / 2, (des.pts[i][1] + q[1]) / 2] : des.pts[i], [x, y] = emTela(g)
+      v.className = 'mps-v' + (meio ? ' meio' : des.sel === i ? ' on' : ''); v.tabIndex = meio ? -1 : 0; v.setAttribute('aria-label', meio ? 'Criar um canto' : `Canto ${i + 1} de ${n}. Setas movem, Delete apaga.`)
+      v.style.transform = `translate(${x + dx}px,${y + dy}px)`
+    })
+  }
+  function pega (e, k) {
+    if (e.button) return
+    e.preventDefault(); e.stopPropagation()
+    const n = des.pts.length, r = quadro.getBoundingClientRect(), id = e.pointerId
+    if (k >= n) { const i = k - n, q = des.pts[(i + 1) % n]; des.pts.splice(i + 1, 0, [(des.pts[i][0] + q[0]) / 2, (des.pts[i][1] + q[1]) / 2]); k = i + 1 }
+    des.sel = k
+    const [ox, oy] = emTela(des.pts[k]), fx = ox - (e.clientX - r.left), fy = oy - (e.clientY - r.top)
+    const move = (m) => { if (m.pointerId !== id || !des) return; m.preventDefault(); des.pts[k] = emGeo(m.clientX - r.left + fx, m.clientY - r.top + fy); pede() }
+    const solta = (m) => { if (m.pointerId !== id) return; for (const t of ['pointermove', 'pointerup', 'pointercancel']) removeEventListener(t, t === 'pointermove' ? move : solta, true); if (el.isConnected && des) painel() }
+    addEventListener('pointermove', move, true); addEventListener('pointerup', solta, true); addEventListener('pointercancel', solta, true)
+    pede()
+  }
+  function tecla (e, k) {
+    if (k >= des.pts.length) return
+    const m = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]
+    if (m) { const [x, y] = emTela(des.pts[k]); des.sel = k; des.pts[k] = emGeo(x + m[0], y + m[1]); pede() } else if (e.key === 'Delete' || e.key === 'Backspace') { des.sel = k; menosCanto() } else return
+    e.preventDefault(); e.stopPropagation()
+  }
+  function menosCanto () { if (!des || des.sel == null || des.pts.length < 4) return; des.pts.splice(des.sel, 1); des.sel = null; painel(); pede() }
+  function mostraArea (a) {
+    if (G) { const b = new google.maps.LatLngBounds(); a.forEach(([lat, lng]) => b.extend({ lat, lng })); G.map.fitBounds(b, 70); return }
+    const x = a.map((p) => mx(p[1])), y = a.map((p) => my(p[0])), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y), fx = (x1 - x0) * .2, fy = (y1 - y0) * .2
+    enquadra({ x0: x0 - fx, x1: x1 + fx, y0: y0 - fy, y1: y1 + fy })
+  }
+  function desenhar (i) {
+    const l = por(i), g = l.g || onde(l)?.g || emGeo(W / 2, H / 2), R = 300
+    des = { id: i, sel: null, pts: l.area ? l.area.map((p) => [...p]) : [0, 1, 2, 3, 4, 5].map((n) => [g[0] + R * Math.sin(n * Math.PI / 3) / 110600, g[1] + R * Math.cos(n * Math.PI / 3) / (111320 * Math.cos(g[0] * Math.PI / 180))]) }
+    U.mar = U.ms = i; U.mpo = ''; mostraArea(des.pts); painel(); pede(); mostra()
+  }
+
   // Alfinetes: o nome vai para o lado que estiver livre; o que está dentro de outro só aparece quando se afasta dele na tela.
   const bot = new Map()
   const pino = (l) => {
@@ -202,11 +284,17 @@ export async function montar (el, o) {
   const ll = (l) => new google.maps.LatLng(l.g[0], l.g[1]), naTela = (l) => { if (!G) return [X(l.x), Y(l.y)]; const p = G.proj.fromLatLngToContainerPixel(ll(l)); return [p.x, p.y] }
   function alfinetes () {
     if (G && !(G.proj?.fromLatLngToContainerPixel(G.map.getCenter()))) return []
+    const cx_ = new Map(L.filter((l) => l.area).map((l) => [l.id, caixa(l.area)])), grande = (l) => { const c = cx_.get(l.id); return !!c && Math.max(c[2] - c[0], c[3] - c[1]) > 44 }
     const cheio = [], ord = L.filter((l) => l.g).sort((a, b) => (b.id === U.ms) - (a.id === U.ms) || !!a.em - !!b.em), pts = ord.map(naTela)
-    pts.forEach(([x, y]) => cheio.push([x - 11, y - 28, x + 11, y + 3]))
+    pts.forEach(([x, y], i) => cheio.push(grande(ord[i]) ? [0, 0, -1, -1] : [x - 11, y - 28, x + 11, y + 3]))
     ord.forEach((l, i) => {
       const b = bot.get(l.id), [x, y] = pts[i], p = pai(l) && onde(pai(l)), s = l.id === U.ms, pp = p && naTela(p), dv = G && G.proj.fromLatLngToDivPixel(ll(l))
-      b.hidden = x < -200 || x > W + 200 || y < -40 || y > H + 60 || !!p && !s && Math.hypot(pp[0] - x, pp[1] - y) < 26
+      if (grande(l)) { // o nome da região fica logo acima do contorno, sem cobrir os alfinetes de dentro
+        const c = cx_.get(l.id), w = (b._w ||= b.lastChild.offsetWidth) / 2, lx = Math.max(w + 6, Math.min(W - w - 6, (Math.max(c[0], 0) + Math.min(c[2], W)) / 2)), ly = Math.max(20, c[1] - 15)
+        b.hidden = c[2] < 0 || c[0] > W || c[3] < 0 || c[1] > H; if (b.hidden) return
+        b.className = `mps-a reg${s ? ' on' : ''}`; cheio[i] = [lx - w, ly - 13, lx + w, ly + 13]; b.style.transform = `translate(${lx + (dv ? dv.x - x : 0)}px,${ly + (dv ? dv.y - y : 0)}px)`; return
+      }
+      b.hidden = x < -200 || x > W + 200 || y < -40 || y > H + 60 || !!p && !s && !grande(p) && (Math.hypot(pp[0] - x, pp[1] - y) < 26 || !!p.area && dentro(p.area, l.g))
       if (b.hidden) { cheio[i] = [0, 0, -1, -1]; return }
       const w = b._w ||= b.lastChild.offsetWidth, op = { d: [x + 13, y - 27, x + 15 + w, y - 1], e: [x - 15 - w, y - 27, x - 13, y - 1], b: [x - w / 2, y + 5, x + w / 2, y + 31], c: [x - w / 2, y - 56, x + w / 2, y - 30] }
       let l2 = 'd'; const ok = Object.keys(op).find((q) => !cheio.some((c, j) => j !== i && op[q][0] < c[2] && op[q][2] > c[0] && op[q][1] < c[3] && op[q][3] > c[1]) && op[q][0] > 0 && op[q][2] < W)
@@ -216,7 +304,7 @@ export async function montar (el, o) {
     return cheio
   }
 
-  const vai = (l) => { const p = onde(l); if (!p) return; if (G) { G.map.setCenter(ll(p)); if (G.map.getZoom() < 15) G.map.setZoom(15); return } vista.x = p.x; vista.y = p.y; vista.k = Math.max(vista.k, .09); limita() }
+  const vai = (l) => { const p = onde(l); if (!p) return; if (l.area) return mostraArea(l.area); if (G) { G.map.setCenter(ll(p)); if (G.map.getZoom() < 15) G.map.setZoom(15); return } vista.x = p.x; vista.y = p.y; vista.k = Math.max(vista.k, .09); limita() }
   const todos = () => {
     const l = L.filter((x) => x.g), b = new google.maps.LatLngBounds()
     if (o.ssa && l.length < 2) { b.extend({ lat: -12.775, lng: -38.565 }); b.extend({ lat: -13.025, lng: -38.30 }) } else if (!l.length) { G.map.setCenter({ lat: -14.2, lng: -51.9 }); return G.map.setZoom(4) }
@@ -245,8 +333,14 @@ export async function montar (el, o) {
   function painel () {
     if (G) veste()
     const l = U.ms && por(U.ms), q = U.mpo && por(U.mpo)
-    faixa.hidden = !q; quadro.classList.toggle('mira', !!q)
+    faixa.hidden = !q; quadro.classList.toggle('mira', !!q); quadro.classList.toggle('desenha', !!des)
     faixa.innerHTML = q ? `<span>${G ? 'Escolha um resultado ou toque no mapa' : `Toque no mapa onde fica <strong>${esc(q.n)}</strong>`}</span><button data-m="cancela">Cancelar</button>` : ''
+    if (des) {
+      const d = por(des.id)
+      lado.innerHTML = `<h3 class="mps-n">${esc(d.n)}</h3><p class="m">Arraste os pontos grandes para ajustar o contorno. Arrastar um ponto pequeno, no meio de um lado, cria um canto novo. Para apagar um canto, toque nele e use o botão.</p>
+       <div class="row"><button class="p" data-m="areaOk">Concluir</button><button data-m="canto"${des.sel == null || des.pts.length < 4 ? ' disabled' : ''}>Apagar canto</button><button data-m="areaNao">Cancelar</button></div>`
+      return
+    }
     const it = (x) => `<li><button class="fl" data-m="sel" data-i="${esc(x.id)}">${esc(x.n)}${x.cenas.length ? ` <small class="m">${x.cenas.length} ${x.cenas.length === 1 ? 'cena' : 'cenas'}</small>` : ''}</button></li>`
     if (!l) {
       const no = L.filter((x) => x.g), fora = L.filter((x) => !onde(x) && !x.em)
@@ -256,9 +350,10 @@ export async function montar (el, o) {
     if (q && G) { lado.innerHTML = `<h3 class="mps-n">${esc(q.n)}</h3>${buscaH(q)}`; return }
     const de = L.filter((x) => x.em === l.id), p = pai(l), pt = onde(l)
     lado.innerHTML = `<button data-m="todos">← Todos os lugares</button><h3 class="mps-n">${esc(l.n)}</h3>${p ? `<p class="m">em <button class="lk" data-m="sel" data-i="${esc(p.id)}">${esc(p.n)}</button></p>` : ''}${l.d ? `<p>${esc(l.d.length > 260 ? l.d.slice(0, 260).trimEnd() + '…' : l.d)}</p>` : ''}
-     ${l.gid && !G ? '<p class="m">O ponto escolhido no Google só aparece no mapa do Google.</p>' : l.busca ? `<p class="m" role="status">${esc(l.erro || 'Buscando o ponto no Google…')}</p>` : l.auto ? '<p class="m">O ponto foi achado pelo nome. Se não for aí, use Mudar o ponto.</p>' : pt && pt !== l ? `<p class="m">Sem ponto próprio: fica junto de ${esc(pt.n)}.</p>` : !pt ? '<p class="m">Ainda não está no mapa.</p>' : ''}
-     <div class="row"><button class="p" data-m="ficha" data-i="${esc(l.id)}">Abrir ficha</button><button data-m="poe" data-i="${esc(l.id)}">${l.g ? 'Mudar o ponto' : pt ? 'Dar um ponto próprio' : 'Pôr no mapa'}</button>${l.g ? `<button data-m="tira" data-i="${esc(l.id)}">Tirar do mapa</button>` : ''}</div>
-     ${G && l.g ? `<p><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?${esc(new URLSearchParams({ api: 1, query: l.gid ? l.n : l.g.join(','), ...(l.gid ? { query_place_id: l.gid } : {}) }))}">Abrir no Google Maps</a></p>` : ''}
+     ${l.area ? '' : l.gid && !G ? '<p class="m">O ponto escolhido no Google só aparece no mapa do Google.</p>' : l.busca ? `<p class="m" role="status">${esc(l.erro || 'Buscando o ponto no Google…')}</p>` : l.auto ? '<p class="m">O ponto foi achado pelo nome. Se não for aí, use Mudar o ponto.</p>' : pt && pt !== l ? `<p class="m">Sem ponto próprio: fica junto de ${esc(pt.n)}.</p>` : !pt ? '<p class="m">Ainda não está no mapa.</p>' : ''}
+     <div class="row"><button class="p" data-m="ficha" data-i="${esc(l.id)}">Abrir ficha</button>${l.area ? '' : `<button data-m="poe" data-i="${esc(l.id)}">${l.g && !l.area ? 'Mudar o ponto' : pt ? 'Dar um ponto próprio' : 'Pôr no mapa'}</button>${l.g ? `<button data-m="tira" data-i="${esc(l.id)}">Tirar do mapa</button>` : ''}`}</div>
+     <div class="row"><button data-m="area" data-i="${esc(l.id)}">${l.area ? 'Ajustar o contorno' : 'Desenhar uma região'}</button>${l.area ? `<button data-m="areaX" data-i="${esc(l.id)}">Tirar a região</button>` : ''}</div>
+     ${G && l.g && !l.area ? `<p><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?${esc(new URLSearchParams({ api: 1, query: l.gid ? l.n : l.g.join(','), ...(l.gid ? { query_place_id: l.gid } : {}) }))}">Abrir no Google Maps</a></p>` : ''}
      ${de.length ? `<h4>O que fica dentro</h4><div class="row mps-d">${de.map((x) => `<button class="chip" data-m="sel" data-i="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div>` : ''}
      <h4>Cenas aqui <small>${l.cenas.length}</small></h4>${l.cenas.map((c) => `<button class="ref" data-m="cena" data-i="${esc(c.id)}">${esc(c.t)} <small>${esc(c.dt)}</small></button>`).join('') || '<p class="m">Nenhuma cena marcada neste lugar.</p>'}`
   }
@@ -267,7 +362,8 @@ export async function montar (el, o) {
   const poe = (i) => { U.mpo = i; U.ms = i; if (G) { procura(por(i).n); if (matchMedia('(max-width:860px)').matches) lado.scrollIntoView({ block: 'start' }) } else painel(); pede(); if (!G) mostra() }
   el.onclick = (e) => {
     const b = e.target.closest('[data-m]'); if (!b) return; const i = b.dataset.i
-    ;({ mais: () => G ? G.map.setZoom(G.map.getZoom() + 1) : zoom(1.7), menos: () => G ? G.map.setZoom(G.map.getZoom() - 1) : zoom(1 / 1.7), cidade: () => { if (G) return todos(); enquadra(CIDADE); pede() }, sat: () => { G.sat = !G.sat; veste(); b.setAttribute('aria-pressed', G.sat) }, nomes: () => { const s = !o.g.nomes(); o.g.poeNomes(s); veste(); b.setAttribute('aria-pressed', s) }, acha: () => { const r = busca.r[i], l = U.mpo; o.g.lembra(r.id, r.g); U.mpo = ''; U.ms = l; U.mf = 1; o.poe(l, null, r.id) }, config: () => o.config(), recarrega: () => location.reload(), usa: () => { o.g.escolhe(!!i); U.mpo = ''; o.refaz() }, todos: () => { U.ms = U.mpo = ''; painel(); pede() }, cancela: () => { U.mpo = ''; painel() }, sel: () => { U.ms = i; U.mpo = ''; vai(por(i)); painel(); pede(); mostra() }, poe: () => poe(i), tira: () => o.poe(i, 0), ficha: () => o.ficha(i), cena: () => o.cena(i) })[b.dataset.m]?.()
+    ;({ mais: () => G ? G.map.setZoom(G.map.getZoom() + 1) : zoom(1.7), menos: () => G ? G.map.setZoom(G.map.getZoom() - 1) : zoom(1 / 1.7), cidade: () => { if (G) return todos(); enquadra(CIDADE); pede() }, sat: () => { G.sat = !G.sat; veste(); b.setAttribute('aria-pressed', G.sat) }, nomes: () => { const s = !o.g.nomes(); o.g.poeNomes(s); veste(); b.setAttribute('aria-pressed', s) }, acha: () => { const r = busca.r[i], l = U.mpo; o.g.lembra(r.id, r.g); U.mpo = ''; U.ms = l; U.mf = 1; o.poe(l, null, r.id) }, config: () => o.config(), recarrega: () => location.reload(), usa: () => { o.g.escolhe(!!i); U.mpo = ''; o.refaz() }, todos: () => { U.ms = U.mpo = ''; painel(); pede() }, cancela: () => { U.mpo = ''; painel() }, area: () => desenhar(i), canto: menosCanto, areaNao: () => { des = null; U.mar = ''; painel(); pede() }, areaX: () => { if (b.dataset.ok) return o.area(i, null); b.dataset.ok = 1; b.textContent = 'Tocar de novo para tirar' },
+      areaOk: () => { const { id, pts } = des; des = null; U.mar = ''; o.area(id, pts.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5)])) }, sel: () => { U.ms = i; U.mpo = ''; vai(por(i)); painel(); pede(); mostra() }, poe: () => poe(i), tira: () => o.poe(i, 0), ficha: () => o.ficha(i), cena: () => o.cena(i) })[b.dataset.m]?.()
   }
 
   el.onsubmit = (e) => { if (e.target.matches('.mps-q')) { e.preventDefault(); procura(el.querySelector('#mpsQ').value) } }
@@ -277,7 +373,7 @@ export async function montar (el, o) {
     quadro.removeAttribute('tabindex')
     G.ouve = {
       desenha: pede,
-      clique (e) { if (!U.mpo) return; e.stop?.(); const i = U.mpo; U.mpo = ''; U.ms = i; e.placeId ? o.poe(i, null, e.placeId) : o.poe(i, [+e.latLng.lat().toFixed(5), +e.latLng.lng().toFixed(5)]) }
+      clique (e) { if (!U.mpo) return e.placeId || tocou([e.latLng.lat(), e.latLng.lng()]); e.stop?.(); const i = U.mpo; U.mpo = ''; U.ms = i; e.placeId ? o.poe(i, null, e.placeId) : o.poe(i, [+e.latLng.lat().toFixed(5), +e.latLng.lng().toFixed(5)]) }
     }
     o.g.aoRecusar = () => { if (el.isConnected) montar(el, o) }
     desmonta = () => { ro.disconnect(); cancelAnimationFrame(raf); G.ouve = {}; o.g.aoRecusar = null }
@@ -294,7 +390,7 @@ export async function montar (el, o) {
   }
 
   // Arrastar, pinça, roda e teclado
-  const dedos = new Map(); let andou = 0, pin = null
+  const dedos = new Map(); let andou = 0, pin = null, acabou = false
   quadro.onpointerdown = (e) => { if (e.target.closest('.mps-a') && !U.mpo || e.button) return; const r = quadro.getBoundingClientRect(); dedos.set(e.pointerId, [e.clientX - r.left, e.clientY - r.top]); if (dedos.size === 1) andou = 0; pin = null; quadro.setPointerCapture(e.pointerId) }
   quadro.onpointermove = (e) => {
     const a = dedos.get(e.pointerId); if (!a) return; const r = quadro.getBoundingClientRect(), n = [e.clientX - r.left, e.clientY - r.top]; dedos.set(e.pointerId, n)
@@ -304,8 +400,9 @@ export async function montar (el, o) {
   }
   quadro.onpointerup = quadro.onpointercancel = (e) => {
     const a = dedos.get(e.pointerId); if (!a) return; dedos.delete(e.pointerId); pin = null
-    if (e.type === 'pointerup' && andou < 5 && !dedos.size && U.mpo) { const i = U.mpo; U.mpo = ''; U.ms = i; o.poe(i, paraGeo(vista.x + (a[0] - W / 2) / vista.k, vista.y + (a[1] - H / 2) / vista.k)) }
+    if (e.type === 'pointerup' && andou < 5 && !dedos.size && U.mpo) { const i = U.mpo; acabou = true; U.mpo = ''; U.ms = i; o.poe(i, paraGeo(vista.x + (a[0] - W / 2) / vista.k, vista.y + (a[1] - H / 2) / vista.k)) }
   }
+  quadro.addEventListener('click', (e) => { if (andou < 5 && !U.mpo && !e.target.closest('.mps-a,.mps-v') && !acabou) { const r = quadro.getBoundingClientRect(); tocou(emGeo(e.clientX - r.left, e.clientY - r.top)) } acabou = false })
   quadro.addEventListener('wheel', (e) => { e.preventDefault(); const r = quadro.getBoundingClientRect(); zoom(Math.exp(-Math.max(-120, Math.min(120, e.deltaMode ? e.deltaY * 30 : e.deltaY)) * (e.ctrlKey ? .012 : .0028)), e.clientX - r.left, e.clientY - r.top) }, { passive: false })
   quadro.ondblclick = (e) => { if (U.mpo || e.target.closest('.mps-a')) return; const r = quadro.getBoundingClientRect(); zoom(2, e.clientX - r.left, e.clientY - r.top) }
   quadro.onkeydown = (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; const p = 70 / vista.k, m = { ArrowLeft: [-p, 0], ArrowRight: [p, 0], ArrowUp: [0, -p], ArrowDown: [0, p] }[e.key]; if (m) { vista.x += m[0]; vista.y += m[1]; limita(); pede() } else if (e.key === '+' || e.key === '=') zoom(1.5); else if (e.key === '-') zoom(1 / 1.5); else return; e.preventDefault() }
