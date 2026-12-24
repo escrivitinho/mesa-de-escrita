@@ -61,7 +61,11 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   const diz = (t) => { recado = t; for (const e of document.querySelectorAll('.iaM')) if (noCv || !e.closest('#cv')) e.textContent = t }
   function selo () { const n = pend().length, tem = !!(n || props.length || ativas().length); if (M.prN !== n || M.prTem !== tem) { M.prN = n; M.prTem = tem; M.menu?.() } botao() }
   // Revisar só aparece para quem tem uma IA: chave guardada ou conexão ligada neste projeto
-  function botao () { M.iaTem = !!(cv.chaves.qual() || ativas().length); const b = document.querySelector('[data-a=iaRv]'); if (b) b.hidden = !M.iaTem }
+  function botao () {
+    for (const e of document.querySelectorAll('.ldN')) e.textContent = pend().length || ''
+    M.iaTem = !!(cv.chaves.qual() || ativas().length); const b = document.querySelector('[data-a=iaRv]'); if (b) b.hidden = !M.iaTem
+    for (const e of document.querySelectorAll('.fmtL,.ldRb')) e.hidden = !M.iaTem && !M.prTem
+  }
   function zera () { id = projetoId() || null; cons = []; props = []; pronto = false; erro = false; recusa = null; texto = ''; recado = ''; copiaEm = 0; selo() }
 
   async function carrega () {
@@ -115,7 +119,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     const w = window.open(url, '_blank')
     if (w) try { w.opener = null } catch (e) {}
     espera = Date.now()
-    cola.then((ok) => aviso(`${w ? `Abri o ${n}` : `Falta abrir o ${n}`}. ${k === 'gemini' ? (ok ? 'O pedido está copiado: cole e envie.' : 'Copie o pedido, cole lá e envie.') : `Confira o pedido e envie.${ok ? ' Se a caixa vier vazia, cole: ele já está copiado.' : ''}`}${k === 'claude' ? '' : ' Se ele não encontrar a Mesa, digite @ e escolha a Mesa de escrita.'} As propostas chegam em Revisão › Propostas.`,
+    cola.then((ok) => aviso(`${w ? `Abri o ${n}` : `Falta abrir o ${n}`}. ${k === 'gemini' ? (ok ? 'O pedido está copiado: cole e envie.' : 'Copie o pedido, cole lá e envie.') : `Confira o pedido e envie.${ok ? ' Se a caixa vier vazia, cole: ele já está copiado.' : ''}`}${k === 'claude' ? '' : ' Se ele não encontrar a Mesa, digite @ e escolha a Mesa de escrita.'} As propostas chegam em Revisões, ao lado do texto.`,
       `<a target="_blank" rel="noopener" href="${esc(url)}">Abrir o ${n}</a><button data-ia="pedido" data-i="${esc(c.id)}">Copiar o pedido</button>`))
   }
   // de volta à Mesa depois de pedir a revisão, as propostas aparecem sem esperar o minuto
@@ -174,13 +178,28 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     const [de, para] = b.de ? dif(b.de, b.para) : ['', esc(b.para)]
     return `<div class="prb">${b.rotulo ? `<strong>${esc(b.rotulo)}</strong>` : ''}${b.de ? `<div><small>Agora</small><p>${de}</p></div>` : ''}<div><small>${b.de ? 'Proposta' : 'Entra'}</small><p>${b.para ? para : '<em class="m">(fica vazio)</em>'}</p></div></div>`
   }
-  // em: onde o cartão aparece, 'pr' (Revisão) ou 'cv' (conversa). O pedido de motivo abre só onde a pessoa tocou.
+  // em: onde o cartão aparece, 'pr' (Revisão), 'ld' (ao lado do texto) ou 'cv' (conversa). O pedido de motivo abre só onde a pessoa tocou.
   function cartao (p, em) {
-    const v = M.propVe(p)
+    const v = M.propVe(p), outra = em === 'ld' && p.alvo !== M.cenaAberta()
     return `<article class="prp"><header><strong>${esc(v.titulo)}</strong><small>${nomeDe(p)} · ${quando(p.criado_em)}</small></header>${p.motivo ? `<p class="prm">${esc(p.motivo)}</p>` : ''}${v.erro ? `<p class="av">${esc(v.erro)}</p>` : v.mudou ? '<p class="av">Isto mudou no livro depois que a proposta foi feita. Compare antes de aceitar.</p>' : ''}${v.blocos.map(bloco).join('')}
-      ${recusa === p.id && recEm === em ? `<form class="prF"><label>Quer dizer por quê? A IA lê a resposta e acerta na próxima.<textarea id="prT" rows="2" maxlength="1000">${esc(texto)}</textarea></label><div class="row"><button class="p">Recusar</button><button type="button" data-ia="recusaX">Voltar</button></div></form>` : `<div class="row">${v.erro ? '' : `<button class="p" data-ia="aceita" data-i="${p.id}">Aceitar</button>`}<button data-ia="recusa" data-i="${p.id}">Recusar</button>${v.cena ? `<button class="lnk" data-ia="abre" data-i="${p.id}">${p.tipo === 'texto' && p.dados.trocas.length && !v.erro ? 'Ver no texto' : 'Abrir a cena'}</button>` : ''}</div>`}</article>`
+      ${recusa === p.id && recEm === em ? `<form class="prF"><label>Quer dizer por quê? A IA lê a resposta e acerta na próxima.<textarea id="prT" rows="2" maxlength="1000">${esc(texto)}</textarea></label><div class="row"><button class="p">Recusar</button><button type="button" data-ia="recusaX">Voltar</button></div></form>` : `<div class="row">${v.erro ? '' : `<button class="p" data-ia="aceita" data-i="${p.id}">Aceitar</button>`}<button data-ia="recusa" data-i="${p.id}">Recusar</button>${v.cena && (em !== 'ld' || outra || p.tipo === 'texto') ? `<button class="${outra ? '' : 'lnk'}" data-ia="abre" data-i="${p.id}">${outra ? 'Ir para a cena' : p.tipo === 'texto' && p.dados.trocas.length && !v.erro ? 'Ver no texto' : 'Abrir a cena'}</button>` : ''}</div>`}</article>`
   }
-  function telaPropostas () {
+  const telaPropostas = () => { telaRev(); telaLado() }
+  // painel ao lado do texto (botão Revisões): primeiro as da cena aberta, depois as outras, com Ir para a cena
+  function telaLado () {
+    const e = $('ldR'), aqui = M.cenaAberta?.()
+    if (!e) return
+    if (!pronto) { e.innerHTML = `<p class="m">${erro ? 'Não consegui carregar. Confira a internet.' : 'Carregando…'}</p>`; return }
+    const foco = recEm === 'ld' && document.activeElement?.id === 'prT', y = $('lado').scrollTop, l = pend(), daCena = (p) => /^(texto|cena|cena_nova)$/.test(p.tipo)
+    const cenas = M.dados().cenas, nesta = l.filter((p) => daCena(p) && p.alvo === aqui), fora = l.filter((p) => !daCena(p))
+    const outras = l.filter((p) => daCena(p) && p.alvo !== aqui).sort((a, b) => cenas.findIndex((c) => c.id === a.alvo) - cenas.findIndex((c) => c.id === b.alvo) || a.id - b.id)
+    const grupo = (t, g) => g.length ? `<h3>${t} <small>${g.length}</small></h3>${g.map((p) => cartao(p, 'ld')).join('')}` : ''
+    e.innerHTML = `<p class="m iaM" role="status">${esc(recado)}</p>${l.length ? `${nesta.length ? grupo('Nesta cena', nesta) : '<p class="m">Nenhuma proposta para esta cena.</p>'}${grupo('Em outras cenas', outras)}${grupo('Fichas e plano', fora)}` : '<p class="m">Nenhuma proposta esperando. Toque em Revisar, embaixo do texto, para pedir a revisão desta cena.</p>'}`
+    $('lado').scrollTop = y
+    if (foco) $('prT')?.focus({ preventScroll: true })
+  }
+  M.iaLado = () => { if (id !== (projetoId() || null)) return confere(); telaLado() }
+  function telaRev () {
     const e = $('prA')
     if (!e) return
     if (!pronto) { e.innerHTML = erro ? '<p class="m">Não consegui carregar. Confira a internet.</p><button data-ia="denovo">Tentar de novo</button>' : '<p class="m">Carregando…</p>'; return }
@@ -216,13 +235,13 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   }
 
   // aceita pelo painel da conversa: a tela de trás precisa mostrar a mudança, sem sair do lugar
-  function mostra () { const p = M.posicao(); if (p) M.voltaA(p); else M.render() }
+  function mostra () { const p = M.posicao(), aberto = $('lado').classList.contains('on'); if (p) M.voltaA(p); else M.render(); $('lado').classList.toggle('on', aberto) }
 
   const duas = (b, t) => { if (b.dataset.ok === '1') return true; b.dataset.ok = '1'; b.textContent = t; return false }
   document.addEventListener('click', async (e) => {
     const b = e.target.closest?.('[data-ia]')
     if (!b || ocupado) return
-    const a = b.dataset.ia, i = b.dataset.i, em = b.closest('#cv') ? 'cv' : 'pr', cartoes = () => { telaPropostas(); cv.desenha() }
+    const a = b.dataset.ia, i = b.dataset.i, em = b.closest('#cv') ? 'cv' : b.closest('#ldR') ? 'ld' : 'pr', cartoes = () => { telaPropostas(); cv.desenha() }
     noCv = em === 'cv'
     if (a === 'qual') { qual = i; recado = ''; telaAjustes(); document.querySelector(`[data-ia=qual][data-i=${i}]`)?.focus() }
     else if (a === 'modo') { modo = i; recado = ''; telaAjustes(); document.querySelector(`[data-ia=modo][data-i=${i}]`)?.focus() }
@@ -233,9 +252,9 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     else if (a === 'copia') { let ok = true; try { await navigator.clipboard.writeText(ENDERECO) } catch (x) { ok = false; $('iaU')?.select() } diz(ok ? 'Endereço copiado.' : 'Selecionei o endereço. Copie com Ctrl C.') }
     else if (a === 'denovo') { erro = false; desenha(); recarrega().then(desenha) }
     else if (a === 'desliga') { if (duas(b, 'Tocar de novo para desligar')) faz('Desligando…', 'Conexão desligada. Essa IA não lê mais o projeto.', async () => { const { data, error } = await sb.from('mesa_conexoes').update({ desativado_em: new Date().toISOString() }).eq('id', i).select('id'); if (error || !data.length) throw error || new Error('nada mudou') }) }
-    else if (a === 'aceita') faz('Aplicando…', '', async () => { const r = await aceita(pend().filter((p) => p.id === +i)); if (em === 'cv') mostra(); return r })
+    else if (a === 'aceita') faz('Aplicando…', '', async () => { const r = await aceita(pend().filter((p) => p.id === +i)); if (em !== 'pr') mostra(); return r })
     else if (a === 'todas') { if (duas(b, `Tocar de novo aceita as ${pend().length}`)) faz('Aplicando…', '', () => aceita(pend())) }
-    else if (a === 'abre') { const p = props.find((x) => x.id === +i); if (p) { cv.saiDaFrente(); M.propAbre(p) } }
+    else if (a === 'abre') { recado = ''; const p = props.find((x) => x.id === +i); if (p) { cv.saiDaFrente(); M.propAbre(p) } }
     else if (a === 'recusa') { recusa = +i; recEm = em; texto = ''; cartoes(); $('prT')?.focus() }
     else if (a === 'recusaX') { recusa = null; texto = ''; cartoes() }
   })

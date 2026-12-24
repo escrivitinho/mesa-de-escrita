@@ -221,6 +221,7 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
   }
   // em tela estreita o painel cobre o livro
   const saiDaFrente = () => { if (matchMedia('(max-width:1099px)').matches) fecha() }
+  M.cvFecha = fecha
   // o mesmo botão abre e fecha; sem chave guardada, leva aos ajustes
   M.conversa = () => { if ($('cv') && !$('cv').hidden) fecha(); else if (!abre()) M.iaChave() }
 
