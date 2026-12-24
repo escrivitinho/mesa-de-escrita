@@ -173,6 +173,7 @@ export const MANUAL = [
   ]],
   ['Compêndio', [
     ['personagens', 'Personagens', `<p>Em ${ir('Compêndio › Personagens', 'Fichas')}, toque em Novo personagem. Só o nome é preciso para salvar.</p>
+    <h3>A lista e a janela da ficha</h3><p>Cada personagem é um botão com foto, nome e cargo. O cargo vem do campo Cargo, em Quem é. Toque nele e a ficha abre numa janela, que salva sozinha. <strong>Anterior</strong> e <strong>Próxima</strong> passam para as outras fichas na ordem da lista. Feche com Fechar, com ${k('Esc')} ou tocando fora, e a lista volta no mesmo ponto. Lugares e Objetos funcionam do mesmo jeito; em Lugares, os espaços e ambientes aparecem dentro do lugar deles.</p>
     <h3>Nome e nome de exibição</h3><p>O nome é o completo. O <strong>nome de exibição</strong> é como a pessoa aparece nas telas: Otávio Teles pode aparecer como Seu Otávio.</p>
     <h3>Foto</h3><p>Toque em <strong>Enquadrar</strong>, na foto da ficha ou do painel ao lado da cena. Arraste para mover e aproxime com o controle, a roda do mouse ou dois dedos. O mesmo enquadramento vale em todas as telas. Trocar a foto começa um enquadramento novo.</p>
     <h3>As abas da ficha</h3><p>A foto, o nome e a escolha do livro ficam sempre em cima. O número ao lado de cada aba conta o que já está preenchido.</p>${ul(
@@ -186,7 +187,7 @@ export const MANUAL = [
       '<strong>Como muda ao longo da história:</strong> para o que muda numa cena certa. Acrescenta uma informação ou substitui um campo daquela cena em diante, ou a partir de uma data, se a cena ainda não existe. Para o cargo, há o atalho Muda com o tempo; no cartão do nome, use Editar e Desta cena em diante.')}
     <p>Ao lado do texto, a ficha mostra só o que já aconteceu até ali e diz quantas mudanças estão escondidas.</p>
     <h3>Sai da história?</h3><p>Em Na história, marque se a pessoa morre ou vai embora e em qual cena. Se ela aparecer depois, a Mesa avisa.</p>
-    <h3>Achar alguém</h3><p>O campo em cima da lista aceita nome, apelido ou característica, como “olhos verdes” ou “engraçado”.</p>
+    <h3>Achar alguém</h3><p>O campo em cima da lista aceita nome, apelido ou característica, como “olhos verdes” ou “engraçado”. Ao lado dele, você filtra por papel na história e por grupo.</p>
     ${ex('Janaína tem relações, mudanças por cena e uma versão diferente no segundo livro.', 'Abrir a ficha', 'abreFicha', 'xpjana')}`],
     ['relacoes', 'Relações, grupos e árvore', `<h3>Relações</h3><p>Na ficha, abra Relações e leia assim: na ficha da Janaína, “Com Celeste, tipo mãe” quer dizer que Celeste é mãe da Janaína. O outro lado aparece sozinho na ficha da Celeste, como “filha”. Para acertar o feminino e o masculino, a Mesa usa o campo Gênero.</p>
     <h3>Mapa de relações</h3><p>Mostra um personagem no centro e as ligações dele. Dá para ver um grupo ou todos, e esconder tipos de relação.</p>
