@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-24', [
+    ['Uma correção por proposta', 'As correções da IA vinham às vezes em bloco, várias num Aceitar só. Agora cada uma chega separada, com o próprio motivo, Aceitar e Recusar. Nas fichas e nos detalhes da cena, cada campo também é uma proposta.'],
     ['Comparar versões da cena', 'No Histórico, o botão Comparar mostra a versão antiga ao lado do texto de agora, com as diferenças destacadas. Você traz de volta só os trechos que quiser, sem perder o que escreveu depois. Na aba Livro inteiro, ele aparece nas cenas que mudaram.'],
     ['Anotação num trecho', 'Selecione um trecho e toque em Anotar para escrever um recado só seu naquele ponto. O trecho ganha um lápis, e as anotações da cena ficam listadas ao lado do texto e em Revisão › Análise. Elas não contam como palavras, não saem nos arquivos e os leitores não veem.'],
     ['Sinônimos e significado', 'Com o cursor numa palavra, o botão Sinônimos mostra outras no mesmo tempo, gênero e número, e um toque faz a troca. A aba Significado traz a definição. O botão também aparece quando você abre no texto uma palavra repetida.'],

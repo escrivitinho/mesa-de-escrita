@@ -74,14 +74,14 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
   }
 
   const banco = (livro, origem) => ({
-    async propoe (p) {
+    async propoe (l) {
       if (livro !== projetoId()) throw new Erro('A pessoa trocou de projeto. Pare por aqui.')
-      const { data, error } = await sb.from('mesa_propostas').insert({ ...p, user_id: usuario().id, livro_id: livro, origem }).select('id').single()
+      const { data, error } = await sb.from('mesa_propostas').insert(l.map((p) => ({ ...p, user_id: usuario().id, livro_id: livro, origem }))).select('id')
       if (error) throw error
-      return data.id
+      return data.map((x) => x.id).sort((x, y) => x - y)
     },
     async lista () {
-      const { data, error } = await sb.from('mesa_propostas').select('id,tipo,alvo,motivo,estado,resposta,criado_em').eq('livro_id', livro).order('id', { ascending: false }).limit(200)
+      const { data, error } = await sb.from('mesa_propostas').select('id,tipo,alvo,motivo,estado,resposta,criado_em,trecho:dados->trocas->0->>de').eq('livro_id', livro).order('id', { ascending: false }).limit(1000)
       if (error) throw error
       return data
     },
@@ -97,9 +97,9 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
       if (!f) throw new Erro('Essa ferramenta não existe.')
       if (!ch.args) throw new Erro('Os argumentos vieram ilegíveis. Mande de novo, em JSON válido.')
       confere(f.inputSchema, ch.args)
-      let feita = 0
-      const texto = await usa(ch.nome, ch.args, { dados: M.dados(), versao: 0, atualizado_em: new Date().toISOString() }, { ...b, propoe: async (p) => (feita = await b.propoe(p)) })
-      if (feita) { await ia.atualiza(); c.itens.push({ q: 'prop', id: feita }) } else {
+      let feitas = []
+      const texto = await usa(ch.nome, ch.args, { dados: M.dados(), versao: 0, atualizado_em: new Date().toISOString() }, { ...b, propoe: async (l) => (feitas = await b.propoe(l)) })
+      if (feitas.length) { await ia.atualiza(); for (const id of feitas) c.itens.push({ q: 'prop', id }) } else {
         const t = FAZ[ch.nome], u = c.itens.at(-1)
         if (u?.q !== 'faz') c.itens.push({ q: 'faz', t }); else if (!u.t.split(' · ').includes(t)) u.t += ' · ' + t
         if (ch.nome === 'retirar_proposta') await ia.atualiza()
