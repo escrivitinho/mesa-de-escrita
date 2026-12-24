@@ -138,10 +138,10 @@ export const MANUAL = [
     <h3>O que dá para fazer com um nome</h3>${ul(
       '<strong>Parar o mouse</strong> em cima mostra um cartão com nome, idade, cargo e o resumo da ficha. O cargo é preenchido em Quem é, na ficha. No celular, toque no nome no modo Ler. O botão <strong>Editar</strong> do cartão muda os dados ali mesmo; numa série, você escolhe se vale para todos os livros ou só daquele em diante, e também pode mudar só daquela cena em diante. Clicar fora guarda, Cancelar descarta.',
       '<strong>Clicar</strong> abre a ficha ao lado do texto, do jeito que ela está naquela cena.')}
-    <h3>Quais nomes são reconhecidos</h3><p>Nos personagens, valem o nome, o nome de exibição, os apelidos e, se a caixa estiver marcada, só o primeiro nome. Nos lugares e objetos, vale o que estiver em <strong>Como aparece no texto</strong>.</p><p>O resto a Mesa deduz sozinha:</p>${ul(
+    <h3>Quais nomes são reconhecidos</h3><p>Nos personagens, valem o nome, o nome de exibição, os apelidos e, se você deixar marcado, só o primeiro nome. Nos lugares e objetos, vale o que estiver em <strong>Como aparece no texto</strong>.</p><p>O resto a Mesa deduz sozinha:</p>${ul(
       '<strong>MAIÚSCULAS</strong>: um grito com o nome inteiro em maiúsculas conta como o nome.',
       '<strong>Título com minúscula</strong>: “dona Zulmira” e “capitão Souza” valem o mesmo que Dona Zulmira e Capitão Souza.',
-      '<strong>Sobrenome e nome sem título</strong>, só em personagens: Capitã Ana Vasques também é reconhecida como Ana, Vasques e Capitã Vasques. Ficam de fora o sobrenome que aparece em mais de uma ficha e o que também é palavra comum, como Dias ou Cruz. A ficha mostra as formas deduzidas, e um toque desliga a que não servir.')}<p>Se quiser que “farol” com minúscula também conte, escreva as duas formas: Farol, farol. Acento diferente não impede o reconhecimento.</p>
+      '<strong>Sobrenome e nome sem título</strong>, só em personagens: Capitã Ana Vasques também é reconhecida como Ana, Vasques e Capitã Vasques. Ficam de fora o sobrenome que aparece em mais de uma ficha e o que também é palavra comum, como Dias ou Cruz. A ficha mostra as formas que valem. Para desligar a que não servir, toque em <strong>Escolher</strong> e desmarque.')}<p>Se quiser que “farol” com minúscula também conte, escreva as duas formas: Farol, farol. Acento diferente não impede o reconhecimento.</p>
     <h3>Quando a Mesa se engana</h3>${ul(
       'O nome ali é outra coisa? Selecione-o e toque em <strong>Retirar marcação</strong>. Vale só naquele ponto.',
       'O nome está escrito diferente da ficha? Ele aparece com sublinhado ondulado, e o aviso acima do texto oferece trocar no texto, mudar a ficha ou confirmar que está certo.')}
@@ -176,7 +176,7 @@ export const MANUAL = [
       '<strong>Quem é, Aparência, Jeito de ser, O que move, Passado e Na história:</strong> campos prontos. Preencha os que ajudarem.',
       '<strong>Nascimento e mapa astral:</strong> com data, hora e cidade, a Mesa calcula o mapa.',
       '<strong>Outros campos:</strong> para o que só esse personagem tem.',
-      '<strong>Arquétipo:</strong> um ou dois, com um parágrafo inicial para você editar.',
+      '<strong>Arquétipo:</strong> toque em Escolher e marque um ou dois, com um parágrafo inicial para você editar.',
       '<strong>Pesquisa e referências:</strong> anotações e links, que ficam recolhidos ao lado do texto.',
       '<strong>No livro:</strong> as cenas em que a pessoa está e onde é citada.')}
     <h3>Quando o personagem muda</h3><p>Há dois jeitos, e eles podem ser usados juntos.</p>${ul(
@@ -189,7 +189,7 @@ export const MANUAL = [
     ['relacoes', 'Relações, grupos e árvore', `<h3>Relações</h3><p>Na ficha, abra Relações e leia assim: na ficha da Janaína, “Com Celeste, tipo mãe” quer dizer que Celeste é mãe da Janaína. O outro lado aparece sozinho na ficha da Celeste, como “filha”. Para acertar o feminino e o masculino, a Mesa usa o campo Gênero.</p>
     <h3>Mapa de relações</h3><p>Mostra um personagem no centro e as ligações dele. Dá para ver um grupo ou todos, e esconder tipos de relação.</p>
     <h3>Árvore da família</h3><p>Montada só com as relações de família: pai, mãe, filho, irmão, marido, esposa, avô, neto e as parecidas.</p>
-    <h3>Grupos</h3><p>Família, turma, equipe. O mesmo personagem pode estar em vários.</p>
+    <h3>Grupos</h3><p>Família, turma, equipe. O mesmo personagem pode estar em vários. A ficha mostra só os grupos dele. Toque em <strong>Escolher</strong> para marcar outros ou criar um novo. Na tela Grupos, o mesmo botão marca quem participa.</p>
     ${ex('Três gerações da família Teles, montadas a partir das fichas.', 'Abrir a árvore', 'mnPm', 'arv')}${ex('Janaína no centro, com família, amizade, amor e conflito.', 'Abrir o mapa', 'mpVer', 'xpjana')}`],
     ['lugares', 'Lugares, objetos, mundo e ideias', `<h3>Lugares</h3><p>Têm três níveis: <strong>lugar</strong>, <strong>espaço</strong> e <strong>ambiente</strong>. Por exemplo: a vila, a casa, a cozinha. Escolha em Fica dentro de, ou acrescente os de dentro na ficha do maior. Uma cena na cozinha conta também para a casa e para a vila.</p><p>Apagar um lugar não apaga o que está dentro. Os de dentro sobem um nível.</p>
     <h3>Mapa</h3><p>Para histórias que se passam em Salvador e arredores. A aba aparece quando o projeto tem algum lugar de lá, como Pelourinho, Itapuã ou a própria Salvador. Em Compêndio › Lugares, toque em <strong>Mapa</strong>. O lugar com nome de bairro aparece sozinho; se o ponto não for aquele, use Mudar o ponto. Os outros ficam na lista Fora do mapa: toque em Pôr no mapa e depois no ponto certo. O que está dentro de um lugar fica junto dele até ganhar um ponto próprio. Tocar num lugar mostra a descrição, o que fica dentro e as cenas.</p><p>Aproxime com os botões, a roda do mouse ou dois dedos. De perto aparecem as ruas e os nomes delas.</p>

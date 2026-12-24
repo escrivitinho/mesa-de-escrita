@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-23', [
+    ['Ficha do personagem mais enxuta', 'Onde dá para marcar várias opções, a tela mostra só o que já está marcado. O botão Escolher abre uma janelinha com a lista toda, para marcar e desmarcar. Vale para grupos, arquétipos e formas do nome, na ficha, e para os participantes, na tela Grupos.'],
     ['Nomes reconhecidos em qualquer forma', 'Não precisa mais escrever na ficha cada jeito de digitar um nome. A Mesa reconhece sozinha o nome em MAIÚSCULAS, o título com minúscula (“capitão”, “dona”) e, nos personagens, o sobrenome e o nome sem o título. Sobrenome que serve para mais de uma ficha ou que também é palavra comum fica de fora. A ficha mostra o que a Mesa deduziu, e um toque desliga a forma que não servir.'],
     ['Marcar junto da formatação', 'Na barra de formatação, o botão Marcar ficava longe, no canto direito. Agora vem logo depois do alinhamento, seguido de Nesta cena e Revisões.'],
     ['Projeto do Claude Code nas revisões', 'Em Ajustes › Conectar uma IA, o campo do projeto recusava links de projetos do Claude Code. Agora aceita: o botão Revisar copia o pedido e abre o projeto, e você só cola e envia.', 1],
