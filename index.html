@@ -1813,24 +1813,28 @@ function dsLimpa(){DS=null;if(DSok)CSS.highlights.delete('repete');const b=$('ds
 function dsAnda(v){const x=DS.v;if(x===v)return;const m=Math.min(x.length,v.length);let p=0,q=0;while(p<m&&x[p]===v[p])p++;while(q<m-p&&x[x.length-1-q]===v[v.length-1-q])q++;
  const f=x.length-q,d=v.length-x.length;for(const o of DS.os){if(x.slice(o.a,o.b)!==o.w&&f>=o.a&&p<=o.b){o.b=Math.max(f,o.b)+d;o.a=Math.min(o.a,p);continue}o.a=o.a>=f?o.a+d:Math.min(o.a,p);o.b=o.b<=p?o.b:o.b>=f?o.b+d:f+d}DS.v=v}
 // Palavra trocada ou apagada perde o destaque; se voltar (Desfazer), ele volta.
-const dsVivas=()=>DS.os.filter(o=>DS.v.slice(o.a,o.b)===o.w&&!/\p{L}/u.test((DS.v[o.a-1]||'')+(DS.v[o.b]||'')));
+const dsVivas=()=>DS.os.filter(o=>DS.v.slice(o.a,o.b)===o.w&&(DS.pr||!/\p{L}/u.test((DS.v[o.a-1]||'')+(DS.v[o.b]||''))));
 function dsVe(){if(!DS)return;const e=$('ed');if(U.v!='Escrever'||U.c!=DS.c)return dsLimpa();if(!e?._edm){CSS.highlights.delete('repete');const b=$('dsB');if(b)b.hidden=true;return}
  dsAnda(e.value);const vi=dsVivas(),rs=[];let s=0,j=0;
  for(const n of e.childNodes){const L=n.textContent.length;for(;j<vi.length&&vi[j].a<s+L;j++){const r=document.createRange(),tw=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let k=s,t,ab=false;
    while(t=tw.nextNode()){const f=k+t.length;if(!ab&&vi[j].a<f){r.setStart(t,vi[j].a-k);ab=true}if(ab&&vi[j].b<=f){r.setEnd(t,vi[j].b-k);rs.push(r);break}k=f}}
   s+=L+1}
  CSS.highlights.set('repete',new Highlight(...rs));DS.rs=rs;
- const b=$('dsB');if(!b)return;const n=vi.length,tx=DS.tx?n?DS.tx+(n>1&&DS.tx!=ESTX?` ${n} vezes nesta cena.`:''):'O trecho já mudou.':n?`“${DS.n}”: ${n} ${n==1?'destaque':'destaques'} no texto.`:`“${DS.n}”: nenhum destaque restante no texto.`,x=b.querySelector('span');if(x.textContent!=tx)x.textContent=tx;b.querySelector('[data-a=dsPx]').hidden=DS.tx==ESTX||n<2;b.hidden=false}
+ const b=$('dsB');if(!b)return;const n=vi.length,tx=DS.pr?prBarra(vi):DS.tx?n?DS.tx+(n>1&&DS.tx!=ESTX?` ${n} vezes nesta cena.`:''):'O trecho já mudou.':n?`“${DS.n}”: ${n} ${n==1?'destaque':'destaques'} no texto.`:`“${DS.n}”: nenhum destaque restante no texto.`,x=b.querySelector('span');if(x.textContent!=tx)x.textContent=tx;b.querySelector('[data-a=dsPx]').hidden=DS.tx==ESTX||(DS.pr?new Set(vi.map(o=>o.g)).size:n)<2;b.hidden=false}
 const dsPede=()=>{if(DS&&!T.ds)T.ds=requestAnimationFrame(()=>{T.ds=0;dsVe()})};
 // Abre a cena com todas destacadas e o cursor na primeira. Sem suporte no navegador, seleciona só a primeira.
-function dsAbre(c,os,n,tx){const pr=os[0].a,l=[...os].sort((x,y)=>x.a-y.a);if(!DSok)return grAbre({c,x:l[0]});
- DS={c:c.id,v:c.txt,n,tx,i:0,os:l.map(o=>({a:o.a,b:o.b,w:c.txt.slice(o.a,o.b)}))};rvAbre(c.id,()=>abre(c.id));
+function dsAbre(c,os,n,tx,pr_){const pr=os[0].a,l=[...os].sort((x,y)=>x.a-y.a);if(!DSok)return grAbre({c,x:l[0]});
+ DS={c:c.id,v:c.txt,n,tx,pr:pr_,i:0,os:l.map(o=>({g:o.g,a:o.a,b:o.b,w:c.txt.slice(o.a,o.b)}))};rvAbre(c.id,()=>abre(c.id));
  setTimeout(()=>{const e=$('ed');if(!e||!DS)return;dsVe();dsVai(Math.max(0,dsVivas().findIndex(o=>o.a==pr)))},120)}
+// Proposta da IA: destaca cada trecho que ela quer trocar e mostra acima do texto o que entraria no lugar. Trecho de vários parágrafos vira um destaque por parágrafo (g = número da troca).
+function prAbre(p){const c=C(p.alvo);if(!c)return;const os=[];if(p.tipo=='texto')p.dados.trocas.forEach((x,g)=>{let a=c.txt.indexOf(x.de);if(a<0||c.txt.indexOf(x.de,a+1)>=0)return;for(const l of x.de.split('\n')){if(l.trim())os.push({a,b:a+l.length,g});a+=l.length+1}});
+ os.sort((x,y)=>x.a-y.a);os.length?dsAbre(c,os,'','',p.dados.trocas):rvAbre(c.id,()=>abre(c.id))}
+function prBarra(vi){const gs=[...new Set(vi.map(o=>o.g))];if(!gs.length)return'O trecho já mudou.';const g=(vi[DS.i]||vi[0]).g,t=DS.pr[g].para.replace(/\n+/g,' / ');return`Proposta da IA${gs.length>1?`, troca ${gs.indexOf(g)+1} de ${gs.length}`:''}: ${t.trim()?`“${t.length>400?t.slice(0,400).trimEnd()+'…':t}”`:'cortar este trecho.'}`}
 // Aviso da Gramática: todas as ocorrências dele na mesma cena. O trecho cresce até palavras inteiras, para uma vírgula ou um espaço também aparecer.
 function dsGram(os){const c=os[0].c,t=c.txt,L=x=>/[\p{L}\p{N}]/u.test(x||''),vi=new Set(),l=[];
  for(const o of os){if(o.c!=c)continue;let{a,b}=o.x;if(!L(t.slice(a,b))){while(a>0&&!L(t[a-1])&&t[a-1]!='\n')a--;while(b<t.length&&!L(t[b])&&t[b]!='\n')b++}while(L(t[a-1]))a--;while(L(t[b]))b++;if(a<b&&!vi.has(a)){vi.add(a);l.push({a,b})}}
  const x=os[0].x;l.length?dsAbre(c,l,x.e,x.w&&x.nome?'':x.m):grAbre(os[0])}
-function dsVai(i){const e=$('ed'),vi=DS?dsVivas():[];if(!e||!vi.length)return;DS.i=i%vi.length;const o=vi[DS.i];if(matchMedia('(pointer:fine)').matches)e.focus({preventScroll:true});if(document.activeElement===e){e.selectionStart=e.selectionEnd=o.b}
+function dsVai(i){const e=$('ed'),vi=DS?dsVivas():[];if(!e||!vi.length)return;DS.i=i%vi.length;if(DS.pr)dsVe();const o=vi[DS.i];if(matchMedia('(pointer:fine)').matches)e.focus({preventScroll:true});if(document.activeElement===e){e.selectionStart=e.selectionEnd=o.b}
  const g=DS.rs?.[DS.i];if(g)qtMeio(g)}
 // Quem é acompanhado nos avisos de sumiço. 2: avisa se some e volta ou se não volta (protagonista e antagonista). 1: só se não volta (coadjuvante).
 // 0: não avisa (secundário, mencionado e sem papel), porque passar uma vez pela história é o normal deles. f.vig, na ficha, vale mais que o papel.
@@ -2003,7 +2007,7 @@ zera(i,d,b){if(!zera){zera=1;b.textContent='Tocar de novo para confirmar';setTim
 document.addEventListener('mousedown',e=>{if(e.target.closest('.fmtb button,#nmB'))e.preventDefault()});
 document.addEventListener('scroll',()=>{if(!$('nmB').hidden)nmBot()},true);addEventListener('resize',()=>nmBot());document.addEventListener('focusout',e=>{if(e.target.id=='ed')$('nmB').hidden=true});
 Object.assign(act,{esV(i){ES.v=i;ES.lim=GR.lim=40;const x=$('geX');if(!x)return;x.innerHTML=geParte();geNavVe()},esMais(){ES.lim+=40;esVe()},
- esA(i){const v=ES.it[+i];if(v)v.x.o?dsAbre(v.c,[v.x.o,v.x.par],v.x.o.w,ESTX):dsAbre(v.c,v.x.os,v.x.os[0].w)},dsX(){dsLimpa();if(matchMedia('(pointer:fine)').matches)$('ed')?.focus({preventScroll:true})},dsPx(){if(DS)dsVai(DS.i+1)},
+ esA(i){const v=ES.it[+i];if(v)v.x.o?dsAbre(v.c,[v.x.o,v.x.par],v.x.o.w,ESTX):dsAbre(v.c,v.x.os,v.x.os[0].w)},dsX(){dsLimpa();if(matchMedia('(pointer:fine)').matches)$('ed')?.focus({preventScroll:true})},dsPx(){if(!DS)return;let i=DS.i+1;if(DS.pr){const vi=dsVivas(),n=vi.length;while(i-DS.i<n&&vi[i%n].g==vi[DS.i]?.g)i++}dsVai(i)},
  esO(i){const v=ES.it[+i];if(v)esConf(v.k,`Em “${v.c.tit}”: ${v.x.o.w}.`)},
  esR(i){const v=ES.it[+i];if(v)esConf(v.k,`“${v.x.os[0].w}” repetida em “${v.c.tit}”.`)},
  esP(i){const v=ES.it[+i];if(v)esConf('ep|'+v.x.k,`“${v.x.os[0].w}” pode repetir no projeto todo.`)},
@@ -2148,7 +2152,7 @@ function prVe(p){const d=p.dados,c=C(p.alvo),f=F(p.alvo),r={titulo:'',blocos:[],
  else if(p.tipo=='fio'){r.titulo='Fio novo';r.blocos=[{rotulo:d.abre&&C(d.abre)?`Abre em “${C(d.abre).tit}”`:'',de:'',para:d.q}]}
  else if(p.tipo=='sinopse'){const o=prSob(p),l=D.livros.find(x=>x.id==p.alvo);r.titulo='Premissa e sinopse'+(l?' de '+l.n:'');if(!o)r.erro='Este livro não existe mais no projeto.';else cp(d.campos,d.antes,k=>o[k],k=>PRN[k])}
  return r}
-function prFaz(p){if(prVe(p).erro)throw new Error(prVe(p).erro);fimEd();const d=p.dados,c=C(p.alvo),f=F(p.alvo),nid='xia'+p.id,
+function prFaz(p){if(prVe(p).erro)throw new Error(prVe(p).erro);fimEd();if(DS?.pr)dsLimpa();const d=p.dados,c=C(p.alvo),f=F(p.alvo),nid='xia'+p.id,
   poeC=(c,o)=>{for(const k in o)c[k]=o[k];if('data'in o){c.rot=o.data?longa(o.data):'';c.volta=false}if(o.pov)poePres(c,o.pov)},poeF=(f,o)=>{f.campos??=[];for(const k in o){const x=prCampo(f,k),i=f.t=='p'?proDe(k):-1;if(x)x.v=o[k];else if(o[k])f.campos.push({k:i>=0?PROC[i][0]:k,v:o[k]})}};
  if(p.tipo=='texto'){const t=prTexto(c,d);c.hist.unshift({t:Date.now(),txt:c.txt,rv:1});c.hist=c.hist.slice(0,8);c.txt=t}
  else if(p.tipo=='cena')poeC(c,d.campos);
@@ -2161,7 +2165,7 @@ function prFaz(p){if(prVe(p).erro)throw new Error(prVe(p).erro);fimEd();const d=
  else if(p.tipo=='sinopse')Object.assign(prSob(p),d.campos);
  else throw new Error('tipo desconhecido');
  save();gravaJa();topo();lista()}
-window.MESA=Object.assign(window.MESA||{},{propVe:prVe,propFaz:prFaz,irIA(){act.ver('Ajustes');act.ajSec('ia')},base:()=>base(),lerDocx,wdPrevia,wdCenas,dados:()=>D,tela:()=>navK(),menu:()=>topo(),paraLeitores,bolinha:s=>stB(s),ajustes:()=>AJ,ajDeBackup:a=>ajDe(mescla(a)),textoLivro,gravaJa,largaGrava,imgU,imgPoe,imgTem:i=>IMG.get(i),imgFaltam:()=>[...IMF],regrava(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}},usar(d){fimEd();largaGrava();U.ed=false;D=d;norm();ajDoLivro();aplicar();try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(!C(U.c)||U.v=='Inicio')U.c=ondeP()?.id;tudo()},render:()=>tudo(),ir(v){act.ver(v);NAV=[];navP=null},escrever(){const c=ondeP();c?abre(c.id):act.ver('Escrever')},posicao(){if(U.v!='Escrever'||!C(U.c))return null;posG();return{c:U.c,rv:rvOn()?U.rvE:null,ler:!U.ed,...U.pos?.[U.c]}},voltaA(p){if(!C(p.c))return false;(U.pos??={})[p.c]={y:p.y||0,a:p.a??null};U.rvE=p.rv||null;abre(p.c,!!p.ler,true);return true},estadoMuda(t){for(const id of['nuvem','nuvemA']){const e=$(id);if(e)e.textContent=t}}});
+window.MESA=Object.assign(window.MESA||{},{propVe:prVe,propFaz:prFaz,propAbre:prAbre,irIA(){act.ver('Ajustes');act.ajSec('ia')},base:()=>base(),lerDocx,wdPrevia,wdCenas,dados:()=>D,tela:()=>navK(),menu:()=>topo(),paraLeitores,bolinha:s=>stB(s),ajustes:()=>AJ,ajDeBackup:a=>ajDe(mescla(a)),textoLivro,gravaJa,largaGrava,imgU,imgPoe,imgTem:i=>IMG.get(i),imgFaltam:()=>[...IMF],regrava(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}},usar(d){fimEd();largaGrava();U.ed=false;D=d;norm();ajDoLivro();aplicar();try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(!C(U.c)||U.v=='Inicio')U.c=ondeP()?.id;tudo()},render:()=>tudo(),ir(v){act.ver(v);NAV=[];navP=null},escrever(){const c=ondeP();c?abre(c.id):act.ver('Escrever')},posicao(){if(U.v!='Escrever'||!C(U.c))return null;posG();return{c:U.c,rv:rvOn()?U.rvE:null,ler:!U.ed,...U.pos?.[U.c]}},voltaA(p){if(!C(p.c))return false;(U.pos??={})[p.c]={y:p.y||0,a:p.a??null};U.rvE=p.rv||null;abre(p.c,!!p.ler,true);return true},estadoMuda(t){for(const id of['nuvem','nuvemA']){const e=$(id);if(e)e.textContent=t}}});
 U.c=ondeP()?.id;aplicar();const h=window.claude?.hot;h?.snapshot?.(()=>U);const ini=s=>{if(s&&s.v)U={...U,...s};tudo()};h?.ready?h.ready(ini):ini(h?.data);
 }
 </script>
