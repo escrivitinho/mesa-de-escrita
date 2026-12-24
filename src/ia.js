@@ -3,6 +3,9 @@
 // como se a mudança tivesse sido feita à mão: M.propVe mostra o antes e o depois, M.propFaz aplica (as duas no index.html).
 import { esc } from './leitor/texto.js'
 import { IAS, iaDe } from './ias.js'
+import { Erro } from './conector.js'
+import { explica } from './provedores.js'
+import { iniciaConversa } from './conversa.js'
 
 const $ = (i) => document.getElementById(i)
 const quando = (t) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
@@ -25,14 +28,21 @@ const PASSOS = {
     'Na conversa, digite @ e escolha a Mesa.']]
 }
 
+const CHAVES = {
+  claude: ['https://platform.claude.com/settings/keys', 'a página de chaves do Claude', 'A assinatura do Claude não inclui a API. É outra conta, com crédito próprio, cobrada pelo uso.'],
+  chatgpt: ['https://platform.openai.com/api-keys', 'a página de chaves da OpenAI', 'A assinatura do ChatGPT não inclui a API. É outra conta, com crédito próprio, cobrada pelo uso.'],
+  gemini: ['https://aistudio.google.com/apikey', 'a página de chaves do Google', 'Alguns modelos têm uso gratuito com limite. Atenção: na parte gratuita, o Google pode usar o que você envia para melhorar os produtos dele. Na paga, não usa.']
+}
+
 export function iniciaIA ({ sb, M, usuario, projetoId }) {
   let id = null, cons = [], props = [], pronto = false, erro = false, ocupado = false
-  let qual = 'claude', recado = '', recusa = null, texto = '', vistoEm = 0, copiaEm = 0
+  let qual = 'claude', modo = '', recado = '', recusa = null, recEm = '', texto = '', vistoEm = 0, copiaEm = 0, noCv = false
 
   const pend = () => props.filter((p) => p.estado === 'pendente')
   const ativas = () => cons.filter((c) => !c.desativado_em && c.livro_id === id)
-  const nomeDe = (p) => IAS[iaDe(cons.find((c) => c.id === p.conexao_id)?.volta)]?.nome || 'IA'
-  const diz = (t) => { recado = t; for (const e of document.querySelectorAll('.iaM')) e.textContent = t }
+  const nomeDe = (p) => IAS[p.origem || iaDe(cons.find((c) => c.id === p.conexao_id)?.volta)]?.nome || 'IA'
+  // o recado aparece na tela da IA e, quando a pessoa decidiu pelo painel da conversa, também nele
+  const diz = (t) => { recado = t; for (const e of document.querySelectorAll('.iaM')) if (noCv || !e.closest('#cv')) e.textContent = t }
   function selo () { const n = pend().length, tem = !!(n || props.length || ativas().length); if (M.prN !== n || M.prTem !== tem) { M.prN = n; M.prTem = tem; M.menu?.() } }
   function zera () { id = projetoId() || null; cons = []; props = []; pronto = false; erro = false; recusa = null; texto = ''; recado = ''; copiaEm = 0; selo() }
 
@@ -43,7 +53,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     const [c, p, q] = await Promise.all([
       sb.from('mesa_conexoes').select('id,livro_id,volta,criado_em,visto_em,desativado_em').order('criado_em', { ascending: false }).limit(200),
       este ? sb.from('mesa_propostas').select('*').eq('livro_id', este).eq('estado', 'pendente').order('id').limit(200) : { data: [] },
-      este ? sb.from('mesa_propostas').select('id,conexao_id,tipo,alvo,motivo,estado,resposta,decidido_em').eq('livro_id', este).neq('estado', 'pendente').order('decidido_em', { ascending: false }).limit(30) : { data: [] }
+      este ? sb.from('mesa_propostas').select('id,conexao_id,origem,tipo,alvo,motivo,estado,resposta,decidido_em').eq('livro_id', este).neq('estado', 'pendente').order('decidido_em', { ascending: false }).limit(30) : { data: [] }
     ])
     if (c.error || p.error || q.error) throw c.error || p.error || q.error
     if (este !== (projetoId() || null) || este !== id) return
@@ -51,7 +61,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     selo()
   }
   const recarrega = () => carrega().catch((e) => { console.warn('ia', e); erro = true })
-  const desenha = () => { telaAjustes(); telaPropostas() }
+  const desenha = () => { telaAjustes(); telaPropostas(); cv.desenha() }
   async function faz (indo, foi, fn) {
     if (ocupado) return
     if (!navigator.onLine) { diz('Sem internet. Tente de novo quando a conexão voltar.'); return }
@@ -59,23 +69,48 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     let fim
     try { fim = await fn() || foi } catch (e) { console.warn('ia', e); fim = e.claro || 'Não deu certo. Confira a internet e tente de novo.' }
     await recarrega()
-    ocupado = false; recado = fim
+    ocupado = false; diz(fim)
     desenha()
   }
+
+  const cv = iniciaConversa({ sb, M, usuario, projetoId, ia: { proposta: (i) => props.find((p) => p.id === i), cartao: (p) => cartao(p, 'cv'), recusando: (i) => recusa === i && recEm === 'cv', atualiza: () => recarrega().then(() => { telaPropostas(); cv.desenha() }) } })
 
   // ---------- Ajustes › Conectar uma IA ----------
   function telaAjustes () {
     const e = $('iaA')
     if (!e) return
-    const [plano, passos] = PASSOS[qual], n = IAS[qual].nome, l = cons.filter((c) => !c.desativado_em)
-    e.innerHTML = `<p class="m">Ligue a Mesa à IA que você já usa e converse por lá sobre o seu livro. Ela lê um projeto só, o que você escolher, e propõe mudanças. Nada entra no livro sem você aceitar em Revisão › Propostas.</p>
-    <h3 class="sec">Qual IA você usa?</h3><div class="pills iap" role="group" aria-label="Qual IA">${Object.keys(IAS).map((k) => `<button data-ia="qual" data-i="${k}" aria-pressed="${k === qual}">${IAS[k].nome}</button>`).join('')}</div>
-    <p class="m">${plano}</p>
+    const dig = $('iaK')?.value, noK = document.activeElement?.id === 'iaK' // a chave que a pessoa está colando não some quando a tela é refeita
+    if (!modo) { modo = cv.chaves.qual() ? 'chave' : 'app'; if (modo === 'chave') qual = cv.chaves.qual() }
+    const n = IAS[qual].nome, pil = (a, l, at) => l.map(([k, t]) => `<button data-ia="${a}" data-i="${k}" aria-pressed="${k === at}">${t}</button>`).join('')
+    e.innerHTML = `<p class="m">Converse com uma IA que enxerga o seu livro. Ela lê um projeto e propõe mudanças. Nada entra no livro sem você aceitar.</p>
+    <h3 class="sec">Onde você quer conversar?</h3><div class="pills iap" role="group" aria-label="Onde conversar">${pil('modo', [['app', 'No aplicativo da IA'], ['chave', 'Aqui na Mesa']], modo)}</div>
+    <p class="m">${modo === 'app' ? 'Usa a conta que você já tem no Claude, no ChatGPT ou no Gemini.' : 'Para quem tem uma chave de API. A conversa abre num painel ao lado do texto.'}</p>
+    <h3 class="sec">Qual IA?</h3><div class="pills iap" role="group" aria-label="Qual IA">${pil('qual', Object.keys(IAS).map((k) => [k, IAS[k].nome]), qual)}</div>
+    ${modo === 'app' ? ajApp(n) : ajChave(n)}`
+    if (dig && $('iaK')) $('iaK').value = dig
+    if (noK) $('iaK')?.focus({ preventScroll: true })
+  }
+  function ajApp (n) {
+    const [plano, passos] = PASSOS[qual], l = cons.filter((c) => !c.desativado_em)
+    return `<p class="m">${plano}</p>
     <label class="iae">Endereço da Mesa<span class="row"><input id="iaU" readonly value="${ENDERECO}"><button class="p" data-ia="copia">Copiar</button></span></label>
     <ol class="ial">${passos.map((p) => `<li>${p}</li>`).join('')}</ol>
     <p class="m">O que a IA ler segue as regras de privacidade da sua conta no ${n}.</p>
     <p class="m iaM" role="status">${esc(recado)}</p>
     <h3 class="sec">Conexões ligadas</h3>${!pronto ? `<p class="m">${erro ? 'Não consegui carregar. Confira a internet.' : usuario() ? 'Carregando…' : 'Entre na sua conta para conectar.'}</p>` : l.map((c) => `<div class="rg"><div><strong>${IAS[iaDe(c.volta)]?.nome || 'IA'}</strong><small class="lts">${esc(M.projetoNome?.(c.livro_id) || (c.livro_id === id ? M.dados().titulo : 'Outro projeto'))} · ${c.visto_em ? 'usada em ' + quando(c.visto_em) : 'ligada em ' + quando(c.criado_em)}</small></div><button data-ia="desliga" data-i="${c.id}">Desligar</button></div>`).join('') || '<p class="m">Nenhuma ainda.</p>'}`
+  }
+  function ajChave (n) {
+    const [url, pagina, conta] = CHAVES[qual], g = cv.chaves.de(qual)
+    const rec = `<p class="m iaM" role="status">${esc(recado)}</p>`
+    if (!usuario()) return '<p class="m">Entre na sua conta para guardar uma chave.</p>'
+    return `<p class="m">${conta}</p>${g
+      ? `<div class="iae"><label for="iaMod">Modelo</label><span class="row"><select id="iaMod">${g.modelos.map((m) => `<option value="${esc(m.id)}"${m.id === g.modelo ? ' selected' : ''}>${esc(m.nome)}</option>`).join('')}</select><button class="p" data-ia="conversa">Conversar</button></span></div>
+      <p class="m">Modelos maiores escrevem melhor e custam mais. O preço de cada um está no site do serviço.</p>
+      <div class="rg"><div><strong>Chave guardada</strong><small class="lts">Só neste aparelho, terminada em ${esc(g.chave.slice(-4))}</small></div><button data-ia="chaveX">Apagar a chave</button></div>${rec}`
+      : `<ol class="ial"><li>Abra ${lk(url, pagina)} e crie uma chave.</li><li>Se der, ponha um limite de gasto por mês na sua conta de lá.</li><li>Cole a chave aqui.</li></ol>
+      <form id="iaF" class="iae"><label for="iaK">Chave de API</label><span class="row"><input id="iaK" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="p">Guardar</button></span></form>${rec}`}
+    <p class="m">A chave fica só neste aparelho e vai direto daqui para o serviço, sem passar pelo servidor da Mesa. Quem usar este navegador com a sua conta aberta consegue gastar por ela, então não guarde em computador de outra pessoa. Ao sair da conta, ela é apagada.</p>
+    <p class="m">Cada mensagem envia ao ${n} o que ele precisar ler do livro. Ler o livro inteiro custa mais do que ler uma cena.</p>`
   }
 
   // ---------- Revisão › Propostas ----------
@@ -92,17 +127,19 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     const [de, para] = b.de ? dif(b.de, b.para) : ['', esc(b.para)]
     return `<div class="prb">${b.rotulo ? `<strong>${esc(b.rotulo)}</strong>` : ''}${b.de ? `<div><small>Agora</small><p>${de}</p></div>` : ''}<div><small>${b.de ? 'Proposta' : 'Entra'}</small><p>${b.para ? para : '<em class="m">(fica vazio)</em>'}</p></div></div>`
   }
+  // em: onde o cartão aparece, 'pr' (Revisão) ou 'cv' (conversa). O pedido de motivo abre só onde a pessoa tocou.
+  function cartao (p, em) {
+    const v = M.propVe(p)
+    return `<article class="prp"><header><strong>${esc(v.titulo)}</strong><small>${nomeDe(p)} · ${quando(p.criado_em)}</small></header>${p.motivo ? `<p class="prm">${esc(p.motivo)}</p>` : ''}${v.erro ? `<p class="av">${esc(v.erro)}</p>` : v.mudou ? '<p class="av">Isto mudou no livro depois que a proposta foi feita. Compare antes de aceitar.</p>' : ''}${v.blocos.map(bloco).join('')}
+      ${recusa === p.id && recEm === em ? `<form class="prF"><label>Quer dizer por quê? A IA lê a resposta e acerta na próxima.<textarea id="prT" rows="2" maxlength="1000">${esc(texto)}</textarea></label><div class="row"><button class="p">Recusar</button><button type="button" data-ia="recusaX">Voltar</button></div></form>` : `<div class="row">${v.erro ? '' : `<button class="p" data-ia="aceita" data-i="${p.id}">Aceitar</button>`}<button data-ia="recusa" data-i="${p.id}">Recusar</button>${v.cena ? `<button class="lnk" data-a="cena" data-i="${esc(v.cena)}">Abrir a cena</button>` : ''}</div>`}</article>`
+  }
   function telaPropostas () {
     const e = $('prA')
     if (!e) return
     if (!pronto) { e.innerHTML = erro ? '<p class="m">Não consegui carregar. Confira a internet.</p><button data-ia="denovo">Tentar de novo</button>' : '<p class="m">Carregando…</p>'; return }
-    const l = pend(), foco = document.activeElement?.id === 'prT', hist = props.filter((p) => p.estado !== 'pendente')
+    const l = pend(), foco = recEm === 'pr' && document.activeElement?.id === 'prT', hist = props.filter((p) => p.estado !== 'pendente')
     e.innerHTML = `<div class="row prk"><p class="m grow">${l.length ? `${l.length} ${l.length === 1 ? 'proposta espera' : 'propostas esperam'} a sua decisão. O livro só muda quando você aceita.` : 'Nenhuma proposta esperando. Quando a IA conectada sugerir uma mudança, ela aparece aqui.'}</p>${l.length > 1 ? '<button data-ia="todas">Aceitar todas</button>' : ''}<button data-a="ajSec" data-i="ia">Conexão</button></div><p class="m iaM" role="status">${esc(recado)}</p>
-    ${l.map((p) => {
-      const v = M.propVe(p)
-      return `<article class="prp"><header><strong>${esc(v.titulo)}</strong><small>${nomeDe(p)} · ${quando(p.criado_em)}</small></header>${p.motivo ? `<p class="prm">${esc(p.motivo)}</p>` : ''}${v.erro ? `<p class="av">${esc(v.erro)}</p>` : v.mudou ? '<p class="av">Isto mudou no livro depois que a proposta foi feita. Compare antes de aceitar.</p>' : ''}${v.blocos.map(bloco).join('')}
-      ${recusa === p.id ? `<form id="prF"><label>Quer dizer por quê? A IA lê a resposta e acerta na próxima.<textarea id="prT" rows="2" maxlength="1000">${esc(texto)}</textarea></label><div class="row"><button class="p">Recusar</button><button type="button" data-ia="recusaX">Voltar</button></div></form>` : `<div class="row">${v.erro ? '' : `<button class="p" data-ia="aceita" data-i="${p.id}">Aceitar</button>`}<button data-ia="recusa" data-i="${p.id}">Recusar</button>${v.cena ? `<button class="lnk" data-a="cena" data-i="${esc(v.cena)}">Abrir a cena</button>` : ''}</div>`}</article>`
-    }).join('')}
+    ${l.map((p) => cartao(p, 'pr')).join('')}
     ${hist.length ? `<details class="prh"><summary>Decididas</summary>${hist.map((p) => `<div class="rg"><div>${esc(p.motivo || p.tipo)}<small class="lts">${{ aceita: 'Aceita', recusada: 'Recusada', retirada: 'Retirada pela IA' }[p.estado]} em ${quando(p.decidido_em)}${p.resposta ? '. ' + esc(p.resposta) : ''}</small></div></div>`).join('')}</details>` : ''}`
     if (foco) $('prT')?.focus({ preventScroll: true })
   }
@@ -131,24 +168,40 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     return [n ? (n === 1 ? 'A mudança entrou no livro.' : `${n} mudanças entraram no livro.`) + ' Para desfazer, use o Histórico.' : '', falhou].filter(Boolean).join(' ') || 'Essa proposta já tinha sido decidida.'
   }
 
+  // aceita pelo painel da conversa: a tela de trás precisa mostrar a mudança, sem sair do lugar
+  function mostra () { const p = M.posicao(); if (p) M.voltaA(p); else M.render() }
+
   const duas = (b, t) => { if (b.dataset.ok === '1') return true; b.dataset.ok = '1'; b.textContent = t; return false }
   document.addEventListener('click', async (e) => {
     const b = e.target.closest?.('[data-ia]')
     if (!b || ocupado) return
-    const a = b.dataset.ia, i = b.dataset.i
+    const a = b.dataset.ia, i = b.dataset.i, em = b.closest('#cv') ? 'cv' : 'pr', cartoes = () => { telaPropostas(); cv.desenha() }
+    noCv = em === 'cv'
     if (a === 'qual') { qual = i; recado = ''; telaAjustes(); document.querySelector(`[data-ia=qual][data-i=${i}]`)?.focus() }
+    else if (a === 'modo') { modo = i; recado = ''; telaAjustes(); document.querySelector(`[data-ia=modo][data-i=${i}]`)?.focus() }
+    else if (a === 'conversa') { cv.chaves.usar(qual); if (!cv.abre()) diz('Abra um projeto antes de conversar.') }
+    else if (a === 'chaveX') { if (duas(b, 'Tocar de novo para apagar')) { cv.chaves.apaga(qual); recado = 'Chave apagada deste aparelho. Para ela deixar de valer, apague também no site do serviço.'; telaAjustes(); cv.desenha() } }
     else if (a === 'copia') { let ok = true; try { await navigator.clipboard.writeText(ENDERECO) } catch (x) { ok = false; $('iaU')?.select() } diz(ok ? 'Endereço copiado.' : 'Selecionei o endereço. Copie com Ctrl C.') }
     else if (a === 'denovo') { erro = false; desenha(); recarrega().then(desenha) }
     else if (a === 'desliga') { if (duas(b, 'Tocar de novo para desligar')) faz('Desligando…', 'Conexão desligada. Essa IA não lê mais o projeto.', async () => { const { data, error } = await sb.from('mesa_conexoes').update({ desativado_em: new Date().toISOString() }).eq('id', i).select('id'); if (error || !data.length) throw error || new Error('nada mudou') }) }
-    else if (a === 'aceita') faz('Aplicando…', '', () => aceita(pend().filter((p) => p.id === +i)))
+    else if (a === 'aceita') faz('Aplicando…', '', async () => { const r = await aceita(pend().filter((p) => p.id === +i)); if (em === 'cv') mostra(); return r })
     else if (a === 'todas') { if (duas(b, `Tocar de novo aceita as ${pend().length}`)) faz('Aplicando…', '', () => aceita(pend())) }
-    else if (a === 'recusa') { recusa = +i; texto = ''; telaPropostas(); $('prT')?.focus() }
-    else if (a === 'recusaX') { recusa = null; texto = ''; telaPropostas() }
+    else if (a === 'recusa') { recusa = +i; recEm = em; texto = ''; cartoes(); $('prT')?.focus() }
+    else if (a === 'recusaX') { recusa = null; texto = ''; cartoes() }
   })
   document.addEventListener('input', (e) => { if (e.target.id === 'prT') texto = e.target.value })
+  document.addEventListener('change', (e) => { if (e.target.id === 'iaMod') { cv.chaves.modelo(qual, e.target.value); cv.desenha() } })
   document.addEventListener('submit', (e) => {
-    if (e.target.id !== 'prF') return
+    if (e.target.id === 'iaF') {
+      e.preventDefault()
+      noCv = false
+      const chave = $('iaK').value.trim(), k = qual
+      if (chave) faz('Conferindo a chave…', 'Chave guardada. O botão Conversa ficou no menu.', async () => { try { await cv.chaves.guarda(k, chave) } catch (x) { throw Object.assign(new Error(x.message), { claro: x instanceof Erro ? x.message : explica(x, IAS[k].nome) }) } })
+      return
+    }
+    if (!e.target.matches('.prF')) return
     e.preventDefault()
+    noCv = recEm === 'cv'
     const p = pend().find((x) => x.id === recusa), r = texto.trim() || null
     if (p) faz('Recusando…', 'Proposta recusada.', async () => { await decide(p, 'recusada', r); recusa = null; texto = '' })
   })
@@ -162,11 +215,14 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     desenha()
     if (!ocupado) recarrega().then(() => { if (!ocupado) desenha() })
   }
-  M.iaPendente = () => ocupado || !!texto.trim()
+  M.iaPendente = () => ocupado || !!texto.trim() || cv.pendente()
   const confere = () => {
+    cv.confereProjeto()
     if (ocupado || recusa || (id === (projetoId() || null) && Date.now() - vistoEm < 60000)) return
-    vistoEm = Date.now(); recarrega().then(telaPropostas)
+    vistoEm = Date.now(); recarrega().then(() => { telaPropostas(); cv.desenha() })
   }
   setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine) confere() }, 60000)
-  return { confere }
+  // chamada pelo menu quando ainda não há chave, e pelo nome do modelo no painel
+  M.iaChave = () => { modo = 'chave'; qual = cv.chaves.qual() || qual; M.irIA() }
+  return { confere, esquece: cv.chaves.esquece }
 }

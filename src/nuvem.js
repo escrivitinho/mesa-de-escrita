@@ -292,6 +292,7 @@ M.sair = async () => {
   if (meta.sujo && navigator.onLine) await sincronizar()
   if (meta.sujo && !confirm('Há mudanças que ainda não foram para a nuvem. Sair mesmo assim?')) return
   await sb.auth.signOut()
+  ia.esquece()
   M.largaGrava?.() // senão a gravação pendente devolveria o livro ao aparelho ao recarregar
   try { localStorage.removeItem('mesa-livro-1') } catch (e) {}
   await imagens.limpa()
