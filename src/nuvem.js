@@ -241,7 +241,7 @@ M.aoSalvar = (soAj) => {
 M.sincronizar = sincronizar
 
 // ---------- histórico do livro inteiro ----------
-const contaPal = (d) => (d.cenas || []).reduce((n, c) => n + ((c.txt || '').match(/[\p{L}\p{N}]+/gu) || []).length, 0)
+const contaPal = (d) => (d.cenas || []).reduce((n, c) => n + ((c.txt || '').replace(/\[#\w+\]/g, '').match(/[\p{L}\p{N}]+/gu) || []).length, 0)
 async function versaoSalvar (nome) {
   if (!usuario || !meta.id) throw new Error('sem projeto')
   const d = M.dados()

@@ -76,6 +76,7 @@ export const MANUAL = [
       ['Põe uma etiqueta na cena', 'Cria um filtro no Plano.'],
       ['Escreve [?pergunta] no texto', 'Abre um fio em Revisão › Fios e no Início. [!pergunta] fecha. As marcas não saem no livro.'],
       ['Marca um trecho para rever', 'Junta o trecho em Revisão › Análise › Trechos marcados.'],
+      ['Escreve uma anotação num trecho', 'Põe um lápis no texto e lista a anotação ao lado da cena e em Revisão › Análise › Trechos marcados. Não conta como palavra, não sai no livro nem para os leitores.'],
       ['Cria uma regra', 'Confere o livro inteiro e avisa na cena, na Revisão e no número ao lado do menu.'],
       ['Cria um acontecimento', 'Mostra na Linha do tempo e na ficha de quem participou.'],
       ['Move uma cena no Quadro', 'Muda a ordem do livro: o menu, a Lista, as Tramas e os arquivos baixados seguem a ordem nova.'],
@@ -101,6 +102,8 @@ export const MANUAL = [
       '<strong>Foco</strong> esconde tudo menos o texto.',
       '<strong>Mais</strong> cria uma cena depois desta ou arquiva a atual. As arquivadas ficam no fim de Plano › Lista.')}
     <h3>Formatar</h3><p>Acima do texto ficam negrito, itálico, sublinhado, alinhamento e Marcar, que destaca um trecho para rever depois. O destaque não sai no livro.</p>
+    <h3>Anotar num trecho</h3><p>Selecione um trecho e toque em <strong>Anotar</strong> para escrever um recado só seu, preso àquele ponto. O trecho ganha um lápis: toque nele para ler, mudar ou apagar a anotação. Todas as anotações da cena ficam listadas ao lado do texto. Elas não contam como palavras, não saem nos arquivos e os leitores não veem. Uma IA conectada por você consegue ler as anotações.</p>
+    <h3>Sinônimos e significado</h3><p>Ponha o cursor numa palavra e toque em <strong>Sinônimos</strong>. As opções já vêm no mesmo tempo, gênero e número, e tocar numa delas faz a troca. Quando a opção é de outro gênero, aparece fem. ou masc. ao lado, para você acertar o artigo. O dicionário não conhece a frase, então confira o sentido. A aba <strong>Significado</strong> traz a definição do Wikcionário e precisa de internet: só a palavra procurada é enviada.</p>
     <h3>Enquanto você digita</h3>${ul(
       'Dois hifens viram travessão. No meio da frase, o espaço antes dele entra sozinho.',
       'Aspas retas viram curvas, três pontos viram reticências e acentos esquecidos são corrigidos.',
@@ -219,7 +222,7 @@ export const MANUAL = [
     <h3>Estilo</h3><p>Na ${ir('mesma aba', 'estilo', 'mnRv')}, em Escolhas de estilo, ficam dois hábitos que pesam na leitura. Nada ali é erro.</p>${ul(
       '<strong>Advérbios em -mente:</strong> só os que costumam sobrar na narração. São três casos: o verbo já diz (gritou ruidosamente), a emoção vem explicada junto do verbo de fala (disse tristemente) e o reforço é vazio (completamente vazio). Os outros não aparecem;',
       '<strong>Palavras repetidas:</strong> a mesma palavra a poucas linhas de distância, na mesma cena. Nomes próprios, palavras de ligação, verbos muito comuns e falas não contam. As repetições mais leves ficam escondidas até você marcar a caixa.')}
-    <p><strong>Abrir no texto</strong> leva à cena com todas as ocorrências daquele aviso destacadas em azul, na gramática e no estilo. O destaque acompanha enquanto você edita, some de cada palavra que você troca e não entra no texto nem nos arquivos. Para tirar, use Tirar destaque ou saia da cena.</p><p>Usou de propósito? Toque em <strong>Aceitar como está</strong>. É sempre um por um, para você olhar cada caso. Nas repetições, um termo próprio da história pode ser liberado no projeto todo. O que você aceita sai da lista e pode voltar em Aceitos por você, no fim da tela.</p>
+    <p><strong>Abrir no texto</strong> leva à cena com todas as ocorrências daquele aviso destacadas em azul, na gramática e no estilo. O destaque acompanha enquanto você edita, some de cada palavra que você troca e não entra no texto nem nos arquivos. Nas palavras repetidas, o botão Sinônimos mostra opções para a que está em vista. Para tirar, use Tirar destaque ou saia da cena.</p><p>Usou de propósito? Toque em <strong>Aceitar como está</strong>. É sempre um por um, para você olhar cada caso. Nas repetições, um termo próprio da história pode ser liberado no projeto todo. O que você aceita sai da lista e pode voltar em Aceitos por você, no fim da tela.</p>
     <h3>Análise</h3><p>${ir('Revisão › Análise', 'numeros', 'mnRv')} mostra palavras por capítulo, metas, quem narra cada parte, presença e falas de cada personagem e os trechos que você marcou.</p>
     ${ex('A água no armazém tem erros de propósito para a Gramática achar.', 'Revisar o exemplo', 'ver', 'Revisao')}`]
   ]],
@@ -241,11 +244,11 @@ export const MANUAL = [
     <h3>Você decide</h3><p>O que ela propõe aparece na conversa, se você estiver usando o painel, e sempre em ${ir('Revisão › Propostas', '', 'prIr')}. Você vê o motivo, o que está no livro agora e como ficaria. Na tela de escrever, o botão Revisões mostra a mesma lista ao lado do texto, começando pela cena aberta; nas propostas de outras cenas, Ir para a cena leva até lá. Ver no texto abre a cena com o trecho destacado em azul e a troca escrita acima. Aceite, recuse ou aceite todas. Ao recusar, dá para dizer por quê, e a IA lê a resposta. Antes de aplicar, a Mesa guarda uma cópia no Histórico. Se o trecho mudou depois da proposta, ela avisa e não deixa aceitar.</p>
     <h3>Desligar</h3><p>No aplicativo da IA: em Conexões ligadas, toque em Desligar, e ela perde o acesso na hora. Aqui na Mesa: toque em Apagar a chave. O que ela já leu fica nas conversas da sua conta naquele serviço.</p>`],
     ['guardar', 'Onde fica guardado', `<h3>Nuvem e aparelho</h3><p>O projeto fica neste aparelho e na sua conta. Sem internet dá para continuar, e as mudanças sobem quando a conexão volta. Se dois aparelhos mudarem o mesmo projeto sem se falar, a Mesa pergunta qual versão manter e baixa a outra.</p>
-    <h3>Voltar a uma versão antiga</h3><p>No editor, toque em Histórico. <strong>Esta cena</strong> guarda as oito últimas versões dela. <strong>Livro inteiro</strong> guarda cópias automáticas, permite salvar uma com nome e restaurar um capítulo ou tudo.</p>
+    <h3>Voltar a uma versão antiga</h3><p>No editor, toque em Histórico. <strong>Esta cena</strong> guarda as oito últimas versões dela. <strong>Comparar</strong> põe a versão antiga ao lado do texto de agora, com as diferenças destacadas: escolha os trechos que quer de volta e toque em Aplicar. O texto de antes continua no Histórico. <strong>Livro inteiro</strong> guarda cópias automáticas, permite salvar uma com nome e restaurar um capítulo ou tudo. Nele, Comparar a cena aparece nas cenas que mudaram.</p>
     <h3>Cópias suas</h3><p>Em ${ir('Ajustes › Backup', 'backup', 'ajSec')} você baixa o projeto completo num arquivo e pode ligar a cópia automática no Google Drive. Para abrir um backup sem mexer no que já existe, use A partir de um backup, em ${ir('Seus projetos', '', 'projetos')}.</p>
     <h3>Apaguei sem querer</h3>${ul(
       '<strong>Uma cena:</strong> está no Arquivo, no fim de Plano › Lista.',
-      '<strong>Um trecho:</strong> Histórico › Esta cena.',
+      '<strong>Um trecho:</strong> Histórico › Esta cena › Comparar.',
       '<strong>Uma ficha:</strong> restaure uma cópia em Histórico › Livro inteiro. Isso volta o projeto todo, então salve antes uma versão com nome.',
       '<strong>Um projeto:</strong> está na Lixeira, no fim de Seus projetos.')}`],
     ['ajustes', 'Ajustes e atalhos', `<h3>O que dá para mudar</h3>${ul(
@@ -256,7 +259,7 @@ export const MANUAL = [
       `${ir('Instalar o app', 'instalar', 'ajSec')}: para abrir a Mesa como programa no computador ou no celular.`)}
     <p>Editor, partes e aparência ficam guardados em cada projeto. Acessibilidade vale para o aparelho.</p>
     <h3>Os atalhos mais úteis</h3>${tab(['Tecla', 'O que faz'], [
-      [k('Ctrl K'), 'Buscar cena, ficha, tela, assunto deste manual ou trecho'], [k('Ctrl H'), 'Buscar e substituir no livro inteiro'], [k('Ctrl E'), 'Alternar entre escrever e ler'], [k('Ctrl Shift F'), 'Foco'], [k('Ctrl M'), 'Marcar o trecho selecionado'], [k('Ctrl Alt ↓') + ' ' + k('↑'), 'Próxima cena e cena anterior'], [k('Ctrl Alt N'), 'Nova cena depois desta']])}
+      [k('Ctrl K'), 'Buscar cena, ficha, tela, assunto deste manual ou trecho'], [k('Ctrl H'), 'Buscar e substituir no livro inteiro'], [k('Ctrl E'), 'Alternar entre escrever e ler'], [k('Ctrl Shift F'), 'Foco'], [k('Ctrl M'), 'Marcar o trecho selecionado'], [k('Ctrl Alt M'), 'Anotar no trecho selecionado'], [k('Ctrl Alt D'), 'Sinônimos e significado da palavra'], [k('Ctrl Alt ↓') + ' ' + k('↑'), 'Próxima cena e cena anterior'], [k('Ctrl Alt N'), 'Nova cena depois desta']])}
     <p>No Mac, use Cmd no lugar de Ctrl. A lista completa está em ${ir('Ajustes › Atalhos de teclado', 'atalhos', 'ajSec')}.</p>`],
     ['duvidas', 'Dúvidas comuns', `<h3>Escrevi o nome e ele não ficou colorido</h3><p>Confira se existe ficha com esse nome e se o apelido usado está nela. Um sobrenome que serve para mais de uma ficha, ou que também é palavra comum, só vale se estiver em Apelidos. Em lugares e objetos, veja o campo Como aparece no texto: um nome todo em minúsculas não conta.</p>
     <h3>O personagem não entrou na cena</h3><p>Se você já o tirou daquela cena uma vez, a Mesa não o põe de volta sozinha. Marque em Editar › Quem está na cena.</p>
