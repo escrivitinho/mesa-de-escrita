@@ -5,6 +5,9 @@
 export const REGISTRO = [
   ['2026-12-24', [
     ['Buscar caminho no mapa', 'Ao criar uma rota, escolha a saída e a chegada, por lugar ou tocando no mapa, e a Mesa desenha o caminho pelas ruas. Dá para marcar áreas a evitar, como uma ponte caída ou um bairro interditado, e o caminho desvia delas. Funciona em Salvador e arredores, sem gastar a chave do Google. Em Compêndio › Lugares › Mapa › Rotas.'],
+    ['Menu com mais espaço para as cenas', 'Os capítulos ficam recolhidos e só o da cena aberta vem expandido; toque num deles para abrir ou fechar. O botão + Nova está sempre à vista, Seus projetos abre pelo cartão com a capa, e Buscar, Ajustes, Manual e Feedback viraram ícones no pé do menu.'],
+    ['Barra do editor mais curta', 'À vista ficam Anterior, Ler, Foco, Mais e Próxima. Ouvir, Ditar, Letra e largura e Histórico foram para Mais, que fecha ao tocar fora. No celular, o recado, a meta do dia e o sprint também estão em Mais, e o texto ganhou esse espaço.'],
+    ['Fichas em janela própria', 'Em Personagens, cada um virou um botão com foto, nome e cargo, com filtro por papel e por grupo. Ao tocar, a ficha abre numa janela grande, que salva sozinha, com Anterior e Próxima. Esc ou Fechar volta ao mesmo ponto da lista. Lugares e Objetos também: em Lugares, os espaços e ambientes ficam dentro do cartão do lugar.'],
     ['Ficha no celular', 'Tocar num personagem, lugar ou objeto parecia não fazer nada, porque a ficha abria bem abaixo da lista. Agora ela ocupa o lugar da lista, com um botão para voltar.', 1],
     ['Desfazer ao apagar regra ou fio', 'Um toque apagava a regra ou o fio sem volta. Agora aparece uma faixa com o botão Desfazer.', 1],
     ['Cores com o sentido certo', 'No Quadro, os personagens saem na mesma cor que têm no texto, e não na cor de lugar. Em Regras e Fios, o que está certo aparece em verde.', 1],

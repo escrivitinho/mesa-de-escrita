@@ -22,20 +22,22 @@ export const MANUAL = [
       `Veja o livro inteiro em ${ir('Plano', 'Plano')}.`)}
     <p>Nenhum campo é obrigatório. O que ficar em branco não atrapalha: a Mesa só confere o que foi preenchido.</p>
     <h3>O que tem no menu</h3>${tab(['Item', 'Para que serve'], [
-      ['Seus projetos', 'Abrir, criar, importar e apagar projetos. Continuar escrita vai direto à última cena em que você escreveu.'],
+      ['Seus projetos', 'Toque no cartão com a capa, no alto do menu. Abrir, criar, importar e apagar projetos. Continuar escrita vai direto à última cena em que você escreveu.'],
       ['Início', 'Voltar à última cena em que você escreveu (correções feitas pela Revisão não contam), ver a meta do dia e o que está pendente.'],
       ['Escrever', 'O texto, cena por cena.'],
       ['Plano', 'Quadro, lista, tramas, linha do tempo, sinopse e estrutura.'],
       ['Compêndio', 'Personagens, lugares, objetos, mundo e ideias.'],
       ['Revisão', 'Avisos de contradição, fios, regras, gramática, estilo e análise.'],
       ['Publicar', 'Baixar em Word, PDF, ePub ou texto, capa, dedicatória e leitores convidados.'],
-      ['Buscar', `Achar cena, ficha, característica ou trecho do texto (${k('Ctrl K')}).`],
-      ['Ajustes', 'Editor, aparência, acessibilidade, backup e atalhos.'],
-      ['Feedback', 'Contar um problema ou uma ideia, com prints.']])}
+      ['Cenas', 'Os capítulos ficam recolhidos e só o da cena aberta vem expandido. Toque num capítulo para abrir ou fechar. O número é a quantidade de cenas, e o ! avisa que há algo a resolver ali. + Nova cria uma cena.'],
+      ['Buscar', `A lupa no pé do menu. Achar cena, ficha, característica ou trecho do texto (${k('Ctrl K')}).`],
+      ['Ajustes', 'A engrenagem. Editor, aparência, acessibilidade, backup e atalhos.'],
+      ['Manual', 'A interrogação. Este manual.'],
+      ['Feedback', 'O balão. Contar um problema ou uma ideia, com prints.']])}
     <p>No celular, o menu abre no botão ☰ Menu, no topo da tela.</p>
     <h3>Como voltar</h3><p>${k('Esc')} fecha o que estiver aberto por cima. Sem nada aberto, volta à tela anterior. No celular, use o menu.</p>`],
     ['onde', 'Onde cadastrar cada coisa', `${tab(['Quero cadastrar', 'Onde fica'], [
-      ['Uma cena', `${ir('Escrever', 'Escrever')}, em Mais › Nova cena depois desta. Também no ${ir('Quadro', 'quadro', 'pv')}, em + Cena, e no fim do menu.`],
+      ['Uma cena', `${ir('Escrever', 'Escrever')}, em Mais › Nova cena depois desta. Também no ${ir('Quadro', 'quadro', 'pv')}, em + Cena, e em + Nova, no menu.`],
       ['Um capítulo', `${ir('Plano › Quadro', 'quadro', 'pv')}, em + Capítulo. O nome se muda no topo da coluna.`],
       ['Prólogo, partes e epílogo', `No topo da coluna do Quadro, ou em ${ir('Plano › Estrutura', 'livros', 'pv')}.`],
       ['Um texto que já está no Word', `${ir('Plano › Estrutura', '', 'wdIr')}, em Importar do Word.`],
@@ -95,12 +97,9 @@ export const MANUAL = [
     <h3>A barra embaixo do texto</h3>${ul(
       '<strong>Anterior e Próxima</strong> levam à cena vizinha e passam de um capítulo para o outro. Na última cena do projeto, Próxima vira Nova cena.',
       `<strong>Ler</strong> mostra a cena pronta. Toque em Escrever para voltar. Para o livro inteiro, veja ${as('Leia o livro', 'leia')}.`,
-      '<strong>Ditar</strong> escreve o que você fala. <strong>Ouvir</strong> lê a cena em voz alta.',
       `<strong>Revisar</strong> pede à IA que leia a cena e proponha a revisão. Só aparece se você tiver ${as('uma IA conectada', 'ia')}.`,
-      '<strong>Aa</strong> muda fonte, tamanho e largura do texto.',
-      '<strong>Histórico</strong> guarda versões antigas da cena e do livro.',
       '<strong>Foco</strong> esconde tudo menos o texto.',
-      '<strong>Mais</strong> cria uma cena depois desta ou arquiva a atual. As arquivadas ficam no fim de Plano › Lista.')}
+      '<strong>Mais</strong> guarda o resto: Ouvir a cena, Ditar, Letra e largura, Histórico, Nova cena depois desta, Leia o livro a partir daqui e Arquivar esta cena. Enquanto você dita ou ouve, o botão de parar aparece na própria barra. As arquivadas ficam no fim de Plano › Lista.')}
     <h3>Formatar</h3><p>Acima do texto ficam negrito, itálico, sublinhado, alinhamento e Marcar, que destaca um trecho para rever depois. O destaque não sai no livro.</p>
     <h3>Anotar num trecho</h3><p>Selecione um trecho e toque em <strong>Anotar</strong> para escrever um recado só seu, preso àquele ponto. O trecho ganha um lápis: toque nele para ler, mudar ou apagar a anotação. Todas as anotações da cena ficam listadas ao lado do texto. Elas não contam como palavras, não saem nos arquivos e os leitores não veem. Uma IA conectada por você consegue ler as anotações.</p>
     <h3>Sinônimos e significado</h3><p>Ponha o cursor numa palavra e toque em <strong>Sinônimos</strong>. As opções já vêm no mesmo tempo, gênero e número, e tocar numa delas faz a troca. Quando a opção é de outro gênero, aparece fem. ou masc. ao lado, para você acertar o artigo. O dicionário não conhece a frase, então confira o sentido. A aba <strong>Significado</strong> traz a definição do Wikcionário e precisa de internet: só a palavra procurada é enviada.</p>
@@ -110,7 +109,7 @@ export const MANUAL = [
       `Se a correção saiu errada, aperte ${k('Backspace')} logo depois e ela é desfeita.`,
       `Digite o começo de um nome e aperte ${k('Tab')} para completar.`,
       `Suas abreviações, como “vc”, viram a palavra inteira. A lista fica em ${ir('Ajustes › Editor', 'editor', 'ajSec')}, onde cada correção pode ser desligada.`)}
-    <h3>O rodapé</h3><p>Mostra as palavras da cena e de hoje. Recado pra amanhã deixa um bilhete que aparece no Início. Sprint conta 15 minutos e diz quantas palavras saíram.</p>
+    <h3>O rodapé</h3><p>Mostra as palavras da cena e de hoje. Recado pra amanhã deixa um bilhete que aparece no Início. Sprint conta 15 minutos e diz quantas palavras saíram. No celular, tudo isso fica em Mais, para sobrar espaço para o texto.</p>
     ${ex('A cena O diário de bordo tem itálico, linha centralizada e um fio aberto no texto.', 'Abrir a cena', 'cena', 'xcdiario')}`],
     ['detalhes', 'Detalhes da cena', `<p>Ao lado do texto, o painel <strong>Nesta cena</strong> mostra o que já está preenchido. O botão <strong>Editar</strong> abre a janela com todos os campos. A mesma janela abre pelo botão Editar do cartão, no Quadro. No celular, toque nos botões que ficam abaixo do título.</p>
     <h3>Os campos</h3>${ul(
@@ -173,6 +172,7 @@ export const MANUAL = [
   ]],
   ['Compêndio', [
     ['personagens', 'Personagens', `<p>Em ${ir('Compêndio › Personagens', 'Fichas')}, toque em Novo personagem. Só o nome é preciso para salvar.</p>
+    <h3>A lista e a janela da ficha</h3><p>Cada personagem é um botão com foto, nome e cargo. O cargo vem do campo Cargo, em Quem é. Toque nele e a ficha abre numa janela, que salva sozinha. <strong>Anterior</strong> e <strong>Próxima</strong> passam para as outras fichas na ordem da lista. Feche com Fechar, com ${k('Esc')} ou tocando fora, e a lista volta no mesmo ponto. Lugares e Objetos funcionam do mesmo jeito; em Lugares, os espaços e ambientes aparecem dentro do lugar deles.</p>
     <h3>Nome e nome de exibição</h3><p>O nome é o completo. O <strong>nome de exibição</strong> é como a pessoa aparece nas telas: Otávio Teles pode aparecer como Seu Otávio.</p>
     <h3>Foto</h3><p>Toque em <strong>Enquadrar</strong>, na foto da ficha ou do painel ao lado da cena. Arraste para mover e aproxime com o controle, a roda do mouse ou dois dedos. O mesmo enquadramento vale em todas as telas. Trocar a foto começa um enquadramento novo.</p>
     <h3>As abas da ficha</h3><p>A foto, o nome e a escolha do livro ficam sempre em cima. O número ao lado de cada aba conta o que já está preenchido.</p>${ul(
@@ -186,7 +186,7 @@ export const MANUAL = [
       '<strong>Como muda ao longo da história:</strong> para o que muda numa cena certa. Acrescenta uma informação ou substitui um campo daquela cena em diante, ou a partir de uma data, se a cena ainda não existe. Para o cargo, há o atalho Muda com o tempo; no cartão do nome, use Editar e Desta cena em diante.')}
     <p>Ao lado do texto, a ficha mostra só o que já aconteceu até ali e diz quantas mudanças estão escondidas.</p>
     <h3>Sai da história?</h3><p>Em Na história, marque se a pessoa morre ou vai embora e em qual cena. Se ela aparecer depois, a Mesa avisa.</p>
-    <h3>Achar alguém</h3><p>O campo em cima da lista aceita nome, apelido ou característica, como “olhos verdes” ou “engraçado”.</p>
+    <h3>Achar alguém</h3><p>O campo em cima da lista aceita nome, apelido ou característica, como “olhos verdes” ou “engraçado”. Ao lado dele, você filtra por papel na história e por grupo.</p>
     ${ex('Janaína tem relações, mudanças por cena e uma versão diferente no segundo livro.', 'Abrir a ficha', 'abreFicha', 'xpjana')}`],
     ['relacoes', 'Relações, grupos e árvore', `<h3>Relações</h3><p>Na ficha, abra Relações e leia assim: na ficha da Janaína, “Com Celeste, tipo mãe” quer dizer que Celeste é mãe da Janaína. O outro lado aparece sozinho na ficha da Celeste, como “filha”. Para acertar o feminino e o masculino, a Mesa usa o campo Gênero.</p>
     <h3>Mapa de relações</h3><p>Mostra um personagem no centro e as ligações dele. Dá para ver um grupo ou todos, e esconder tipos de relação.</p>
@@ -238,13 +238,13 @@ export const MANUAL = [
     <h3>Ver como leitor</h3><p>Abre a página de leitura, com os comentários de todos à vista só para você. O que você comentar por ali num parágrafo aparece para todos os convidados, marcado como autor. Serve para deixar uma pergunta. Se responder dentro desse seu comentário, todos também veem; para falar com uma pessoa só, responda no comentário dela.</p>`],
     ['ia', 'Conectar uma IA', `<p>Em ${ir('Ajustes › Conectar uma IA', 'ia', 'ajSec')} você põe o Claude, o ChatGPT ou o Gemini para conversar sobre o seu livro. Há dois jeitos: no aplicativo da IA, com a conta que você já tem lá, ou aqui na Mesa, com uma chave de API.</p>
     <h3>No aplicativo da IA</h3><p>Escolha a IA, copie o endereço da Mesa e siga os passos da tela. No fim, a Mesa abre uma página para você escolher <strong>um projeto</strong> e permitir. Cada serviço decide em quais planos e países isso funciona. Para trocar de projeto, desligue e conecte de novo.</p>
-    <h3>Aqui na Mesa, com chave de API</h3><p>A chave é criada no site do serviço, numa conta separada da assinatura e cobrada pelo uso. Cole em Aqui na Mesa, escolha o modelo e toque em Conversar. O botão Conversa, no menu, abre e fecha o painel ao lado do texto. A IA lê o projeto aberto e sabe qual cena está na tela. No fim do painel aparece quanto a conversa já consumiu. Nova começa do zero, o que também sai mais barato, porque a cada mensagem a conversa inteira é enviada de novo. A conversa não fica guardada: ela some quando você fecha a aba, troca de projeto ou troca de modelo.</p><p>A chave fica só neste aparelho e é apagada quando você sai da conta. No celular ou em outro computador, é preciso colar de novo.</p>
+    <h3>Aqui na Mesa, com chave de API</h3><p>A chave é criada no site do serviço, numa conta separada da assinatura e cobrada pelo uso. Cole em Aqui na Mesa, escolha o modelo e toque em Conversar. O botão Conversa, no pé do menu, abre e fecha o painel ao lado do texto. A IA lê o projeto aberto e sabe qual cena está na tela. No fim do painel aparece quanto a conversa já consumiu. Nova começa do zero, o que também sai mais barato, porque a cada mensagem a conversa inteira é enviada de novo. A conversa não fica guardada: ela some quando você fecha a aba, troca de projeto ou troca de modelo.</p><p>A chave fica só neste aparelho e é apagada quando você sai da conta. No celular ou em outro computador, é preciso colar de novo.</p>
     <h3>Revisar uma cena</h3><p>Na tela de escrever, o botão Revisar pede à IA que leia a cena e proponha correções e ajustes. Com chave de API, tudo acontece no painel da conversa, e cada revisão é cobrada na sua conta da API. Sem chave, a Mesa abre a IA conectada com o pedido escrito, e você só envia; no Gemini, é preciso colar. Para o Claude, dá para indicar em Conectar uma IA o projeto que deve abrir, do chat ou do Claude Code; no Claude Code, também é preciso colar o pedido, que já vai copiado.</p>
     <h3>O que ela pode fazer</h3><p>Ler as cenas, as fichas e o plano do projeto, e propor mudanças: trocar um trecho, acrescentar texto, criar cena em rascunho, mudar detalhes da cena, completar ou criar ficha, anotar em Mundo e Ideias, abrir fio e escrever premissa, tema e sinopse. Ela não apaga cenas nem fichas e não vê os outros projetos.</p>
     <h3>Você decide</h3><p>O que ela propõe aparece na conversa, se você estiver usando o painel, e sempre em ${ir('Revisão › Propostas', '', 'prIr')}. Cada correção vem separada, com o próprio Aceitar e Recusar. Você vê o motivo, o que está no livro agora e como ficaria. Na tela de escrever, o botão Revisões mostra a mesma lista ao lado do texto, começando pela cena aberta; nas propostas de outras cenas, Ir para a cena leva até lá. Ver no texto abre a cena com o trecho destacado em azul e a troca escrita acima. Aceite, recuse ou aceite todas. Ao recusar, dá para dizer por quê, e a IA lê a resposta. Antes de aplicar, a Mesa guarda uma cópia no Histórico. Se o trecho mudou depois da proposta, ela avisa e não deixa aceitar.</p>
     <h3>Desligar</h3><p>No aplicativo da IA: em Conexões ligadas, toque em Desligar, e ela perde o acesso na hora. Aqui na Mesa: toque em Apagar a chave. O que ela já leu fica nas conversas da sua conta naquele serviço.</p>`],
     ['guardar', 'Onde fica guardado', `<h3>Nuvem e aparelho</h3><p>O projeto fica neste aparelho e na sua conta. Sem internet dá para continuar, e as mudanças sobem quando a conexão volta. Se dois aparelhos mudarem o mesmo projeto sem se falar, a Mesa pergunta qual versão manter e baixa a outra.</p>
-    <h3>Voltar a uma versão antiga</h3><p>No editor, toque em Histórico. <strong>Esta cena</strong> guarda as oito últimas versões dela. <strong>Comparar</strong> põe a versão antiga ao lado do texto de agora, com as diferenças destacadas: escolha os trechos que quer de volta e toque em Aplicar. O texto de antes continua no Histórico. <strong>Livro inteiro</strong> guarda cópias automáticas, permite salvar uma com nome e restaurar um capítulo ou tudo. Nele, Comparar a cena aparece nas cenas que mudaram.</p>
+    <h3>Voltar a uma versão antiga</h3><p>No editor, toque em Mais › Histórico. <strong>Esta cena</strong> guarda as oito últimas versões dela. <strong>Comparar</strong> põe a versão antiga ao lado do texto de agora, com as diferenças destacadas: escolha os trechos que quer de volta e toque em Aplicar. O texto de antes continua no Histórico. <strong>Livro inteiro</strong> guarda cópias automáticas, permite salvar uma com nome e restaurar um capítulo ou tudo. Nele, Comparar a cena aparece nas cenas que mudaram.</p>
     <h3>Cópias suas</h3><p>Em ${ir('Ajustes › Backup', 'backup', 'ajSec')} você baixa o projeto completo num arquivo e pode ligar a cópia automática no Google Drive. Para abrir um backup sem mexer no que já existe, use A partir de um backup, em ${ir('Seus projetos', '', 'projetos')}.</p>
     <h3>Apaguei sem querer</h3>${ul(
       '<strong>Uma cena:</strong> está no Arquivo, no fim de Plano › Lista.',
