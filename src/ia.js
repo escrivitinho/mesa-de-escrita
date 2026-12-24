@@ -38,7 +38,7 @@ const CHAVES = {
 const pedido = (livro, c) => `Use a Mesa de escrita, projeto “${livro}”, e revise a cena “${c.tit || 'Sem título'}” (id ${c.id}${c.cap ? ', ' + c.cap : ''}).
 
 1. Leia a cena inteira. Leia também as cenas vizinhas e as fichas de quem aparece, o suficiente para conferir a continuidade. Veja as propostas já feitas: não repita as que estão esperando nem insista no que eu recusei.
-2. Proponha as revisões do texto na Mesa: erros de português e de digitação, frases confusas, repetições que não parecem de propósito, ritmo e contradições com as fichas ou com outras cenas. Faça uma proposta por assunto, com trechos curtos e o motivo. Comece pelo que mais importa e pare em dez.
+2. Proponha as revisões do texto na Mesa: erros de português e de digitação, frases confusas, repetições que não parecem de propósito, ritmo e contradições com as fichas, com outras cenas ou com as regras do livro (em ver_livro), inclusive as de maiúsculas e minúsculas. Faça uma proposta por assunto, com trechos curtos e o motivo. Comece pelo que mais importa e pare em dez.
 3. Preserve a minha voz. Fala coloquial e regional é de propósito. Não mexa no que já funciona.
 4. Dúvida sobre a história não vira proposta: pergunte na conversa.
 
