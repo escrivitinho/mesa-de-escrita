@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-23', [
+    ['Nomes reconhecidos em qualquer forma', 'Não precisa mais escrever na ficha cada jeito de digitar um nome. A Mesa reconhece sozinha o nome em MAIÚSCULAS, o título com minúscula (“capitão”, “dona”) e, nos personagens, o sobrenome e o nome sem o título. Sobrenome que serve para mais de uma ficha ou que também é palavra comum fica de fora. A ficha mostra o que a Mesa deduziu, e um toque desliga a forma que não servir.'],
     ['Marcar junto da formatação', 'Na barra de formatação, o botão Marcar ficava longe, no canto direito. Agora vem logo depois do alinhamento, seguido de Nesta cena e Revisões.'],
     ['Projeto do Claude Code nas revisões', 'Em Ajustes › Conectar uma IA, o campo do projeto recusava links de projetos do Claude Code. Agora aceita: o botão Revisar copia o pedido e abre o projeto, e você só cola e envia.', 1],
     ['Revisões ao lado do texto', 'Na tela de escrever, a barra de formatação ganhou os botões Nesta cena e Revisões, que trocam o painel ao lado. Em Revisões ficam todas as mudanças que a IA propôs: primeiro as da cena aberta, depois as das outras, com o botão Ir para a cena. Dá para aceitar e recusar ali mesmo. No celular, Revisões fica na barra de baixo.'],
