@@ -59,7 +59,7 @@ const rotas = {
       const livro = await rpc('mesa_ia_livro', { p_token: token })
       if (!livro) return nega()
       const text = await usa(f.name, a, livro, {
-        propoe: (p) => rpc('mesa_ia_propoe', { p_token: token, p_tipo: p.tipo, p_alvo: p.alvo, p_motivo: p.motivo, p_dados: p.dados }),
+        propoe: (l) => rpc('mesa_ia_propoe_varias', { p_token: token, p_itens: l }),
         lista: () => rpc('mesa_ia_lista', { p_token: token }),
         retira: (id) => rpc('mesa_ia_retira', { p_token: token, p_id: id })
       })

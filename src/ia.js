@@ -38,7 +38,7 @@ const CHAVES = {
 const pedido = (livro, c) => `Use a Mesa de escrita, projeto “${livro}”, e revise a cena “${c.tit || 'Sem título'}” (id ${c.id}${c.cap ? ', ' + c.cap : ''}).
 
 1. Leia a cena inteira. Leia também as cenas vizinhas e as fichas de quem aparece, o suficiente para conferir a continuidade. Veja as propostas já feitas: não repita as que estão esperando nem insista no que eu recusei.
-2. Proponha as revisões do texto na Mesa: erros de português e de digitação, frases confusas, repetições que não parecem de propósito, ritmo e contradições com as fichas, com outras cenas ou com as regras do livro (em ver_livro), inclusive as de maiúsculas e minúsculas. Faça uma proposta por assunto, com trechos curtos e o motivo. Comece pelo que mais importa e pare em dez.
+2. Proponha as revisões do texto na Mesa: erros de português e de digitação, frases confusas, repetições que não parecem de propósito, ritmo e contradições com as fichas, com outras cenas ou com as regras do livro (em ver_livro), inclusive as de maiúsculas e minúsculas. Cada correção é uma proposta separada, com um trecho curto e o motivo dela, para eu decidir uma por uma, mesmo que sejam muitas. Não junte correções, nem do mesmo tipo.
 3. Preserve a minha voz. Fala coloquial e regional é de propósito. Não mexa no que já funciona.
 4. Dúvida sobre a história não vira proposta: pergunte na conversa.
 
@@ -78,7 +78,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     if (!usuario()) return
     const [c, p, q] = await Promise.all([
       sb.from('mesa_conexoes').select('id,livro_id,volta,criado_em,visto_em,desativado_em').order('criado_em', { ascending: false }).limit(200),
-      este ? sb.from('mesa_propostas').select('*').eq('livro_id', este).eq('estado', 'pendente').order('id').limit(200) : { data: [] },
+      este ? sb.from('mesa_propostas').select('*').eq('livro_id', este).eq('estado', 'pendente').order('id').limit(1000) : { data: [] },
       este ? sb.from('mesa_propostas').select('id,conexao_id,origem,tipo,alvo,motivo,estado,resposta,decidido_em').eq('livro_id', este).neq('estado', 'pendente').order('decidido_em', { ascending: false }).limit(30) : { data: [] }
     ])
     if (c.error || p.error || q.error) throw c.error || p.error || q.error
