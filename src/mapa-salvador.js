@@ -1,6 +1,8 @@
 // Compêndio > Lugares > Mapa de Salvador. Desenha em canvas os dados de public/mapa/ (OpenStreetMap, gerados por scripts/mapa/)
-// e põe por cima os lugares das fichas. Nada é pedido a serviço externo de mapas.
-// Onde fica cada lugar: f.geo = [lat, lon] se foi posto à mão, 0 se foi tirado do mapa; sem f.geo, vale o nome de um bairro.
+// e põe por cima os lugares das fichas. Sem a chave do Google (src/google.js), nada é pedido a serviço externo de mapas.
+// Com a chave, o fundo é o Google Maps, com pesquisa de lugares; os alfinetes e o painel são os mesmos.
+// Onde fica cada lugar: f.geo = [lat, lon] se foi posto à mão, 0 se foi tirado do mapa; f.gid se foi escolhido no Google;
+// sem nenhum dos dois, vale o nome de um bairro, só em projeto que se passa em Salvador. Posição vinda de f.gid só aparece no mapa do Google.
 const VERSAO_DADOS = 1
 const KX = 111320 * Math.cos(12.9 * Math.PI / 180), KY = 110600
 const mx = (lon) => (lon + 38.5) * KX, my = (lat) => -(lat + 12.9) * KY
@@ -55,9 +57,45 @@ function peloNome (l) {
   return null
 }
 
+// O mapa do Google é um só e muda de lugar na página: cada mapa criado conta no limite da chave, e a tela é refeita a cada mudança.
+let gm = null
+async function pegaGoogle (g, esc_, bruto) {
+  await g.carrega()
+  if (gm && gm.esc_ === esc_) return gm
+  const { Map: Mapa, OverlayView } = google.maps, div = document.createElement('div'), camada = document.createElement('div')
+  div.className = 'mps-g'; camada.className = 'mps-p'
+  gm = { div, camada, esc_, novo: true, proj: null, ouve: {} }
+  const m = gm.map = new Mapa(div, { center: bruto, zoom: 12, disableDefaultUI: true, scaleControl: true, gestureHandling: 'greedy', colorScheme: esc_ ? 'DARK' : 'LIGHT', maxZoom: 21 }), eu = gm
+  class Alfinetes extends OverlayView {
+    onAdd () { this.getPanes().overlayMouseTarget.append(camada); eu.proj = this.getProjection() }
+    draw () { eu.proj = this.getProjection(); eu.ouve.desenha?.() }
+    onRemove () { camada.remove() }
+  }
+  gm.solta = (b) => OverlayView.preventMapHitsFrom(b)
+  new Alfinetes().setMap(m)
+  m.addListener('bounds_changed', () => eu.ouve.desenha?.())
+  m.addListener('click', (e) => eu.ouve.clique?.(e))
+  return gm
+}
+const claro = (el) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), s = document.createElement('i'); s.style.color = 'var(--card)'; el.append(s); c.fillStyle = getComputedStyle(s).color; s.remove(); c.fillRect(0, 0, 1, 1); const [r, g, b] = c.getImageData(0, 0, 1, 1).data; return r * .3 + g * .59 + b * .11 >= 128 }
+// a pesquisa aberta sobrevive ao redesenho da tela
+let busca = { de: '', q: '', r: null, erro: '', vai: false }
+
 export async function montar (el, o) {
   desmonta?.(); desmonta = null
-  if (!base) {
+  let G = null, recusa = null
+  if (o.g?.ligado()) {
+    if (!gm) el.innerHTML = '<p class="m" role="status" style="padding:16px">Abrindo o Google Maps…</p>'
+    try { G = await pegaGoogle(o.g, !claro(el), { lat: -12.9, lng: -38.43 }) } catch (e) { recusa = e }
+    if (!el.isConnected) return
+    if (G && o.g.recusou) { G = null; recusa = new Error(o.g.recusou) }
+    if (!G && !o.ssa) { // o mapa da Mesa só tem Salvador
+      el.innerHTML = `<div style="padding:16px"><p class="m">${esc(recusa.message)}</p><div class="row">${recusa.recarrega ? '<button data-m="recarrega">Recarregar</button>' : '<button data-m="denovo">Tentar de novo</button>'}<button data-m="config">Ajustes do Google Maps</button></div></div>`
+      el.onclick = (e) => ({ recarrega: () => location.reload(), denovo: () => montar(el, o), config: () => o.config() })[e.target.closest('[data-m]')?.dataset.m]?.()
+      return
+    }
+  }
+  if (!base && o.ssa) {
     el.innerHTML = '<p class="m" role="status" style="padding:16px">Abrindo o mapa…</p>'
     try { await pegaBase() } catch (e) {
       if (!el.isConnected) return
@@ -66,21 +104,25 @@ export async function montar (el, o) {
     }
   }
   if (!el.isConnected) return
-  const U = o.U, L = o.lugares.map((l) => { const g = Array.isArray(l.geo) ? l.geo : l.geo === 0 ? null : peloNome(l); return { ...l, g, auto: !!g && !Array.isArray(l.geo), x: g && mx(g[1]), y: g && my(g[0]) } })
+  const U = o.U, L = o.lugares.map((l) => {
+    const doG = G && l.gid && o.g.guardado(l.gid), mao = Array.isArray(l.geo), g = doG || (mao ? l.geo : l.geo === 0 || G && l.gid || !o.ssa ? null : peloNome(l))
+    return { ...l, g, auto: !!g && !mao && !doG, busca: !!G && !!l.gid && !doG, x: g && mx(g[1]), y: g && my(g[0]) }
+  })
   const por = (i) => L.find((l) => l.id === i), pai = (l) => l.em && por(l.em), onde = (l) => { for (let p = l, n = 0; p && n < 4; p = pai(p), n++) if (p.g) return p; return null }
   if (U.ms && !por(U.ms)) U.ms = ''
   if (U.mpo && !por(U.mpo)) U.mpo = ''
-  el.innerHTML = `<div class="mps-m"><div class="mps-t" tabindex="0" role="group" aria-label="Mapa. Setas movem, mais e menos aproximam e afastam."><canvas></canvas><div class="mps-p"></div></div>
-   <div class="mps-z"><button data-m="mais" aria-label="Aproximar" title="Aproximar">+</button><button data-m="menos" aria-label="Afastar" title="Afastar">−</button><button data-m="cidade" aria-label="Ver a cidade inteira" title="Ver a cidade inteira"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
-   <div class="mps-e" aria-hidden="true"><i></i><span></span></div>
-   <a class="mps-o" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a><div class="mps-b" role="status" hidden></div></div><div class="mps-l"></div>`
-  const quadro = el.querySelector('.mps-t'), cv = el.querySelector('canvas'), cx = cv.getContext('2d'), camada = el.querySelector('.mps-p'), lado = el.querySelector('.mps-l'), faixa = el.querySelector('.mps-b')
+  el.innerHTML = `<div class="mps-m"><div class="mps-t" tabindex="0" role="group" aria-label="Mapa. Setas movem, mais e menos aproximam e afastam.">${G ? '' : '<canvas></canvas><div class="mps-p"></div>'}</div>
+   <div class="mps-z">${G ? `<button data-m="sat" class="mps-s" aria-pressed="${G.map.getMapTypeId() === 'hybrid'}">Satélite</button>` : ''}<button data-m="mais" aria-label="Aproximar" title="Aproximar">+</button><button data-m="menos" aria-label="Afastar" title="Afastar">−</button><button data-m="cidade" aria-label="${G ? 'Ver todos os lugares' : 'Ver a cidade inteira'}" title="${G ? 'Ver todos os lugares' : 'Ver a cidade inteira'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+   ${G ? '' : `<div class="mps-e" aria-hidden="true"><i></i><span></span></div>
+   <a class="mps-o" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>`}<div class="mps-b" role="status" hidden></div></div><div class="mps-l"></div>`
+  const quadro = el.querySelector('.mps-t'), cv = el.querySelector('canvas'), cx = cv?.getContext('2d'), camada = G ? G.camada : el.querySelector('.mps-p'), lado = el.querySelector('.mps-l'), faixa = el.querySelector('.mps-b')
   let W = 0, H = 0, cor = null, raf = 0
+  if (G) { camada.replaceChildren(); quadro.append(G.div) }
   const X = (x) => (x - vista.x) * vista.k + W / 2, Y = (y) => (y - vista.y) * vista.k + H / 2
   const limita = () => { vista.k = Math.min(KMAX, Math.max(KMIN, vista.k)); vista.x = Math.min(LIM.x1, Math.max(LIM.x0, vista.x)); vista.y = Math.min(LIM.y1, Math.max(LIM.y0, vista.y)) }
   const enquadra = (b) => { vista = { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, k: Math.min(W / (b.x1 - b.x0), H / (b.y1 - b.y0)) }; limita() }
   const zoom = (f, px = W / 2, py = H / 2) => { const a = vista.x + (px - W / 2) / vista.k, b = vista.y + (py - H / 2) / vista.k; vista.k *= f; limita(); vista.x = a - (px - W / 2) / vista.k; vista.y = b - (py - H / 2) / vista.k; limita(); pede() }
-  const pede = () => { raf ||= requestAnimationFrame(() => { raf = 0; if (el.isConnected) desenha() }) }
+  const pede = () => { raf ||= requestAnimationFrame(() => { raf = 0; if (el.isConnected) G ? alfinetes() : desenha() }) }
 
   // As cores saem do tema em uso.
   function cores () {
@@ -137,50 +179,99 @@ export async function montar (el, o) {
 
   // Alfinetes: o nome vai para o lado que estiver livre; o que está dentro de outro só aparece quando se afasta dele na tela.
   const bot = new Map()
-  for (const l of L) if (l.g) {
+  const pino = (l) => {
     const b = document.createElement('button'); b.className = 'mps-a' + (l.em ? ' de' : ''); b.dataset.i = l.id; b.innerHTML = `<i></i><span>${esc(l.n)}</span>`; b.setAttribute('aria-label', `${l.n}, ${l.cenas.length} ${l.cenas.length === 1 ? 'cena' : 'cenas'}`)
-    b.onclick = () => { if (U.mpo) return; U.ms = U.ms === l.id ? '' : l.id; painel(); pede() }; camada.append(b); bot.set(l.id, b)
+    b.onclick = () => { if (U.mpo) return; U.ms = U.ms === l.id ? '' : l.id; painel(); pede() }; camada.append(b); bot.set(l.id, b); G?.solta(b)
   }
+  for (const l of L) if (l.g) pino(l)
   for (const b of bot.values()) b._w = b.lastChild.offsetWidth
+  // No Google, a conta de quem cabe é feita na tela (container) e o alfinete anda junto com o mapa (div).
+  const ll = (l) => new google.maps.LatLng(l.g[0], l.g[1]), naTela = (l) => { if (!G) return [X(l.x), Y(l.y)]; const p = G.proj.fromLatLngToContainerPixel(ll(l)); return [p.x, p.y] }
   function alfinetes () {
-    const cheio = [], ord = L.filter((l) => l.g).sort((a, b) => (b.id === U.ms) - (a.id === U.ms) || !!a.em - !!b.em), pts = ord.map((l) => [X(l.x), Y(l.y)])
+    if (G && !(G.proj?.fromLatLngToContainerPixel(G.map.getCenter()))) return []
+    const cheio = [], ord = L.filter((l) => l.g).sort((a, b) => (b.id === U.ms) - (a.id === U.ms) || !!a.em - !!b.em), pts = ord.map(naTela)
     pts.forEach(([x, y]) => cheio.push([x - 11, y - 28, x + 11, y + 3]))
     ord.forEach((l, i) => {
-      const b = bot.get(l.id), [x, y] = pts[i], p = pai(l) && onde(pai(l)), s = l.id === U.ms
-      b.hidden = x < -200 || x > W + 200 || y < -40 || y > H + 60 || !!p && !s && Math.hypot(X(p.x) - x, Y(p.y) - y) < 26
+      const b = bot.get(l.id), [x, y] = pts[i], p = pai(l) && onde(pai(l)), s = l.id === U.ms, pp = p && naTela(p), dv = G && G.proj.fromLatLngToDivPixel(ll(l))
+      b.hidden = x < -200 || x > W + 200 || y < -40 || y > H + 60 || !!p && !s && Math.hypot(pp[0] - x, pp[1] - y) < 26
       if (b.hidden) { cheio[i] = [0, 0, -1, -1]; return }
       const w = b._w ||= b.lastChild.offsetWidth, op = { d: [x + 13, y - 27, x + 15 + w, y - 1], e: [x - 15 - w, y - 27, x - 13, y - 1], b: [x - w / 2, y + 5, x + w / 2, y + 31], c: [x - w / 2, y - 56, x + w / 2, y - 30] }
       let l2 = 'd'; const ok = Object.keys(op).find((q) => !cheio.some((c, j) => j !== i && op[q][0] < c[2] && op[q][2] > c[0] && op[q][1] < c[3] && op[q][3] > c[1]) && op[q][0] > 0 && op[q][2] < W)
       if (ok) l2 = ok
-      b.className = `mps-a p${l2}${l.em ? ' de' : ''}${s ? ' on' : ''}${ok || s ? '' : ' so'}`; if (ok || s) cheio.push(op[l2]); b.style.transform = `translate(${x}px,${y}px)`
+      b.className = `mps-a p${l2}${l.em ? ' de' : ''}${s ? ' on' : ''}${ok || s ? '' : ' so'}`; if (ok || s) cheio.push(op[l2]); b.style.transform = `translate(${dv ? dv.x : x}px,${dv ? dv.y : y}px)`
     })
     return cheio
   }
 
-  const vai = (l) => { const p = onde(l); if (!p) return; vista.x = p.x; vista.y = p.y; vista.k = Math.max(vista.k, .09); limita() }
+  const vai = (l) => { const p = onde(l); if (!p) return; if (G) { G.map.setCenter(ll(p)); if (G.map.getZoom() < 15) G.map.setZoom(15); return } vista.x = p.x; vista.y = p.y; vista.k = Math.max(vista.k, .09); limita() }
+  const todos = () => {
+    const l = L.filter((x) => x.g), b = new google.maps.LatLngBounds()
+    if (o.ssa && l.length < 2) { b.extend({ lat: -12.775, lng: -38.565 }); b.extend({ lat: -13.025, lng: -38.30 }) } else if (!l.length) { G.map.setCenter({ lat: -14.2, lng: -51.9 }); return G.map.setZoom(4) }
+    if (l.length === 1 && !o.ssa) { G.map.setCenter(ll(l[0])); return G.map.setZoom(15) }
+    l.forEach((x) => b.extend(ll(x))); G.map.fitBounds(b, 60)
+  }
+  // Pesquisa no Google, no painel do lugar que está sendo posto no mapa
+  async function procura (q) {
+    const i = U.mpo; if (!i || !q.trim()) return
+    const minha = busca = { de: i, q, r: null, erro: '', vai: true }; painel()
+    let c = o.ssa ? [-12.9, -38.43] : null
+    if (!c) { const p = L.find((x) => x.g); if (p) c = p.g }
+    try { minha.r = await o.g.procura(q.trim(), c) } catch (e) { minha.erro = e.message }
+    minha.vai = false; if (busca === minha && U.mpo === i && el.isConnected) painel()
+  }
+  const buscaH = (l) => `<form class="mps-q"><label for="mpsQ">Procurar no Google Maps</label><div class="row"><input id="mpsQ" type="search" value="${esc(busca.de === l.id ? busca.q : l.n)}" autocomplete="off"><button class="p">Procurar</button></div></form>
+    <div role="status">${busca.de !== l.id ? '' : busca.vai ? '<p class="m">Procurando…</p>' : busca.erro ? `<p class="m">${esc(busca.erro)}</p>` : !busca.r.length ? '<p class="m">O Google não achou nada com esse nome. Tente o nome oficial, o endereço ou um lugar vizinho.</p>' : '<p class="m">Resultados do Google Maps. Escolha o certo:</p>'}</div>
+    ${busca.de === l.id && busca.r?.length ? `<ul class="mps-r">${busca.r.map((r, j) => `<li><button class="fl" data-m="acha" data-i="${j}">${esc(r.n)}<small class="m">${esc(r.e)}</small></button></li>`).join('')}</ul>` : ''}<p class="m">Você também pode tocar no mapa, no ponto certo.</p><button data-m="cancela">Cancelar</button>`
+  const troca = () => !o.g?.chave() ? '<p class="m">Com o Google Maps dá para pesquisar qualquer lugar pelo nome.</p><button data-m="config">Usar o Google Maps</button>'
+    : G ? o.ssa ? '<button data-m="usa" data-i="">Usar o mapa da Mesa</button>' : '' : `${recusa ? `<p class="m" role="status">${esc(recusa.message)}</p>` : ''}<div class="row">${recusa ? recusa.recarrega ? '<button data-m="recarrega">Recarregar</button>' : '<button data-m="config">Ajustes do Google Maps</button>' : '<button data-m="usa" data-i="1">Usar o Google Maps</button>'}</div>`
   function painel () {
     const l = U.ms && por(U.ms), q = U.mpo && por(U.mpo)
     faixa.hidden = !q; quadro.classList.toggle('mira', !!q)
-    faixa.innerHTML = q ? `<span>Toque no mapa onde fica <strong>${esc(q.n)}</strong></span><button data-m="cancela">Cancelar</button>` : ''
+    faixa.innerHTML = q ? `<span>${G ? 'Escolha um resultado ou toque no mapa' : `Toque no mapa onde fica <strong>${esc(q.n)}</strong>`}</span><button data-m="cancela">Cancelar</button>` : ''
     const it = (x) => `<li><button class="fl" data-m="sel" data-i="${esc(x.id)}">${esc(x.n)}${x.cenas.length ? ` <small class="m">${x.cenas.length} ${x.cenas.length === 1 ? 'cena' : 'cenas'}</small>` : ''}</button></li>`
     if (!l) {
       const no = L.filter((x) => x.g), fora = L.filter((x) => !onde(x) && !x.em)
-      lado.innerHTML = `<h3>No mapa <small>${no.length}</small></h3>${no.length ? `<ul>${no.map(it).join('')}</ul>` : '<p class="m">Nenhum lugar deste projeto foi achado em Salvador pelo nome. Escolha um abaixo e toque no mapa para dar o ponto dele.</p>'}${fora.length ? `<h3>Fora do mapa <small>${fora.length}</small></h3><ul>${fora.map((x) => `<li class="mps-f"><span>${esc(x.n)}</span><button data-m="poe" data-i="${esc(x.id)}" aria-label="Pôr ${esc(x.n)} no mapa">Pôr no mapa</button></li>`).join('')}</ul>` : ''}`
+      lado.innerHTML = `<h3>No mapa <small>${no.length}</small></h3>${no.length ? `<ul>${no.map(it).join('')}</ul>` : `<p class="m">${o.ssa ? 'Nenhum lugar deste projeto foi achado em Salvador pelo nome. ' : 'Nenhum lugar no mapa ainda. '}${G ? 'Toque em Pôr no mapa, abaixo, para procurar no Google.' : 'Escolha um abaixo e toque no mapa para dar o ponto dele.'}</p>`}${fora.length ? `<h3>Fora do mapa <small>${fora.length}</small></h3><ul>${fora.map((x) => `<li class="mps-f"><span>${esc(x.n)}</span><button data-m="poe" data-i="${esc(x.id)}" aria-label="Pôr ${esc(x.n)} no mapa">Pôr no mapa</button></li>`).join('')}</ul>` : ''}${troca()}`
       return
     }
+    if (q && G) { lado.innerHTML = `<h3 class="mps-n">${esc(q.n)}</h3>${buscaH(q)}`; return }
     const de = L.filter((x) => x.em === l.id), p = pai(l), pt = onde(l)
     lado.innerHTML = `<button data-m="todos">← Todos os lugares</button><h3 class="mps-n">${esc(l.n)}</h3>${p ? `<p class="m">em <button class="lk" data-m="sel" data-i="${esc(p.id)}">${esc(p.n)}</button></p>` : ''}${l.d ? `<p>${esc(l.d.length > 260 ? l.d.slice(0, 260).trimEnd() + '…' : l.d)}</p>` : ''}
-     ${l.auto ? '<p class="m">O ponto foi achado pelo nome. Se não for aí, use Mudar o ponto.</p>' : pt && pt !== l ? `<p class="m">Sem ponto próprio: fica junto de ${esc(pt.n)}.</p>` : !pt ? '<p class="m">Ainda não está no mapa.</p>' : ''}
+     ${l.gid && !G ? '<p class="m">O ponto escolhido no Google só aparece no mapa do Google.</p>' : l.busca ? `<p class="m" role="status">${esc(l.erro || 'Buscando o ponto no Google…')}</p>` : l.auto ? '<p class="m">O ponto foi achado pelo nome. Se não for aí, use Mudar o ponto.</p>' : pt && pt !== l ? `<p class="m">Sem ponto próprio: fica junto de ${esc(pt.n)}.</p>` : !pt ? '<p class="m">Ainda não está no mapa.</p>' : ''}
      <div class="row"><button class="p" data-m="ficha" data-i="${esc(l.id)}">Abrir ficha</button><button data-m="poe" data-i="${esc(l.id)}">${l.g ? 'Mudar o ponto' : pt ? 'Dar um ponto próprio' : 'Pôr no mapa'}</button>${l.g ? `<button data-m="tira" data-i="${esc(l.id)}">Tirar do mapa</button>` : ''}</div>
+     ${G && l.g ? `<p><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?${esc(new URLSearchParams({ api: 1, query: l.gid ? l.n : l.g.join(','), ...(l.gid ? { query_place_id: l.gid } : {}) }))}">Abrir no Google Maps</a></p>` : ''}
      ${de.length ? `<h4>O que fica dentro</h4><div class="row mps-d">${de.map((x) => `<button class="chip" data-m="sel" data-i="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div>` : ''}
      <h4>Cenas aqui <small>${l.cenas.length}</small></h4>${l.cenas.map((c) => `<button class="ref" data-m="cena" data-i="${esc(c.id)}">${esc(c.t)} <small>${esc(c.dt)}</small></button>`).join('') || '<p class="m">Nenhuma cena marcada neste lugar.</p>'}`
   }
   // No celular a lista fica embaixo do mapa: ao escolher um lugar, o mapa volta para a vista.
   const mostra = () => { if (matchMedia('(max-width:860px)').matches) el.scrollIntoView({ block: 'start' }) }
-  const poe = (i) => { U.mpo = i; U.ms = i; painel(); pede(); mostra() }
+  const poe = (i) => { U.mpo = i; U.ms = i; if (G) { procura(por(i).n); if (matchMedia('(max-width:860px)').matches) lado.scrollIntoView({ block: 'start' }) } else painel(); pede(); if (!G) mostra() }
   el.onclick = (e) => {
     const b = e.target.closest('[data-m]'); if (!b) return; const i = b.dataset.i
-    ;({ mais: () => zoom(1.7), menos: () => zoom(1 / 1.7), cidade: () => { enquadra(CIDADE); pede() }, todos: () => { U.ms = U.mpo = ''; painel(); pede() }, cancela: () => { U.mpo = ''; painel() }, sel: () => { U.ms = i; U.mpo = ''; vai(por(i)); painel(); pede(); mostra() }, poe: () => poe(i), tira: () => o.poe(i, 0), ficha: () => o.ficha(i), cena: () => o.cena(i) })[b.dataset.m]?.()
+    ;({ mais: () => G ? G.map.setZoom(G.map.getZoom() + 1) : zoom(1.7), menos: () => G ? G.map.setZoom(G.map.getZoom() - 1) : zoom(1 / 1.7), cidade: () => { if (G) return todos(); enquadra(CIDADE); pede() }, sat: () => { const s = G.map.getMapTypeId() !== 'hybrid'; G.map.setMapTypeId(s ? 'hybrid' : 'roadmap'); b.setAttribute('aria-pressed', s) }, acha: () => { const r = busca.r[i], l = U.mpo; o.g.lembra(r.id, r.g); U.mpo = ''; U.ms = l; U.mf = 1; o.poe(l, null, r.id) }, config: () => o.config(), recarrega: () => location.reload(), usa: () => { o.g.escolhe(!!i); U.mpo = ''; o.refaz() }, todos: () => { U.ms = U.mpo = ''; painel(); pede() }, cancela: () => { U.mpo = ''; painel() }, sel: () => { U.ms = i; U.mpo = ''; vai(por(i)); painel(); pede(); mostra() }, poe: () => poe(i), tira: () => o.poe(i, 0), ficha: () => o.ficha(i), cena: () => o.cena(i) })[b.dataset.m]?.()
+  }
+
+  el.onsubmit = (e) => { if (e.target.matches('.mps-q')) { e.preventDefault(); procura(el.querySelector('#mpsQ').value) } }
+
+  if (G) {
+    const mede = () => { W = quadro.clientWidth; H = quadro.clientHeight; pede() }, ro = new ResizeObserver(mede); ro.observe(quadro)
+    quadro.removeAttribute('tabindex')
+    G.ouve = {
+      desenha: pede,
+      clique (e) { if (!U.mpo) return; e.stop?.(); const i = U.mpo; U.mpo = ''; U.ms = i; e.placeId ? o.poe(i, null, e.placeId) : o.poe(i, [+e.latLng.lat().toFixed(5), +e.latLng.lng().toFixed(5)]) }
+    }
+    o.g.aoRecusar = () => { if (el.isConnected) montar(el, o) }
+    desmonta = () => { ro.disconnect(); cancelAnimationFrame(raf); G.ouve = {}; o.g.aoRecusar = null }
+    W = quadro.clientWidth; H = quadro.clientHeight
+    if (G.novo) { G.novo = false; todos() }
+    if (U.mf) { const l = por(U.ms); if (l && !l.busca) { vai(l); U.mf = 0 } }
+    painel(); pede()
+    for (const l of L) if (l.busca) o.g.onde(l.gid).then((g) => { l.g = g; l.busca = false }, (e) => { l.erro = e.st === 404 ? 'O Google não tem mais este lugar. Use Pôr no mapa para escolher de novo.' : e.message }).then(() => {
+      if (!el.isConnected || G.ouve.desenha !== pede) return
+      if (l.g) { pino(l); if (U.ms === l.id && U.mf) { vai(l); U.mf = 0 } }
+      if (!U.mpo) painel(); pede()
+    })
+    return
   }
 
   // Arrastar, pinça, roda e teclado
