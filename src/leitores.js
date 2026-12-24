@@ -57,6 +57,10 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
 
   // ---------- publicar ----------
   const igual = (a, b) => a.length === b.length && a.every((p, i) => p.s === b[i].s && (p.al || '') === (b[i].al || ''))
+  // Campo a campo: o banco devolve o JSON com as chaves em outra ordem, então comparar o texto dele acusaria mudança sempre.
+  const livrosIguais = (a, b) => (a || []).length === b.length && b.every((l, i) => ['id', 'n', 'capa'].every((k) => (a[i][k] || '') === (l[k] || '')))
+  const mesmoLivro = (L) => pub.titulo === L.titulo && pub.autor === L.autor && livrosIguais(pub.livros, L.livros)
+  let semCapa = false // a última publicação foi sem alguma capa, que não carregou
   function situacao () {
     const L = M.paraLeitores(), tem = new Map(cenas.map((c) => [c.cena_id, c]))
     const lista = L.cenas.map((c) => {
@@ -66,19 +70,21 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
     const daqui = new Set(L.cenas.map((c) => c.id))
     const noAr = lista.filter((c) => c.no)
     const ordem = noAr.some((c, i) => i && noAr[i - 1].p.ordem >= c.p.ordem)
-    const livro = !!pub && !!noAr.length && (pub.titulo !== L.titulo || pub.autor !== L.autor || JSON.stringify(pub.livros) !== JSON.stringify(L.livros))
+    const livro = !!pub && !!noAr.length && !mesmoLivro(L)
     return { L, lista, noAr, geral: ordem || livro, sumidas: cenas.filter((c) => !c.retirada_em && !daqui.has(c.cena_id)) }
   }
   // Título, autor, livros da série e capas. As capas só vão quando mudam.
   async function mandaLivro (L) {
-    if (pub && pub.titulo === L.titulo && pub.autor === L.autor && JSON.stringify(pub.livros) === JSON.stringify(L.livros)) return
+    semCapa = false
+    if (pub && mesmoLivro(L)) return
     const linha = { livro_id: id, titulo: L.titulo, autor: L.autor, livros: L.livros, atualizado_em: new Date().toISOString() }
     const assin = (l) => JSON.stringify((l || []).map((x) => [x.id, x.capa]))
     if (!pub || assin(pub.livros) !== assin(L.livros)) {
       await M.imgEspera?.(L.livros.map((l) => REF.exec(l.capa)?.[1]).filter(Boolean))
       const capas = {}
       let falta = false
-      for (const l of L.livros) if (l.capa) { const u = M.imgU(l.capa); if (/^data:image\//.test(u)) capas[l.id] = u; else falta = true }
+      for (const l of L.livros) if (l.capa) { const u = M.imgU(l.capa); if (/^data:image\/(jpeg|png|webp);base64,/.test(u)) capas[l.id] = u; else falta = true }
+      semCapa = falta
       if (falta) linha.livros = L.livros.map((l) => ({ ...l, capa: capas[l.id] ? l.capa : '' })) // tenta de novo na próxima
       linha.capas = capas
     }
@@ -116,7 +122,7 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
     await recarrega()
     ocupado = false
     if (este !== id) return bem
-    recado = bem ? foi : 'Não deu certo. Confira a internet e tente de novo.'
+    recado = bem ? typeof foi === 'function' ? foi() : foi : 'Não deu certo. Confira a internet e tente de novo.'
     desenha()
     return bem
   }
@@ -216,7 +222,7 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
     if (a === 'sub') { if (sub === 'coms' && i !== 'coms') eramNovos.clear(); sub = i; recado = ''; desenha() }
     else if (a === 'denovo') { erro = false; desenha(); recarrega().then(desenha) }
     else if (a === 'publica') { const q = i.split(' '); faz('Publicando…', q.length > 1 ? `${q.length} cenas no ar.` : 'A cena está no ar.', () => publica(q)) }
-    else if (a === 'atualiza') faz('Atualizando…', 'Os convidados já veem a versão nova.', () => publica(situacao().noAr.filter((c) => c.mudou).map((c) => c.id)))
+    else if (a === 'atualiza') faz('Atualizando…', () => semCapa ? 'O texto foi atualizado, mas uma capa não carregou e ficou de fora. Confira a internet e toque em Atualizar de novo.' : 'Os convidados já veem a versão nova.', () => publica(situacao().noAr.filter((c) => c.mudou).map((c) => c.id)))
     else if (a === 'retira') faz('Retirando…', 'Cena retirada. Os comentários ficam guardados e voltam se você publicar de novo.', () => muda('mesa_publicadas', { retirada_em: new Date().toISOString() }, { livro_id: id, cena_id: i }))
     else if (a === 'copia') passaLink(convites.find((c) => c.id === i))
     else if (a === 'desativa') { if (duas(b, 'Tocar de novo para desativar')) faz('Desativando…', 'Link desativado. Os comentários da pessoa continuam.', () => muda('mesa_convites', { desativado_em: new Date().toISOString() }, { id: i })) }
