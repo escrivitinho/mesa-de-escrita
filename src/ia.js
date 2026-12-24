@@ -34,16 +34,34 @@ const CHAVES = {
   gemini: ['https://aistudio.google.com/apikey', 'a página de chaves do Google', 'Alguns modelos têm uso gratuito com limite. Atenção: na parte gratuita, o Google pode usar o que você envia para melhorar os produtos dele. Na paga, não usa.']
 }
 
+// O pedido do botão Revisar. O mesmo texto serve para a conversa da Mesa e para a IA conectada.
+const pedido = (livro, c) => `Use a Mesa de escrita, projeto “${livro}”, e revise a cena “${c.tit || 'Sem título'}” (id ${c.id}${c.cap ? ', ' + c.cap : ''}).
+
+1. Leia a cena inteira. Leia também as cenas vizinhas e as fichas de quem aparece, o suficiente para conferir a continuidade. Veja as propostas já feitas: não repita as que estão esperando nem insista no que eu recusei.
+2. Proponha as revisões do texto na Mesa: erros de português e de digitação, frases confusas, repetições que não parecem de propósito, ritmo e contradições com as fichas ou com outras cenas. Faça uma proposta por assunto, com trechos curtos e o motivo. Comece pelo que mais importa e pare em dez.
+3. Preserve a minha voz. Fala coloquial e regional é de propósito. Não mexa no que já funciona.
+4. Dúvida sobre a história não vira proposta: pergunte na conversa.
+
+No fim, resuma em poucas linhas o que propôs.`
+// Endereços que abrem a IA com o pedido escrito. O Gemini não tem um, então lá é só colar.
+const ABRE = {
+  claude: (t, proj) => `https://claude.ai/new?${proj ? `project=${proj}&` : ''}q=${encodeURIComponent(t)}`,
+  chatgpt: (t) => 'https://chatgpt.com/?q=' + encodeURIComponent(t),
+  gemini: () => 'https://gemini.google.com/app'
+}
+
 export function iniciaIA ({ sb, M, usuario, projetoId }) {
   let id = null, cons = [], props = [], pronto = false, erro = false, ocupado = false
-  let qual = 'claude', modo = '', recado = '', recusa = null, recEm = '', texto = '', vistoEm = 0, copiaEm = 0, noCv = false
+  let qual = 'claude', modo = '', recado = '', recusa = null, recEm = '', texto = '', vistoEm = 0, copiaEm = 0, noCv = false, cv = null
 
   const pend = () => props.filter((p) => p.estado === 'pendente')
   const ativas = () => cons.filter((c) => !c.desativado_em && c.livro_id === id)
   const nomeDe = (p) => IAS[p.origem || iaDe(cons.find((c) => c.id === p.conexao_id)?.volta)]?.nome || 'IA'
   // o recado aparece na tela da IA e, quando a pessoa decidiu pelo painel da conversa, também nele
   const diz = (t) => { recado = t; for (const e of document.querySelectorAll('.iaM')) if (noCv || !e.closest('#cv')) e.textContent = t }
-  function selo () { const n = pend().length, tem = !!(n || props.length || ativas().length); if (M.prN !== n || M.prTem !== tem) { M.prN = n; M.prTem = tem; M.menu?.() } }
+  function selo () { const n = pend().length, tem = !!(n || props.length || ativas().length); if (M.prN !== n || M.prTem !== tem) { M.prN = n; M.prTem = tem; M.menu?.() } botao() }
+  // Revisar só aparece para quem tem uma IA: chave guardada ou conexão ligada neste projeto
+  function botao () { M.iaTem = !!(cv.chaves.qual() || ativas().length); const b = document.querySelector('[data-a=iaRv]'); if (b) b.hidden = !M.iaTem }
   function zera () { id = projetoId() || null; cons = []; props = []; pronto = false; erro = false; recusa = null; texto = ''; recado = ''; copiaEm = 0; selo() }
 
   async function carrega () {
@@ -73,7 +91,35 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     desenha()
   }
 
-  const cv = iniciaConversa({ sb, M, usuario, projetoId, ia: { proposta: (i) => props.find((p) => p.id === i), cartao: (p) => cartao(p, 'cv'), recusando: (i) => recusa === i && recEm === 'cv', atualiza: () => recarrega().then(() => { telaPropostas(); cv.desenha() }) } })
+  cv = iniciaConversa({ sb, M, usuario, projetoId, ia: { proposta: (i) => props.find((p) => p.id === i), cartao: (p) => cartao(p, 'cv'), recusando: (i) => recusa === i && recEm === 'cv', botao: () => { if (cv) botao() }, atualiza: () => recarrega().then(() => { telaPropostas(); cv.desenha() }) } })
+
+  // ---------- Revisar ----------
+  let espera = 0
+  function aviso (t, botoes = '') {
+    let e = $('iaAv')
+    if (!e) { e = document.createElement('div'); e.id = 'iaAv'; e.setAttribute('role', 'status'); document.body.append(e) }
+    e.hidden = false
+    e.innerHTML = `<p>${esc(t)}</p><div class="row">${botoes}<button data-ia="avX">Fechar</button></div>`
+  }
+  M.revisa = (c) => {
+    if (!c) return
+    if (!c.txt?.trim()) return aviso('Esta cena ainda não tem texto para revisar.')
+    if (!navigator.onLine) return aviso('Sem internet. Tente de novo quando a conexão voltar.')
+    const t = pedido(M.dados().titulo || 'Meu livro', c)
+    if (cv.chaves.qual()) { if (cv.abre() && !cv.manda(t, `Revise a cena “${c.tit || 'Sem título'}”.`)) aviso('A IA ainda está respondendo. Espere ela terminar e toque em Revisar de novo.'); return }
+    const k = iaDe(ativas()[0]?.volta)
+    if (!k) return M.irIA()
+    // a IA conectada lê a cópia da nuvem, então o que acabou de ser escrito sobe agora
+    M.gravaJa(); M.sincronizar()
+    const n = IAS[k].nome, url = ABRE[k](t, M.dados().iaProj), cola = navigator.clipboard?.writeText(t).then(() => true, () => false) || Promise.resolve(false)
+    const w = window.open(url, '_blank')
+    if (w) try { w.opener = null } catch (e) {}
+    espera = Date.now()
+    cola.then((ok) => aviso(`${w ? `Abri o ${n}` : `Falta abrir o ${n}`}. ${k === 'gemini' ? (ok ? 'O pedido está copiado: cole e envie.' : 'Copie o pedido, cole lá e envie.') : `Confira o pedido e envie.${ok ? ' Se a caixa vier vazia, cole: ele já está copiado.' : ''}`}${k === 'claude' ? '' : ' Se ele não encontrar a Mesa, digite @ e escolha a Mesa de escrita.'} As propostas chegam em Revisão › Propostas.`,
+      `<a target="_blank" rel="noopener" href="${esc(url)}">Abrir o ${n}</a><button data-ia="pedido" data-i="${esc(c.id)}">Copiar o pedido</button>`))
+  }
+  // de volta à Mesa depois de pedir a revisão, as propostas aparecem sem esperar o minuto
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - espera < 3600e3 && Date.now() - vistoEm > 4000) { vistoEm = 0; confere() } })
 
   // ---------- Ajustes › Conectar uma IA ----------
   function telaAjustes () {
@@ -95,6 +141,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     return `<p class="m">${plano}</p>
     <label class="iae">Endereço da Mesa<span class="row"><input id="iaU" readonly value="${ENDERECO}"><button class="p" data-ia="copia">Copiar</button></span></label>
     <ol class="ial">${passos.map((p) => `<li>${p}</li>`).join('')}</ol>
+    ${qual === 'claude' && id ? `<label class="iae">Projeto do Claude para as revisões (opcional)<input id="iaPj" value="${M.dados().iaProj ? 'https://claude.ai/project/' + esc(M.dados().iaProj) : ''}" placeholder="Cole o link do projeto" autocomplete="off"><small>O botão Revisar, na cena, tenta abrir a conversa dentro dele. Vale só para este livro.</small></label>` : ''}
     <p class="m">O que a IA ler segue as regras de privacidade da sua conta no ${n}.</p>
     <p class="m iaM" role="status">${esc(recado)}</p>
     <h3 class="sec">Conexões ligadas</h3>${!pronto ? `<p class="m">${erro ? 'Não consegui carregar. Confira a internet.' : usuario() ? 'Carregando…' : 'Entre na sua conta para conectar.'}</p>` : l.map((c) => `<div class="rg"><div><strong>${IAS[iaDe(c.volta)]?.nome || 'IA'}</strong><small class="lts">${esc(M.projetoNome?.(c.livro_id) || (c.livro_id === id ? M.dados().titulo : 'Outro projeto'))} · ${c.visto_em ? 'usada em ' + quando(c.visto_em) : 'ligada em ' + quando(c.criado_em)}</small></div><button data-ia="desliga" data-i="${c.id}">Desligar</button></div>`).join('') || '<p class="m">Nenhuma ainda.</p>'}`
@@ -181,6 +228,8 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     else if (a === 'modo') { modo = i; recado = ''; telaAjustes(); document.querySelector(`[data-ia=modo][data-i=${i}]`)?.focus() }
     else if (a === 'conversa') { cv.chaves.usar(qual); if (!cv.abre()) diz('Abra um projeto antes de conversar.') }
     else if (a === 'chaveX') { if (duas(b, 'Tocar de novo para apagar')) { cv.chaves.apaga(qual); recado = 'Chave apagada deste aparelho. Para ela deixar de valer, apague também no site do serviço.'; telaAjustes(); cv.desenha() } }
+    else if (a === 'avX') $('iaAv').hidden = true
+    else if (a === 'pedido') { const c = M.dados().cenas.find((x) => x.id === i); if (c) navigator.clipboard?.writeText(pedido(M.dados().titulo || 'Meu livro', c)).then(() => { b.textContent = 'Copiado' }, () => { b.textContent = 'Não consegui copiar' }) }
     else if (a === 'copia') { let ok = true; try { await navigator.clipboard.writeText(ENDERECO) } catch (x) { ok = false; $('iaU')?.select() } diz(ok ? 'Endereço copiado.' : 'Selecionei o endereço. Copie com Ctrl C.') }
     else if (a === 'denovo') { erro = false; desenha(); recarrega().then(desenha) }
     else if (a === 'desliga') { if (duas(b, 'Tocar de novo para desligar')) faz('Desligando…', 'Conexão desligada. Essa IA não lê mais o projeto.', async () => { const { data, error } = await sb.from('mesa_conexoes').update({ desativado_em: new Date().toISOString() }).eq('id', i).select('id'); if (error || !data.length) throw error || new Error('nada mudou') }) }
@@ -191,7 +240,13 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     else if (a === 'recusaX') { recusa = null; texto = ''; cartoes() }
   })
   document.addEventListener('input', (e) => { if (e.target.id === 'prT') texto = e.target.value })
-  document.addEventListener('change', (e) => { if (e.target.id === 'iaMod') { cv.chaves.modelo(qual, e.target.value); cv.desenha() } })
+  document.addEventListener('change', (e) => { 
+    if (e.target.id === 'iaPj') {
+      const v = e.target.value.trim(), m = /claude\.(?:ai|com)\/project\/([0-9a-f-]{36})(?![\w-])/i.exec(v)
+      if (v && !m) return diz('Esse link não é de um projeto do Claude. Abra o projeto no navegador e copie o endereço.')
+      M.dados().iaProj = m ? m[1] : ''; M.salva(); diz(m ? 'Projeto guardado.' : 'Projeto retirado.')
+    }
+    if (e.target.id === 'iaMod') { cv.chaves.modelo(qual, e.target.value); cv.desenha() } })
   document.addEventListener('submit', (e) => {
     if (e.target.id === 'iaF') {
       e.preventDefault()

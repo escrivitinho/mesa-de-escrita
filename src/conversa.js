@@ -40,7 +40,7 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
     return g?.u && g.u === usuario()?.id ? g : { u: usuario()?.id, qual: '', chaves: {} }
   }
   const poe = (g) => { localStorage.setItem(GUARDA, JSON.stringify(g)); avisaMenu() }
-  function avisaMenu () { const t = !!lida().qual; if (M.cvTem !== t) { M.cvTem = t; M.menu?.() } }
+  function avisaMenu () { const t = !!lida().qual; ia.botao(); if (M.cvTem !== t) { M.cvTem = t; M.menu?.() } }
   const chaves = {
     de: (k) => lida().chaves[k], qual: () => lida().qual,
     async guarda (k, chave) {
@@ -149,7 +149,8 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
     }
   }
 
-  function manda (t) {
+  // t: o que vai para a IA; curto: o que aparece na conversa, quando é diferente
+  function manda (t, curto = t) {
     const k = chaves.qual(), g = chaves.de(k)
     if (!t || roda() || !g || !projetoId()) return false
     confereProjeto()
@@ -159,7 +160,7 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
     if (x) notas.push(`Cena aberta agora: “${x.tit || 'Sem título'}” (id ${x.id}).`)
     for (const i of c.itens) if (i.q === 'prop') { const p = ia.proposta(i.id); if (p && p.estado !== 'pendente' && c.ditas[i.id] !== p.estado) { c.ditas[i.id] = p.estado; notas.push(`Proposta ${i.id}: ${p.estado}${p.resposta ? `, com a resposta “${p.resposta}”` : ''}.`) } }
     if (notas.length) partes.push(`[${notas.join(' ')}]`)
-    c.itens.push({ q: 'eu', t }); c.base = c.hist.length; PROVEDORES[k].pessoa(c.hist, partes)
+    c.itens.push({ q: 'eu', t: curto }); c.base = c.hist.length; PROVEDORES[k].pessoa(c.hist, partes)
     anda()
     return true
   }
@@ -244,5 +245,5 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fecha() } else if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'cvT' && matchMedia('(hover:hover)').matches) { e.preventDefault(); $('cvF').requestSubmit() }
   }, true)
 
-  return { chaves, abre, saiDaFrente, desenha, confereProjeto, pendente: () => roda() || !!$('cvT')?.value.trim() }
+  return { chaves, abre, manda, saiDaFrente, desenha, confereProjeto, pendente: () => roda() || !!$('cvT')?.value.trim() }
 }
