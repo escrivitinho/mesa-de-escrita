@@ -42,9 +42,9 @@ export const MANUAL = [
       ['Os livros de uma série', `${ir('Plano › Estrutura', 'livros', 'pv')}, em Livros da série.`],
       ['Data, lugar, resumo e quem está na cena', `Botão Editar ao lado do texto ou no cartão do Quadro. Veja ${as('Detalhes da cena', 'detalhes')}.`],
       ['Um personagem', `${ir('Compêndio › Personagens', 'Fichas')}, em Novo personagem. Dá para criar também de dentro da cena, só com o nome.`],
-      ['Parentesco, amizade, rivalidade', 'Na ficha do personagem, em Relações.'],
+      ['Parentesco, amizade, rivalidade', 'Na ficha do personagem, na aba Relações.'],
       ['Uma família, turma ou equipe', 'Compêndio › Personagens › Grupos.'],
-      ['O que muda no personagem', 'Na ficha: em Como é em cada livro ou em Como muda ao longo da história.'],
+      ['O que muda no personagem', 'Na ficha: escolha o livro embaixo do nome, ou use Como muda ao longo da história, na aba Na história.'],
       ['Uma cidade, uma casa, um quarto', `${ir('Compêndio › Lugares', 'Lugares')}. A casa fica dentro da cidade e o quarto dentro da casa.`],
       ['Onde o lugar fica em Salvador', `${ir('Compêndio › Lugares', 'Lugares')}, em Mapa.`],
       ['Um objeto importante', `${ir('Compêndio › Objetos', 'Objetos')}.`],
@@ -85,7 +85,7 @@ export const MANUAL = [
       'Citar um lugar no texto não muda o lugar da cena, porque dá para falar de um lugar estando em outro. Quem decide é você, ou o botão Ler a cena e marcar.',
       'Trocar o nome de um lugar ou de um objeto não mexe no texto. Use Buscar e substituir.',
       'Apagar uma ficha não apaga o nome do texto.',
-      'A idade escrita no texto é comparada com o campo Idade, não com o Nascimento.',
+      'A idade escrita no texto é comparada só com uma idade escrita na ficha, não com o Nascimento.',
       'Notas, recado, sinopse, Mundo e Ideias nunca entram no livro baixado.')}`],
     ['exemplo', 'O projeto de exemplo', '']
   ]],
@@ -172,15 +172,14 @@ export const MANUAL = [
     ['personagens', 'Personagens', `<p>Em ${ir('Compêndio › Personagens', 'Fichas')}, toque em Novo personagem. Só o nome é preciso para salvar.</p>
     <h3>Nome e nome de exibição</h3><p>O nome é o completo. O <strong>nome de exibição</strong> é como a pessoa aparece nas telas: Otávio Teles pode aparecer como Seu Otávio.</p>
     <h3>Foto</h3><p>Toque em <strong>Enquadrar</strong>, na foto da ficha ou do painel ao lado da cena. Arraste para mover e aproxime com o controle, a roda do mouse ou dois dedos. O mesmo enquadramento vale em todas as telas. Trocar a foto começa um enquadramento novo.</p>
-    <h3>As partes da ficha</h3>${ul(
-      '<strong>Quem é, Aparência, Jeito de ser, O que move, Passado e Na história:</strong> campos prontos. Preencha os que ajudarem.',
-      '<strong>Nascimento e mapa astral:</strong> com data, hora e cidade, a Mesa calcula o mapa.',
-      '<strong>Outros campos:</strong> para o que só esse personagem tem.',
-      '<strong>Arquétipo:</strong> toque em Escolher e marque um ou dois, com um parágrafo inicial para você editar.',
-      '<strong>Pesquisa e referências:</strong> anotações e links, que ficam recolhidos ao lado do texto.',
-      '<strong>No livro:</strong> as cenas em que a pessoa está e onde é citada.')}
+    <h3>As abas da ficha</h3><p>A foto, o nome e a escolha do livro ficam sempre em cima. O número ao lado de cada aba conta o que já está preenchido.</p>${ul(
+      '<strong>Quem é, Aparência, Jeito de ser, Motivação e passado:</strong> campos prontos. Preencha os que ajudarem.',
+      '<strong>Nascimento e mapa astral</strong>, em Quem é: com data, hora e cidade, a Mesa calcula o mapa. A idade sai da data de nascimento; o campo Idade só aparece quando não há data.',
+      '<strong>Na história:</strong> como começa e como termina, o que muda no caminho e as cenas em que a pessoa está ou é citada.',
+      '<strong>Outros:</strong> campos que só esse personagem tem, pesquisa e referências, que ficam recolhidas ao lado do texto, e Apagar personagem.',
+      '<strong>Arquétipo</strong>, em Jeito de ser: toque em Escolher e marque um ou dois, com um parágrafo inicial para você editar.')}
     <h3>Quando o personagem muda</h3><p>Há dois jeitos, e eles podem ser usados juntos.</p>${ul(
-      '<strong>Como é em cada livro</strong>, acima de Anotações: escolha o livro ou a parte e mude os campos. O que você não mudar continua igual.',
+      '<strong>Em cada livro:</strong> embaixo do nome, escolha o livro ou a parte e mude os campos. O que você não mudar continua igual.',
       '<strong>Como muda ao longo da história:</strong> para o que muda numa cena certa. Acrescenta uma informação ou substitui um campo daquela cena em diante, ou a partir de uma data, se a cena ainda não existe. Para o cargo, há o atalho Muda com o tempo; no cartão do nome, use Editar e Desta cena em diante.')}
     <p>Ao lado do texto, a ficha mostra só o que já aconteceu até ali e diz quantas mudanças estão escondidas.</p>
     <h3>Sai da história?</h3><p>Em Na história, marque se a pessoa morre ou vai embora e em qual cena. Se ela aparecer depois, a Mesa avisa.</p>
