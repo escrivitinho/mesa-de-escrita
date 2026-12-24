@@ -2,7 +2,7 @@
 // A chave fica em mesa_mapa_chave (RLS, só a própria conta) para valer no computador e no celular; o aparelho guarda uma cópia.
 // Regras do Google que mandam no desenho disto: o id do lugar (f.gid) pode ficar no livro para sempre, a posição que veio dele só
 // pode ficar guardada 30 dias (por isso mora no aparelho, em PONTOS, e nunca no livro) e não pode aparecer em mapa que não seja o do Google.
-const GUARDA = 'mesa-gm-chave', PONTOS = 'mesa-gm-pontos', ESCOLHA = 'mesa-gm-mapa', PRAZO = 29 * 864e5
+const GUARDA = 'mesa-gm-chave', PONTOS = 'mesa-gm-pontos', ESCOLHA = 'mesa-gm-mapa', NOMES = 'mesa-gm-nomes', PRAZO = 29 * 864e5
 const API = 'https://places.googleapis.com/v1/'
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
 const le = (k) => { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }
@@ -46,6 +46,9 @@ export function iniciaGoogle ({ sb, M, usuario }) {
     chave,
     // a pessoa pode ter a chave e preferir o mapa da Mesa
     ligado: () => !!chave() && le(ESCOLHA) !== 'mesa',
+    // o mapa abre limpo, só com os lugares do livro; a pessoa pode ligar os nomes do Google
+    nomes: () => le(NOMES) === 1,
+    poeNomes (s) { grava(NOMES, s ? 1 : null) },
     escolhe (g) { grava(ESCOLHA, g ? null : 'mesa') },
     async procura (q, perto) {
       const j = await pede('places:searchText', { method: 'POST', campos: 'places.id,places.displayName,places.formattedAddress,places.location', body: JSON.stringify({ textQuery: q, languageCode: 'pt-BR', regionCode: 'BR', pageSize: 6, ...(perto ? { locationBias: { circle: { center: { latitude: perto[0], longitude: perto[1] }, radius: 50000 } } } : {}) }) })
@@ -118,7 +121,7 @@ export function iniciaGoogle ({ sb, M, usuario }) {
     esquece(); diz('Chave apagada da Mesa. Para ela deixar de valer, apague também no Google.')
   })
 
-  function esquece () { for (const k of [GUARDA, PONTOS, ESCOLHA]) grava(k, null) }
+  function esquece () { for (const k of [GUARDA, PONTOS, ESCOLHA, NOMES]) grava(k, null) }
   // a chave guardada em outro aparelho chega aqui ao entrar; a apagada lá some daqui
   async function confere () {
     const u = usuario()?.id; if (!u) return

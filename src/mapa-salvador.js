@@ -59,13 +59,26 @@ function peloNome (l) {
 
 // O mapa do Google é um só e muda de lugar na página: cada mapa criado conta no limite da chave, e a tela é refeita a cada mudança.
 let gm = null
-async function pegaGoogle (g, esc_, bruto) {
+// O desenho do Google sai com as cores do tema. Limpo, ficam só ruas, água, verde e, por exigência do Google, a marca e os créditos:
+// sem nomes, comércios, transporte nem limites. O Google só aceita esses estilos em mapa RASTER, sem mapId.
+function estilos (el, nomes) {
+  const s = document.createElement('i'), c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); el.append(s)
+  const h = (v) => { s.style.color = v; c.fillStyle = getComputedStyle(s).color; c.fillRect(0, 0, 1, 1); return '#' + [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join('') }
+  const m = (k, p) => h(`color-mix(in srgb,${k} ${p}%,var(--card))`), e = !claro(el)
+  const pinta = (featureType, k, elementType = 'geometry') => ({ featureType, elementType, stylers: [{ color: k }] }), some = (featureType, elementType = 'all') => ({ featureType, elementType, stylers: [{ visibility: 'off' }] })
+  const l = [pinta('all', h('var(--card)')), pinta('water', m(e ? '#3f7f94' : '#7fb2c0', e ? 34 : 46)), pinta('poi.park', m('#7c9a4c', e ? 20 : 24)), pinta('landscape.natural', m('#7c9a4c', e ? 8 : 10)),
+    pinta('road.local', m('var(--ink)', e ? 20 : 17)), pinta('road.arterial', m('var(--ink)', e ? 30 : 26)), pinta('road.highway', m('var(--ink)', e ? 46 : 42)), some('road', 'geometry.stroke')]
+  if (nomes) l.push(pinta('all', h('var(--mut)'), 'labels.text.fill'), pinta('all', h('var(--card)'), 'labels.text.stroke'))
+  else l.push(some('all', 'labels'), some('transit'), some('administrative'))
+  s.remove(); return l
+}
+async function pegaGoogle (g, el, centro) {
   await g.carrega()
-  if (gm && gm.esc_ === esc_) return gm
+  if (gm) return gm
   const { Map: Mapa, OverlayView } = google.maps, div = document.createElement('div'), camada = document.createElement('div')
   div.className = 'mps-g'; camada.className = 'mps-p'
-  gm = { div, camada, esc_, novo: true, proj: null, ouve: {} }
-  const m = gm.map = new Mapa(div, { center: bruto, zoom: 12, disableDefaultUI: true, scaleControl: true, gestureHandling: 'greedy', colorScheme: esc_ ? 'DARK' : 'LIGHT', maxZoom: 21 }), eu = gm
+  gm = { div, camada, novo: true, proj: null, ouve: {} }
+  const m = gm.map = new Mapa(div, { center: centro, zoom: 12, backgroundColor: getComputedStyle(el).backgroundColor, styles: estilos(el, g.nomes()), renderingType: 'RASTER', disableDefaultUI: true, scaleControl: true, gestureHandling: 'greedy', maxZoom: 21 }), eu = gm
   class Alfinetes extends OverlayView {
     onAdd () { this.getPanes().overlayMouseTarget.append(camada); eu.proj = this.getProjection() }
     draw () { eu.proj = this.getProjection(); eu.ouve.desenha?.() }
@@ -86,7 +99,7 @@ export async function montar (el, o) {
   let G = null, recusa = null
   if (o.g?.ligado()) {
     if (!gm) el.innerHTML = '<p class="m" role="status" style="padding:16px">Abrindo o Google Maps…</p>'
-    try { G = await pegaGoogle(o.g, !claro(el), { lat: -12.9, lng: -38.43 }) } catch (e) { recusa = e }
+    try { G = await pegaGoogle(o.g, el, { lat: -12.9, lng: -38.43 }) } catch (e) { recusa = e }
     if (!el.isConnected) return
     if (G && o.g.recusou) { G = null; recusa = new Error(o.g.recusou) }
     if (!G && !o.ssa) { // o mapa da Mesa só tem Salvador
@@ -112,7 +125,7 @@ export async function montar (el, o) {
   if (U.ms && !por(U.ms)) U.ms = ''
   if (U.mpo && !por(U.mpo)) U.mpo = ''
   el.innerHTML = `<div class="mps-m"><div class="mps-t" tabindex="0" role="group" aria-label="Mapa. Setas movem, mais e menos aproximam e afastam.">${G ? '' : '<canvas></canvas><div class="mps-p"></div>'}</div>
-   <div class="mps-z">${G ? `<button data-m="sat" class="mps-s" aria-pressed="${G.map.getMapTypeId() === 'hybrid'}">Satélite</button>` : ''}<button data-m="mais" aria-label="Aproximar" title="Aproximar">+</button><button data-m="menos" aria-label="Afastar" title="Afastar">−</button><button data-m="cidade" aria-label="${G ? 'Ver todos os lugares' : 'Ver a cidade inteira'}" title="${G ? 'Ver todos os lugares' : 'Ver a cidade inteira'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+   <div class="mps-z">${G ? `<button data-m="sat" class="mps-s" aria-pressed="${!!G.sat}">Satélite</button><button data-m="nomes" class="mps-s" aria-pressed="${o.g.nomes()}" title="Mostrar ou esconder os nomes e os lugares do Google">Nomes</button>` : ''}<button data-m="mais" aria-label="Aproximar" title="Aproximar">+</button><button data-m="menos" aria-label="Afastar" title="Afastar">−</button><button data-m="cidade" aria-label="${G ? 'Ver todos os lugares' : 'Ver a cidade inteira'}" title="${G ? 'Ver todos os lugares' : 'Ver a cidade inteira'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
    ${G ? '' : `<div class="mps-e" aria-hidden="true"><i></i><span></span></div>
    <a class="mps-o" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>`}<div class="mps-b" role="status" hidden></div></div><div class="mps-l"></div>`
   const quadro = el.querySelector('.mps-t'), cv = el.querySelector('canvas'), cx = cv?.getContext('2d'), camada = G ? G.camada : el.querySelector('.mps-p'), lado = el.querySelector('.mps-l'), faixa = el.querySelector('.mps-b')
@@ -224,7 +237,13 @@ export async function montar (el, o) {
     ${busca.de === l.id && busca.r?.length ? `<ul class="mps-r">${busca.r.map((r, j) => `<li><button class="fl" data-m="acha" data-i="${j}">${esc(r.n)}<small class="m">${esc(r.e)}</small></button></li>`).join('')}</ul>` : ''}<p class="m">Você também pode tocar no mapa, no ponto certo.</p><button data-m="cancela">Cancelar</button>`
   const troca = () => !o.g?.chave() ? '<p class="m">Com o Google Maps dá para pesquisar qualquer lugar pelo nome.</p><button data-m="config">Usar o Google Maps</button>'
     : G ? o.ssa ? '<button data-m="usa" data-i="">Usar o mapa da Mesa</button>' : '' : `${recusa ? `<p class="m" role="status">${esc(recusa.message)}</p>` : ''}<div class="row">${recusa ? recusa.recarrega ? '<button data-m="recarrega">Recarregar</button>' : '<button data-m="config">Ajustes do Google Maps</button>' : '<button data-m="usa" data-i="1">Usar o Google Maps</button>'}</div>`
+  // Enquanto se procura o ponto de um lugar, os nomes do Google aparecem para dar a referência.
+  function veste () {
+    const n = o.g.nomes() || !!U.mpo, st = G.sat ? [] : estilos(el, n), k = `${n}${!!G.sat}` + JSON.stringify(st); if (G.veste === k) return
+    G.veste = k; G.map.setOptions({ styles: st, clickableIcons: n, mapTypeId: G.sat ? n ? 'hybrid' : 'satellite' : 'roadmap' })
+  }
   function painel () {
+    if (G) veste()
     const l = U.ms && por(U.ms), q = U.mpo && por(U.mpo)
     faixa.hidden = !q; quadro.classList.toggle('mira', !!q)
     faixa.innerHTML = q ? `<span>${G ? 'Escolha um resultado ou toque no mapa' : `Toque no mapa onde fica <strong>${esc(q.n)}</strong>`}</span><button data-m="cancela">Cancelar</button>` : ''
@@ -248,7 +267,7 @@ export async function montar (el, o) {
   const poe = (i) => { U.mpo = i; U.ms = i; if (G) { procura(por(i).n); if (matchMedia('(max-width:860px)').matches) lado.scrollIntoView({ block: 'start' }) } else painel(); pede(); if (!G) mostra() }
   el.onclick = (e) => {
     const b = e.target.closest('[data-m]'); if (!b) return; const i = b.dataset.i
-    ;({ mais: () => G ? G.map.setZoom(G.map.getZoom() + 1) : zoom(1.7), menos: () => G ? G.map.setZoom(G.map.getZoom() - 1) : zoom(1 / 1.7), cidade: () => { if (G) return todos(); enquadra(CIDADE); pede() }, sat: () => { const s = G.map.getMapTypeId() !== 'hybrid'; G.map.setMapTypeId(s ? 'hybrid' : 'roadmap'); b.setAttribute('aria-pressed', s) }, acha: () => { const r = busca.r[i], l = U.mpo; o.g.lembra(r.id, r.g); U.mpo = ''; U.ms = l; U.mf = 1; o.poe(l, null, r.id) }, config: () => o.config(), recarrega: () => location.reload(), usa: () => { o.g.escolhe(!!i); U.mpo = ''; o.refaz() }, todos: () => { U.ms = U.mpo = ''; painel(); pede() }, cancela: () => { U.mpo = ''; painel() }, sel: () => { U.ms = i; U.mpo = ''; vai(por(i)); painel(); pede(); mostra() }, poe: () => poe(i), tira: () => o.poe(i, 0), ficha: () => o.ficha(i), cena: () => o.cena(i) })[b.dataset.m]?.()
+    ;({ mais: () => G ? G.map.setZoom(G.map.getZoom() + 1) : zoom(1.7), menos: () => G ? G.map.setZoom(G.map.getZoom() - 1) : zoom(1 / 1.7), cidade: () => { if (G) return todos(); enquadra(CIDADE); pede() }, sat: () => { G.sat = !G.sat; veste(); b.setAttribute('aria-pressed', G.sat) }, nomes: () => { const s = !o.g.nomes(); o.g.poeNomes(s); veste(); b.setAttribute('aria-pressed', s) }, acha: () => { const r = busca.r[i], l = U.mpo; o.g.lembra(r.id, r.g); U.mpo = ''; U.ms = l; U.mf = 1; o.poe(l, null, r.id) }, config: () => o.config(), recarrega: () => location.reload(), usa: () => { o.g.escolhe(!!i); U.mpo = ''; o.refaz() }, todos: () => { U.ms = U.mpo = ''; painel(); pede() }, cancela: () => { U.mpo = ''; painel() }, sel: () => { U.ms = i; U.mpo = ''; vai(por(i)); painel(); pede(); mostra() }, poe: () => poe(i), tira: () => o.poe(i, 0), ficha: () => o.ficha(i), cena: () => o.cena(i) })[b.dataset.m]?.()
   }
 
   el.onsubmit = (e) => { if (e.target.matches('.mps-q')) { e.preventDefault(); procura(el.querySelector('#mpsQ').value) } }

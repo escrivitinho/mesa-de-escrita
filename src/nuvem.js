@@ -140,6 +140,7 @@ async function sincronizar (forcar) {
         return
       } else {
         const l = await baixaLivro(r.id)
+        if (meta.sujo) { clearTimeout(timer); timer = setTimeout(() => sincronizar(), 2500); return } // escreveu enquanto baixava: a próxima decide
         Object.assign(meta, { id: l.id, versao: l.versao, sujo: false }); grava()
         M.usar(l.dados)
       }
@@ -383,6 +384,12 @@ if (VERSAO) {
   for (const n of ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart']) addEventListener(n, () => { mexeu = Date.now() }, { passive: true })
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { fora = saiu ? Date.now() - saiu : 0; confere(true) } else saiu = Date.now() })
   setInterval(() => confere(), 60 * 1000)
+  // Com a Mesa parada e tudo salvo, busca o que mudou em outro aparelho, para a próxima edição não virar conflito.
+  setInterval(async () => {
+    const quieto = () => usuario && meta.id && navigator.onLine && document.visibilityState === 'visible' && seguro(false) && $('projetos')?.hidden !== false && !document.querySelector('dialog[open]')
+    if (!quieto() || achada) return
+    try { const r = await puxa(); if (r && r.versao > (meta.versao || 0) && quieto()) await sincronizar() } catch (e) {}
+  }, 60 * 1000)
 }
 
 
