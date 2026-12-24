@@ -3,6 +3,7 @@
 // Com a chave, o fundo é o Google Maps, com pesquisa de lugares; os alfinetes e o painel são os mesmos.
 // Onde fica cada lugar: f.geo = [lat, lon] se foi posto à mão, 0 se foi tirado do mapa; f.gid se foi escolhido no Google;
 // f.area é o contorno de uma região: o lugar vira área com nome, e os alfinetes de dentro aparecem nela.
+// D.rotas são caminhos entre dois lugares: { id, n, tipo: terra | pe | mar, de, ate, d, pts: [[lat, lon]], osm: 1 se seguem ruas do OpenStreetMap }.
 // Sem ponto nem contorno, vale o nome de um bairro, só em projeto que se passa em Salvador. Posição vinda de f.gid só aparece no mapa do Google.
 const VERSAO_DADOS = 1
 const KX = 111320 * Math.cos(12.9 * Math.PI / 180), KY = 110600
@@ -93,11 +94,14 @@ async function pegaGoogle (g, el, centro) {
 }
 const claro = (el) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), s = document.createElement('i'); s.style.color = 'var(--card)'; el.append(s); c.fillStyle = getComputedStyle(s).color; s.remove(); c.fillRect(0, 0, 1, 1); const [r, g, b] = c.getImageData(0, 0, 1, 1).data; return r * .3 + g * .59 + b * .11 >= 128 }
 // a pesquisa aberta sobrevive ao redesenho da tela
-// contorno em edição: { id, pts: [[lat, lon]], sel }
+// linha em edição: { id, pts: [[lat, lon]], sel }; o contorno de um lugar é fechado, e o de uma rota é aberto e leva os campos em des.rota
 let des = null
 const centro = (a) => { let x = 0, y = 0, s = 0; a.forEach((p, i) => { const q = a[(i + 1) % a.length], c = p[1] * q[0] - q[1] * p[0]; s += c; x += (p[1] + q[1]) * c; y += (p[0] + q[0]) * c }); return Math.abs(s) > 1e-12 ? [y / 3 / s, x / 3 / s] : a[0] }
 const dentro = (a, [la, lo]) => { let d = false; for (let i = 0, j = a.length - 1; i < a.length; j = i++) if (a[i][0] > la !== a[j][0] > la && lo < (a[j][1] - a[i][1]) * (la - a[i][0]) / (a[j][0] - a[i][0]) + a[i][1]) d = !d; return d }
 const tamanho = (a) => { let s = 0; a.forEach((p, i) => { const q = a[(i + 1) % a.length]; s += p[1] * q[0] - q[1] * p[0] }); return Math.abs(s) }
+const TIPOS = [['terra', 'Por terra'], ['pe', 'A pé'], ['mar', 'Pelo mar']]
+const tipoN = (r) => (TIPOS.find((t) => t[0] === r.tipo) || TIPOS[0])[1]
+const kms = (a) => { let s = 0; for (let i = 1; i < a.length; i++) s += Math.hypot((a[i][0] - a[i - 1][0]) * KY, (a[i][1] - a[i - 1][1]) * 111320 * Math.cos(a[i][0] * Math.PI / 180)); return (s / 1000).toLocaleString('pt-BR', { maximumFractionDigits: s < 1e4 ? 1 : 0 }) + ' km' }
 let busca = { de: '', q: '', r: null, erro: '', vai: false }
 
 export async function montar (el, o) {
@@ -130,19 +134,21 @@ export async function montar (el, o) {
   const por = (i) => L.find((l) => l.id === i), pai = (l) => l.em && por(l.em), onde = (l) => { for (let p = l, n = 0; p && n < 4; p = pai(p), n++) if (p.g) return p; return null }
   if (U.ms && !por(U.ms)) U.ms = ''
   if (U.mpo && !por(U.mpo)) U.mpo = ''
-  if (!U.mar || !por(U.mar)) { U.mar = ''; des = null }
+  const R = o.rotas || [], rota = (i) => R.find((r) => r.id === i)
+  if (U.mr && !rota(U.mr)) U.mr = ''
+  if (!U.mar || !(des?.rota || por(U.mar))) { U.mar = ''; des = null }
   el.innerHTML = `<div class="mps-m"><div class="mps-t" tabindex="0" role="group" aria-label="Mapa. Setas movem, mais e menos aproximam e afastam.">${G ? '' : '<canvas></canvas><div class="mps-p"></div>'}</div>
    <div class="mps-z">${G ? `<button data-m="sat" class="mps-s" aria-pressed="${!!G.sat}">Satélite</button><button data-m="nomes" class="mps-s" aria-pressed="${o.g.nomes()}" title="Mostrar ou esconder os nomes e os lugares do Google">Nomes</button>` : ''}<button data-m="mais" aria-label="Aproximar" title="Aproximar">+</button><button data-m="menos" aria-label="Afastar" title="Afastar">−</button><button data-m="cidade" aria-label="${G ? 'Ver todos os lugares' : 'Ver a cidade inteira'}" title="${G ? 'Ver todos os lugares' : 'Ver a cidade inteira'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
    ${G ? '' : `<div class="mps-e" aria-hidden="true"><i></i><span></span></div>
    <a class="mps-o" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>`}<div class="mps-b" role="status" hidden></div></div><div class="mps-l"></div>`
   const quadro = el.querySelector('.mps-t'), cv = el.querySelector('canvas'), cx = cv?.getContext('2d'), camada = G ? G.camada : el.querySelector('.mps-p'), lado = el.querySelector('.mps-l'), faixa = el.querySelector('.mps-b')
   let W = 0, H = 0, cor = null, raf = 0
-  if (G) { camada.replaceChildren(); quadro.append(G.div); G.pol?.forEach((p) => p.setMap(null)); G.pol = new Map() }
+  if (G) { camada.replaceChildren(); quadro.append(G.div); G.pol?.forEach((p) => p.setMap(null)); G.pol = new Map(); G.lin?.forEach((p) => p.setMap(null)); G.lin = new Map() }
   const X = (x) => (x - vista.x) * vista.k + W / 2, Y = (y) => (y - vista.y) * vista.k + H / 2
   const limita = () => { vista.k = Math.min(KMAX, Math.max(KMIN, vista.k)); vista.x = Math.min(LIM.x1, Math.max(LIM.x0, vista.x)); vista.y = Math.min(LIM.y1, Math.max(LIM.y0, vista.y)) }
   const enquadra = (b) => { vista = { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, k: Math.min(W / (b.x1 - b.x0), H / (b.y1 - b.y0)) }; limita() }
   const zoom = (f, px = W / 2, py = H / 2) => { const a = vista.x + (px - W / 2) / vista.k, b = vista.y + (py - H / 2) / vista.k; vista.k *= f; limita(); vista.x = a - (px - W / 2) / vista.k; vista.y = b - (py - H / 2) / vista.k; limita(); pede() }
-  const pede = () => { raf ||= requestAnimationFrame(() => { raf = 0; if (el.isConnected) { G ? (regioesG(), alfinetes()) : desenha(); alcas() } }) }
+  const pede = () => { raf ||= requestAnimationFrame(() => { raf = 0; if (el.isConnected) { G ? (regioesG(), rotasG(), alfinetes()) : desenha(); alcas() } }) }
 
   // As cores saem do tema em uso.
   function cores () {
@@ -174,6 +180,11 @@ export async function montar (el, o) {
       cx.beginPath(); r.pts.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](mx(p[1]), my(p[0]))); cx.closePath()
       cx.globalAlpha = r.forte ? .26 : .15; cx.fillStyle = r.cor; cx.fill(); cx.globalAlpha = 1; cx.strokeStyle = r.cor; cx.lineWidth = (r.forte ? 3 : 2) / k; cx.stroke()
     }
+    for (const r of rotas()) {
+      cx.beginPath(); r.pts.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](mx(p[1]), my(p[0]))); cx.globalAlpha = r.fraca ? .35 : 1
+      cx.strokeStyle = cor.terra; cx.lineWidth = (r.forte ? 9 : 6) / k; cx.stroke()
+      cx.setLineDash(TRACO[r.tipo]?.map((n) => n / k) || []); cx.strokeStyle = r.cor; cx.lineWidth = (r.forte ? 5 : 3) / k; cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1
+    }
     cx.setTransform(d, 0, 0, d, 0, 0); cx.textAlign = 'center'; cx.textBaseline = 'middle'
     const cheio = alfinetes(), bate = (r) => cheio.some((c) => r[0] < c[2] && r[2] > c[0] && r[1] < c[3] && r[3] > c[1])
     const escreve = (t, x, y, c, f, gira) => { cx.font = f; cx.save(); cx.translate(x, y); if (gira) cx.rotate(gira); cx.lineWidth = 3.5; cx.strokeStyle = cor.terra; cx.globalAlpha = .85; if (c !== cor.agua) cx.strokeText(t, 0, 0); cx.globalAlpha = 1; cx.fillStyle = c; cx.fillText(t, 0, 0); cx.restore() }
@@ -201,11 +212,45 @@ export async function montar (el, o) {
     const alvo = 110 / k, p = 10 ** Math.floor(Math.log10(alvo)), v = [5, 2, 1].map((n) => n * p).find((n) => n <= alvo), es = el.querySelector('.mps-e'); es.firstChild.style.width = v * k + 'px'; es.lastChild.textContent = v >= 1000 ? v / 1000 + ' km' : v + ' m'
   }
 
+  // A cor já resolvida: canvas e Google não entendem light-dark().
+  const amostra = el.appendChild(document.createElement('i')); amostra.hidden = true
+  const tom = (v) => { amostra.style.color = `var(${v})`; return getComputedStyle(amostra).color }
+
   // Regiões: a que está sendo desenhada aparece com o contorno novo.
   function regioes () {
-    const s = getComputedStyle(el), loc = s.getPropertyValue('--loc').trim(), pri = s.getPropertyValue('--pri').trim()
+    const loc = tom('--loc'), pri = tom('--pri')
     const l = L.filter((x) => x.area && x.id !== des?.id).map((x) => ({ id: x.id, pts: x.area, cor: x.id === U.ms ? pri : loc, forte: x.id === U.ms })).sort((a, b) => tamanho(b.pts) - tamanho(a.pts))
-    return des ? [...l, { id: des.id, pts: des.pts, cor: pri, forte: true }] : l
+    return des && !des.rota ? [...l, { id: des.id, pts: des.pts, cor: pri, forte: true }] : l
+  }
+  // Rotas: a escolhida fica forte, e as outras, apagadas. Pelo mar e a pé, a linha é tracejada.
+  const TRACO = { mar: [9, 9], pe: [1, 8] }
+  function rotas () {
+    if (U.mrx && !des?.rota && !U.mr) return []
+    const cor = tom('--rota'), at = des?.rota ? des.id : U.mr
+    const l = R.filter((r) => r.id !== des?.id && r.pts?.length > 1).map((r) => ({ id: r.id, pts: r.pts, tipo: r.tipo, cor, forte: r.id === at, fraca: !!at && r.id !== at || !!des }))
+    if (des?.rota) l.push({ id: des.id, pts: des.pts, tipo: des.rota.tipo, cor, forte: true })
+    return l.sort((a, b) => a.forte - b.forte)
+  }
+  function rotasG () {
+    const l = rotas(), fundo = getComputedStyle(el).backgroundColor
+    for (const [i, p] of G.lin) if (!l.some((r) => i.startsWith(r.id + '|'))) { p.setMap(null); G.lin.delete(i) }
+    l.forEach((r, z) => [0, 1].forEach((c) => {
+      const i = r.id + '|' + c; let p = G.lin.get(i); if (!p) G.lin.set(i, p = new google.maps.Polyline({ map: G.map, clickable: false }))
+      const k = JSON.stringify([r, z]); if (p._k === k) return; p._k = k
+      const op = r.fraca ? .35 : 1, w = r.forte ? 5 : 3, t = c && TRACO[r.tipo]
+      p.setOptions({ path: r.pts.map(([lat, lng]) => ({ lat, lng })), strokeColor: c ? r.cor : fundo, strokeWeight: c ? w : w + 4, strokeOpacity: t ? 0 : op, zIndex: 100 + 2 * z + c,
+        icons: t ? [{ icon: { path: `M 0,0 0,${t[0]}`, strokeColor: r.cor, strokeOpacity: op, strokeWeight: w, scale: 1 }, offset: '0', repeat: t[0] + t[1] + 'px' }] : [] })
+    }))
+  }
+  // As rotas sob o toque, da mais perto para a mais longe.
+  function rotasEm (g) {
+    const [x, y] = emTela(g), l = []
+    for (const r of rotas()) {
+      let m = 1e9; const p = r.pts.map(emTela)
+      for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], u = p[i][0] - a, v = p[i][1] - b, t = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1))); m = Math.min(m, Math.hypot(a + t * u - x, b + t * v - y)) }
+      if (m < 13) l.push([m, r.id])
+    }
+    return l.sort((a, b) => a[0] - b[0]).map((q) => q[1])
   }
   function regioesG () {
     const l = regioes()
@@ -217,9 +262,11 @@ export async function montar (el, o) {
       p.setOptions({ paths: r.pts.map(([lat, lng]) => ({ lat, lng })), strokeColor: r.cor, strokeWeight: r.forte ? 3 : 2, fillColor: r.cor, fillOpacity: r.forte ? .26 : .15, zIndex: z })
     })
   }
-  // Toque no mapa, fora de um alfinete: escolhe a menor região que contém o ponto.
+  // Toque no mapa, fora de um alfinete: escolhe a rota ali ou a menor região que contém o ponto. Onde várias rotas passam juntas, cada toque vai para a seguinte.
   function tocou (g) {
     if (des) return
+    const rs = rotasEm(g).sort(); if (rs.length) { U.mr = rs[(rs.indexOf(U.mr) + 1) % rs.length]; U.ms = ''; painel(); pede(); return }
+    if (U.mr) { U.mr = ''; painel(); pede() }
     const r = L.filter((x) => x.area && dentro(x.area, g)).sort((a, b) => tamanho(a.area) - tamanho(b.area))[0]
     if (r && r.id !== U.ms) { U.ms = r.id; painel(); pede() }
   }
@@ -227,17 +274,30 @@ export async function montar (el, o) {
   const emGeo = (a, b) => { if (!G) return paraGeo(vista.x + (a - W / 2) / vista.k, vista.y + (b - H / 2) / vista.k); const p = G.proj.fromContainerPixelToLatLng(new google.maps.Point(a, b)); return [p.lat(), p.lng()] }
   const caixa = (a) => { const p = a.map(emTela), x = p.map((q) => q[0]), y = p.map((q) => q[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] }
 
-  // Alças do contorno: as cheias são os cantos; as pequenas, no meio de cada lado, viram um canto novo ao arrastar.
-  let vs = []
+  // Alças da linha: as cheias são os cantos; as pequenas, no meio de cada trecho, viram um canto novo ao arrastar.
+  // Uma rota tem muitos cantos: só aparecem os que cabem na tela, e aproximar mostra os outros.
+  let vs = [], hs = []
+  const minimo = () => des.rota ? 2 : 3
+  function quais () {
+    const n = des.pts.length, cantos = []
+    if (!des.rota) return [...des.pts.map((g, i) => ({ i, g })), ...des.pts.map((g, i) => { const q = des.pts[(i + 1) % n]; return { i: i + 1, g: [(g[0] + q[0]) / 2, (g[1] + q[1]) / 2], meio: true } })]
+    const t = des.pts.map(emTela), meios = []; let u = null
+    t.forEach((p, i) => {
+      const fora = p[0] < -40 || p[0] > W + 40 || p[1] < -40 || p[1] > H + 40, pontas = i === 0 || i === n - 1
+      if (!fora && (pontas || i === des.sel || !u || Math.hypot(p[0] - u[0], p[1] - u[1]) > 24 && Math.hypot(p[0] - t[n - 1][0], p[1] - t[n - 1][1]) > 24)) { cantos.push({ i, g: des.pts[i] }); u = p }
+      if (i && Math.hypot(p[0] - t[i - 1][0], p[1] - t[i - 1][1]) > 56) meios.push({ i, g: [(des.pts[i][0] + des.pts[i - 1][0]) / 2, (des.pts[i][1] + des.pts[i - 1][1]) / 2], meio: true })
+    })
+    return [...cantos, ...meios]
+  }
   function alcas () {
     if (!des) { vs.forEach((v) => v.remove()); vs = []; return }
     if (G && !G.proj?.fromLatLngToContainerPixel(G.map.getCenter())) return
-    const n = des.pts.length
-    while (vs.length > 2 * n) vs.pop().remove()
-    while (vs.length < 2 * n) { const v = document.createElement('button'), k = vs.length; v.onpointerdown = (e) => pega(e, k); v.onkeydown = (e) => tecla(e, k); G?.gestos(v); camada.append(v); vs.push(v) }
+    hs = quais(); const n = des.pts.length
+    while (vs.length > hs.length) vs.pop().remove()
+    while (vs.length < hs.length) { const v = document.createElement('button'), k = vs.length; v.onpointerdown = (e) => pega(e, k); v.onkeydown = (e) => tecla(e, k); G?.gestos(v); camada.append(v); vs.push(v) }
     const c0 = G && G.map.getCenter(), a0 = G && G.proj.fromLatLngToContainerPixel(c0), b0 = G && G.proj.fromLatLngToDivPixel(c0), dx = G ? b0.x - a0.x : 0, dy = G ? b0.y - a0.y : 0
     vs.forEach((v, k) => {
-      const meio = k >= n, i = k % n, q = des.pts[(i + 1) % n], g = meio ? [(des.pts[i][0] + q[0]) / 2, (des.pts[i][1] + q[1]) / 2] : des.pts[i], [x, y] = emTela(g)
+      const { i, g, meio } = hs[k], [x, y] = emTela(g)
       v.className = 'mps-v' + (meio ? ' meio' : des.sel === i ? ' on' : ''); v.tabIndex = meio ? -1 : 0; v.setAttribute('aria-label', meio ? 'Criar um canto' : `Canto ${i + 1} de ${n}. Setas movem, Delete apaga.`)
       v.style.transform = `translate(${x + dx}px,${y + dy}px)`
     })
@@ -245,22 +305,22 @@ export async function montar (el, o) {
   function pega (e, k) {
     if (e.button) return
     e.preventDefault(); e.stopPropagation()
-    const n = des.pts.length, r = quadro.getBoundingClientRect(), id = e.pointerId
-    if (k >= n) { const i = k - n, q = des.pts[(i + 1) % n]; des.pts.splice(i + 1, 0, [(des.pts[i][0] + q[0]) / 2, (des.pts[i][1] + q[1]) / 2]); k = i + 1 }
-    des.sel = k
-    const [ox, oy] = emTela(des.pts[k]), fx = ox - (e.clientX - r.left), fy = oy - (e.clientY - r.top)
-    const move = (m) => { if (m.pointerId !== id || !des) return; m.preventDefault(); des.pts[k] = emGeo(m.clientX - r.left + fx, m.clientY - r.top + fy); pede() }
-    const solta = (m) => { if (m.pointerId !== id) return; for (const t of ['pointermove', 'pointerup', 'pointercancel']) removeEventListener(t, t === 'pointermove' ? move : solta, true); if (el.isConnected && des) painel() }
+    const r = quadro.getBoundingClientRect(), id = e.pointerId, h = hs[k], i = h.i
+    if (h.meio) des.pts.splice(i, 0, [...h.g])
+    des.sel = i; let mexeu = !!h.meio
+    const [ox, oy] = emTela(des.pts[i]), fx = ox - (e.clientX - r.left), fy = oy - (e.clientY - r.top)
+    const move = (m) => { if (m.pointerId !== id || !des) return; m.preventDefault(); mexeu = true; des.pts[i] = emGeo(m.clientX - r.left + fx, m.clientY - r.top + fy); pede() }
+    const solta = (m) => { if (m.pointerId !== id) return; for (const t of ['pointermove', 'pointerup', 'pointercancel']) removeEventListener(t, t === 'pointermove' ? move : solta, true); if (el.isConnected && des) { if (mexeu) des.mexeu = true; painel() } }
     addEventListener('pointermove', move, true); addEventListener('pointerup', solta, true); addEventListener('pointercancel', solta, true)
     pede()
   }
   function tecla (e, k) {
-    if (k >= des.pts.length) return
+    const h = hs[k]; if (!h || h.meio) return
     const m = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]
-    if (m) { const [x, y] = emTela(des.pts[k]); des.sel = k; des.pts[k] = emGeo(x + m[0], y + m[1]); pede() } else if (e.key === 'Delete' || e.key === 'Backspace') { des.sel = k; menosCanto() } else return
+    if (m) { const [x, y] = emTela(des.pts[h.i]); des.sel = h.i; des.mexeu = true; des.pts[h.i] = emGeo(x + m[0], y + m[1]); pede() } else if (e.key === 'Delete' || e.key === 'Backspace') { des.sel = h.i; menosCanto() } else return
     e.preventDefault(); e.stopPropagation()
   }
-  function menosCanto () { if (!des || des.sel == null || des.pts.length < 4) return; des.pts.splice(des.sel, 1); des.sel = null; painel(); pede() }
+  function menosCanto () { if (!des || des.sel == null || des.pts.length <= minimo()) return; des.pts.splice(des.sel, 1); des.sel = null; des.mexeu = true; painel(); pede() }
   function mostraArea (a) {
     if (G) { const b = new google.maps.LatLngBounds(); a.forEach(([lat, lng]) => b.extend({ lat, lng })); G.map.fitBounds(b, 70); return }
     const x = a.map((p) => mx(p[1])), y = a.map((p) => my(p[0])), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y), fx = (x1 - x0) * .2, fy = (y1 - y0) * .2
@@ -272,11 +332,32 @@ export async function montar (el, o) {
     U.mar = U.ms = i; U.mpo = ''; mostraArea(des.pts); painel(); pede(); mostra()
   }
 
+  // Rota nova ou em ajuste. A nova começa como linha reta entre os dois lugares.
+  const comPonto = L.filter((l) => l.g), pontoDe = (i) => por(i)?.g
+  function ajustaRota (i) {
+    const r = rota(i), [a, b] = comPonto
+    des = r ? { id: r.id, sel: null, pts: r.pts.map((p) => [...p]), rota: { ...r } } : { id: 'rt' + Date.now().toString(36), sel: null, nova: true, pts: [[...a.g], [...b.g]], rota: { n: '', tipo: 'terra', de: a.id, ate: b.id, d: '' } }
+    U.mar = des.id; U.mr = r ? r.id : ''; U.ms = U.mpo = ''; mostraArea(des.pts); painel(); pede(); if (matchMedia('(max-width:860px)').matches) lado.scrollIntoView({ block: 'start' })
+  }
+  // Trocar um dos lugares leva a ponta da linha junto.
+  function campoRota (k, v) {
+    des.rota[k] = v
+    if (k !== 'de' && k !== 'ate') return k === 'tipo' && pede()
+    const g = pontoDe(v); if (!g) return
+    if (des.nova && !des.mexeu) des.pts = [pontoDe(des.rota.de), pontoDe(des.rota.ate)].map((p) => [...p]); else des.pts[k === 'de' ? 0 : des.pts.length - 1] = [...g]
+    mostraArea(des.pts); pede()
+  }
+  function guardaRota () {
+    const { id, pts, rota: r } = des, nm = (i) => por(i)?.n
+    des = null; U.mar = ''; U.mr = id; U.mrx = 0
+    o.rota(id, { ...r, id, n: r.n.trim() || [nm(r.de), nm(r.ate)].filter(Boolean).join(' a ') || 'Rota sem nome', d: r.d.trim(), pts: pts.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5)]) })
+  }
+
   // Alfinetes: o nome vai para o lado que estiver livre; o que está dentro de outro só aparece quando se afasta dele na tela.
   const bot = new Map()
   const pino = (l) => {
     const b = document.createElement('button'); b.className = 'mps-a' + (l.em ? ' de' : ''); b.dataset.i = l.id; b.innerHTML = `<i></i><span>${esc(l.n)}</span>`; b.setAttribute('aria-label', `${l.n}, ${l.cenas.length} ${l.cenas.length === 1 ? 'cena' : 'cenas'}`)
-    b.onclick = () => { if (U.mpo) return; U.ms = U.ms === l.id ? '' : l.id; painel(); pede() }; camada.append(b); bot.set(l.id, b); G?.solta(b)
+    b.onclick = () => { if (U.mpo) return; U.ms = U.ms === l.id ? '' : l.id; U.mr = ''; painel(); pede() }; camada.append(b); bot.set(l.id, b); G?.solta(b)
   }
   for (const l of L) if (l.g) pino(l)
   for (const b of bot.values()) b._w = b.lastChild.offsetWidth
@@ -335,6 +416,14 @@ export async function montar (el, o) {
     const l = U.ms && por(U.ms), q = U.mpo && por(U.mpo)
     faixa.hidden = !q; quadro.classList.toggle('mira', !!q); quadro.classList.toggle('desenha', !!des)
     faixa.innerHTML = q ? `<span>${G ? 'Escolha um resultado ou toque no mapa' : `Toque no mapa onde fica <strong>${esc(q.n)}</strong>`}</span><button data-m="cancela">Cancelar</button>` : ''
+    if (des?.rota) {
+      const r = des.rota, op = (at) => `${por(at)?.g ? '' : '<option value="">Escolha</option>'}${comPonto.map((x) => `<option value="${esc(x.id)}"${x.id === at ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}`
+      lado.innerHTML = `<form class="mps-r2"><h3>${des.nova ? 'Nova rota' : 'Ajustar a rota'}</h3><label>Nome<input data-r="n" value="${esc(r.n)}" placeholder="Do primeiro ao segundo lugar" autocomplete="off"></label><label>De<select data-r="de">${op(r.de)}</select></label><label>Até<select data-r="ate">${op(r.ate)}</select></label>
+       <label>Como se vai<select data-r="tipo">${TIPOS.map(([k, t]) => `<option value="${k}"${k === r.tipo ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Descrição<textarea data-r="d" rows="4" placeholder="Quem usa, barreiras, perigos">${esc(r.d)}</textarea></label>
+       <p class="m">No mapa, arraste um ponto pequeno, no meio da linha, para criar uma curva. Os pontos grandes mudam o caminho. Aproxime para ver mais pontos.</p>
+       <div class="row"><button class="p">Concluir</button><button type="button" data-m="canto"${des.sel == null || des.pts.length < 3 ? ' disabled' : ''}>Apagar ponto</button><button type="button" data-m="areaNao">Cancelar</button></div></form>`
+      return
+    }
     if (des) {
       const d = por(des.id)
       lado.innerHTML = `<h3 class="mps-n">${esc(d.n)}</h3><p class="m">Arraste os pontos grandes para ajustar o contorno. Arrastar um ponto pequeno, no meio de um lado, cria um canto novo. Para apagar um canto, toque nele e use o botão.</p>
@@ -342,9 +431,21 @@ export async function montar (el, o) {
       return
     }
     const it = (x) => `<li><button class="fl" data-m="sel" data-i="${esc(x.id)}">${esc(x.n)}${x.cenas.length ? ` <small class="m">${x.cenas.length} ${x.cenas.length === 1 ? 'cena' : 'cenas'}</small>` : ''}</button></li>`
+    const rt = U.mr && rota(U.mr), itR = (r) => `<li><button class="fl" data-m="rota" data-i="${esc(r.id)}"><span>${esc(r.n)}<small class="m">${tipoN(r)}, ${kms(r.pts)}</small></span></button></li>`
+    if (rt && !q) {
+      const a = por(rt.de), b = por(rt.ate), lk = (x) => `<button class="lk" data-m="sel" data-i="${esc(x.id)}">${esc(x.n)}</button>`
+      lado.innerHTML = `<button data-m="rotas">← Todas as rotas</button><h3 class="mps-n">${esc(rt.n)}</h3><p class="m">${a && b ? `De ${lk(a)} até ${lk(b)}. ` : ''}${tipoN(rt)}, ${kms(rt.pts)}.</p>${(rt.d || '').split('\n').filter((x) => x.trim()).map((x) => `<p>${esc(x)}</p>`).join('')}
+       <div class="row"><button class="p" data-m="rotaA" data-i="${esc(rt.id)}">Ajustar a rota</button><button data-m="rotaX" data-i="${esc(rt.id)}">Apagar</button></div>${rt.osm ? '<p class="m"><small>Traçado das ruas: © <a class="lk" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></small></p>' : ''}`
+      return
+    }
     if (!l) {
+      const abas = comPonto.length > 1 || R.length ? `<div class="row mps-ab"><button data-m="lugs" aria-pressed="${!U.mrs}">Lugares</button><button data-m="rotas" aria-pressed="${!!U.mrs}">Rotas${R.length ? ` <small>${R.length}</small>` : ''}</button></div>` : ''
+      if (U.mrs && abas) {
+        lado.innerHTML = `${abas}${R.length ? `<ul>${R.map(itR).join('')}</ul>` : '<p class="m">Uma rota liga dois lugares do mapa: o caminho de uma patrulha, uma estrada, a travessia de barco.</p>'}<div class="row">${comPonto.length > 1 ? '<button class="p" data-m="rotaA" data-i="">Nova rota</button>' : ''}${R.length ? `<button data-m="rotaV">${U.mrx ? 'Mostrar no mapa' : 'Esconder no mapa'}</button>` : ''}</div>`
+        return
+      }
       const no = L.filter((x) => x.g), fora = L.filter((x) => !onde(x) && !x.em)
-      lado.innerHTML = `<h3>No mapa <small>${no.length}</small></h3>${no.length ? `<ul>${no.map(it).join('')}</ul>` : `<p class="m">${o.ssa ? 'Nenhum lugar deste projeto foi achado em Salvador pelo nome. ' : 'Nenhum lugar no mapa ainda. '}${G ? 'Toque em Pôr no mapa, abaixo, para procurar no Google.' : 'Escolha um abaixo e toque no mapa para dar o ponto dele.'}</p>`}${fora.length ? `<h3>Fora do mapa <small>${fora.length}</small></h3><ul>${fora.map((x) => `<li class="mps-f"><span>${esc(x.n)}</span><button data-m="poe" data-i="${esc(x.id)}" aria-label="Pôr ${esc(x.n)} no mapa">Pôr no mapa</button></li>`).join('')}</ul>` : ''}${troca()}`
+      lado.innerHTML = `${abas}<h3>No mapa <small>${no.length}</small></h3>${no.length ? `<ul>${no.map(it).join('')}</ul>` : `<p class="m">${o.ssa ? 'Nenhum lugar deste projeto foi achado em Salvador pelo nome. ' : 'Nenhum lugar no mapa ainda. '}${G ? 'Toque em Pôr no mapa, abaixo, para procurar no Google.' : 'Escolha um abaixo e toque no mapa para dar o ponto dele.'}</p>`}${fora.length ? `<h3>Fora do mapa <small>${fora.length}</small></h3><ul>${fora.map((x) => `<li class="mps-f"><span>${esc(x.n)}</span><button data-m="poe" data-i="${esc(x.id)}" aria-label="Pôr ${esc(x.n)} no mapa">Pôr no mapa</button></li>`).join('')}</ul>` : ''}${troca()}`
       return
     }
     if (q && G) { lado.innerHTML = `<h3 class="mps-n">${esc(q.n)}</h3>${buscaH(q)}`; return }
@@ -355,18 +456,22 @@ export async function montar (el, o) {
      <div class="row"><button data-m="area" data-i="${esc(l.id)}">${l.area ? 'Ajustar o contorno' : 'Desenhar uma região'}</button>${l.area ? `<button data-m="areaX" data-i="${esc(l.id)}">Tirar a região</button>` : ''}</div>
      ${G && l.g && !l.area ? `<p><a class="lk" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?${esc(new URLSearchParams({ api: 1, query: l.gid ? l.n : l.g.join(','), ...(l.gid ? { query_place_id: l.gid } : {}) }))}">Abrir no Google Maps</a></p>` : ''}
      ${de.length ? `<h4>O que fica dentro</h4><div class="row mps-d">${de.map((x) => `<button class="chip" data-m="sel" data-i="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div>` : ''}
+     ${R.some((r) => r.de === l.id || r.ate === l.id) ? `<h4>Rotas</h4><div class="row mps-d">${R.filter((r) => r.de === l.id || r.ate === l.id).map((r) => `<button class="chip" data-m="rota" data-i="${esc(r.id)}">${esc(r.n)}</button>`).join('')}</div>` : ''}
      <h4>Cenas aqui <small>${l.cenas.length}</small></h4>${l.cenas.map((c) => `<button class="ref" data-m="cena" data-i="${esc(c.id)}">${esc(c.t)} <small>${esc(c.dt)}</small></button>`).join('') || '<p class="m">Nenhuma cena marcada neste lugar.</p>'}`
   }
   // No celular a lista fica embaixo do mapa: ao escolher um lugar, o mapa volta para a vista.
   const mostra = () => { if (matchMedia('(max-width:860px)').matches) el.scrollIntoView({ block: 'start' }) }
-  const poe = (i) => { U.mpo = i; U.ms = i; if (G) { procura(por(i).n); if (matchMedia('(max-width:860px)').matches) lado.scrollIntoView({ block: 'start' }) } else painel(); pede(); if (!G) mostra() }
+  const poe = (i) => { U.mpo = i; U.ms = i; U.mr = ''; if (G) { procura(por(i).n); if (matchMedia('(max-width:860px)').matches) lado.scrollIntoView({ block: 'start' }) } else painel(); pede(); if (!G) mostra() }
   el.onclick = (e) => {
     const b = e.target.closest('[data-m]'); if (!b) return; const i = b.dataset.i
-    ;({ mais: () => G ? G.map.setZoom(G.map.getZoom() + 1) : zoom(1.7), menos: () => G ? G.map.setZoom(G.map.getZoom() - 1) : zoom(1 / 1.7), cidade: () => { if (G) return todos(); enquadra(CIDADE); pede() }, sat: () => { G.sat = !G.sat; veste(); b.setAttribute('aria-pressed', G.sat) }, nomes: () => { const s = !o.g.nomes(); o.g.poeNomes(s); veste(); b.setAttribute('aria-pressed', s) }, acha: () => { const r = busca.r[i], l = U.mpo; o.g.lembra(r.id, r.g); U.mpo = ''; U.ms = l; U.mf = 1; o.poe(l, null, r.id) }, config: () => o.config(), recarrega: () => location.reload(), usa: () => { o.g.escolhe(!!i); U.mpo = ''; o.refaz() }, todos: () => { U.ms = U.mpo = ''; painel(); pede() }, cancela: () => { U.mpo = ''; painel() }, area: () => desenhar(i), canto: menosCanto, areaNao: () => { des = null; U.mar = ''; painel(); pede() }, areaX: () => { if (b.dataset.ok) return o.area(i, null); b.dataset.ok = 1; b.textContent = 'Tocar de novo para tirar' },
-      areaOk: () => { const { id, pts } = des; des = null; U.mar = ''; o.area(id, pts.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5)])) }, sel: () => { U.ms = i; U.mpo = ''; vai(por(i)); painel(); pede(); mostra() }, poe: () => poe(i), tira: () => o.poe(i, 0), ficha: () => o.ficha(i), cena: () => o.cena(i) })[b.dataset.m]?.()
+    ;({ mais: () => G ? G.map.setZoom(G.map.getZoom() + 1) : zoom(1.7), menos: () => G ? G.map.setZoom(G.map.getZoom() - 1) : zoom(1 / 1.7), cidade: () => { if (G) return todos(); enquadra(CIDADE); pede() }, sat: () => { G.sat = !G.sat; veste(); b.setAttribute('aria-pressed', G.sat) }, nomes: () => { const s = !o.g.nomes(); o.g.poeNomes(s); veste(); b.setAttribute('aria-pressed', s) }, acha: () => { const r = busca.r[i], l = U.mpo; o.g.lembra(r.id, r.g); U.mpo = ''; U.ms = l; U.mf = 1; o.poe(l, null, r.id) }, config: () => o.config(), recarrega: () => location.reload(), usa: () => { o.g.escolhe(!!i); U.mpo = ''; o.refaz() }, todos: () => { U.ms = U.mpo = U.mr = ''; U.mrs = 0; painel(); pede() }, cancela: () => { U.mpo = ''; painel() }, area: () => desenhar(i), canto: menosCanto, areaNao: () => { des = null; U.mar = ''; painel(); pede() }, areaX: () => { if (b.dataset.ok) return o.area(i, null); b.dataset.ok = 1; b.textContent = 'Tocar de novo para tirar' },
+      areaOk: () => { const { id, pts } = des; des = null; U.mar = ''; o.area(id, pts.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5)])) }, lugs: () => { U.mrs = 0; painel() }, rotas: () => { U.mr = U.ms = ''; U.mrs = 1; painel(); pede() }, rotaV: () => { U.mrx = U.mrx ? 0 : 1; painel(); pede() }, rotaA: () => ajustaRota(i),
+      rota: () => { U.mr = i; U.ms = U.mpo = ''; U.mrs = 1; mostraArea(rota(i).pts); painel(); pede(); mostra() }, rotaX: () => { if (b.dataset.ok) { U.mr = ''; return o.rota(i, null) } b.dataset.ok = 1; b.textContent = 'Tocar de novo para apagar' },
+      sel: () => { U.ms = i; U.mpo = U.mr = ''; vai(por(i)); painel(); pede(); mostra() }, poe: () => poe(i), tira: () => o.poe(i, 0), ficha: () => o.ficha(i), cena: () => o.cena(i) })[b.dataset.m]?.()
   }
 
-  el.onsubmit = (e) => { if (e.target.matches('.mps-q')) { e.preventDefault(); procura(el.querySelector('#mpsQ').value) } }
+  el.oninput = (e) => { const k = e.target.dataset.r; if (k && des?.rota) campoRota(k, e.target.value) }
+  el.onsubmit = (e) => { if (e.target.matches('.mps-r2')) { e.preventDefault(); return guardaRota() } if (e.target.matches('.mps-q')) { e.preventDefault(); procura(el.querySelector('#mpsQ').value) } }
 
   if (G) {
     const mede = () => { W = quadro.clientWidth; H = quadro.clientHeight; pede() }, ro = new ResizeObserver(mede); ro.observe(quadro)
