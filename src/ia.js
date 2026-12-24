@@ -43,9 +43,13 @@ const pedido = (livro, c) => `Use a Mesa de escrita, projeto “${livro}”, e r
 4. Dúvida sobre a história não vira proposta: pergunte na conversa.
 
 No fim, resuma em poucas linhas o que propôs.`
-// Endereços que abrem a IA com o pedido escrito. O Gemini não tem um, então lá é só colar.
+// Projeto do Claude colado em Ajustes: do chat (o id) ou do Claude Code (chan_...). Fica em D.iaProj.
+const projDe = (v) => (/claude\.(?:ai|com)\/(?:project\/([0-9a-f-]{36})|code\/project\/(chan_\w+))(?![\w-])/i.exec(v) || []).slice(1).find(Boolean) || ''
+const doCode = (p) => /^chan_\w+$/.test(p || '')
+const linkProj = (p) => p ? `https://claude.ai/${doCode(p) ? 'code/' : ''}project/${p}` : ''
+// Endereços que abrem a IA com o pedido escrito. O Gemini e os projetos do Claude Code não têm um, então lá é só colar.
 const ABRE = {
-  claude: (t, proj) => `https://claude.ai/new?${proj ? `project=${proj}&` : ''}q=${encodeURIComponent(t)}`,
+  claude: (t, proj) => doCode(proj) ? linkProj(proj) : `https://claude.ai/new?${proj ? `project=${proj}&` : ''}q=${encodeURIComponent(t)}`,
   chatgpt: (t) => 'https://chatgpt.com/?q=' + encodeURIComponent(t),
   gemini: () => 'https://gemini.google.com/app'
 }
@@ -115,11 +119,11 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     if (!k) return M.irIA()
     // a IA conectada lê a cópia da nuvem, então o que acabou de ser escrito sobe agora
     M.gravaJa(); M.sincronizar()
-    const n = IAS[k].nome, url = ABRE[k](t, M.dados().iaProj), cola = navigator.clipboard?.writeText(t).then(() => true, () => false) || Promise.resolve(false)
+    const n = IAS[k].nome, url = ABRE[k](t, M.dados().iaProj), cola1 = k === 'gemini' || (k === 'claude' && doCode(M.dados().iaProj)), cola = navigator.clipboard?.writeText(t).then(() => true, () => false) || Promise.resolve(false)
     const w = window.open(url, '_blank')
     if (w) try { w.opener = null } catch (e) {}
     espera = Date.now()
-    cola.then((ok) => aviso(`${w ? `Abri o ${n}` : `Falta abrir o ${n}`}. ${k === 'gemini' ? (ok ? 'O pedido está copiado: cole e envie.' : 'Copie o pedido, cole lá e envie.') : `Confira o pedido e envie.${ok ? ' Se a caixa vier vazia, cole: ele já está copiado.' : ''}`}${k === 'claude' ? '' : ' Se ele não encontrar a Mesa, digite @ e escolha a Mesa de escrita.'} As propostas chegam em Revisões, ao lado do texto.`,
+    cola.then((ok) => aviso(`${w ? `Abri o ${n}` : `Falta abrir o ${n}`}. ${cola1 ? (ok ? 'O pedido está copiado: cole e envie.' : 'Copie o pedido, cole lá e envie.') : `Confira o pedido e envie.${ok ? ' Se a caixa vier vazia, cole: ele já está copiado.' : ''}`}${k === 'claude' ? '' : ' Se ele não encontrar a Mesa, digite @ e escolha a Mesa de escrita.'} As propostas chegam em Revisões, ao lado do texto.`,
       `<a target="_blank" rel="noopener" href="${esc(url)}">Abrir o ${n}</a><button data-ia="pedido" data-i="${esc(c.id)}">Copiar o pedido</button>`))
   }
   // de volta à Mesa depois de pedir a revisão, as propostas aparecem sem esperar o minuto
@@ -145,7 +149,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     return `<p class="m">${plano}</p>
     <label class="iae">Endereço da Mesa<span class="row"><input id="iaU" readonly value="${ENDERECO}"><button class="p" data-ia="copia">Copiar</button></span></label>
     <ol class="ial">${passos.map((p) => `<li>${p}</li>`).join('')}</ol>
-    ${qual === 'claude' && id ? `<label class="iae">Projeto do Claude para as revisões (opcional)<input id="iaPj" value="${M.dados().iaProj ? 'https://claude.ai/project/' + esc(M.dados().iaProj) : ''}" placeholder="Cole o link do projeto" autocomplete="off"><small>O botão Revisar, na cena, tenta abrir a conversa dentro dele. Vale só para este livro.</small></label>` : ''}
+    ${qual === 'claude' && id ? `<label class="iae">Projeto do Claude para as revisões (opcional)<input id="iaPj" value="${esc(linkProj(M.dados().iaProj))}" placeholder="Cole o link do projeto" autocomplete="off"><small>O botão Revisar, na cena, abre esse projeto. Vale do chat ou do Claude Code; no Claude Code, você cola o pedido, que já vai copiado. Só para este livro.</small></label>` : ''}
     <p class="m">O que a IA ler segue as regras de privacidade da sua conta no ${n}.</p>
     <p class="m iaM" role="status">${esc(recado)}</p>
     <h3 class="sec">Conexões ligadas</h3>${!pronto ? `<p class="m">${erro ? 'Não consegui carregar. Confira a internet.' : usuario() ? 'Carregando…' : 'Entre na sua conta para conectar.'}</p>` : l.map((c) => `<div class="rg"><div><strong>${IAS[iaDe(c.volta)]?.nome || 'IA'}</strong><small class="lts">${esc(M.projetoNome?.(c.livro_id) || (c.livro_id === id ? M.dados().titulo : 'Outro projeto'))} · ${c.visto_em ? 'usada em ' + quando(c.visto_em) : 'ligada em ' + quando(c.criado_em)}</small></div><button data-ia="desliga" data-i="${c.id}">Desligar</button></div>`).join('') || '<p class="m">Nenhuma ainda.</p>'}`
@@ -261,9 +265,9 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   document.addEventListener('input', (e) => { if (e.target.id === 'prT') texto = e.target.value })
   document.addEventListener('change', (e) => { 
     if (e.target.id === 'iaPj') {
-      const v = e.target.value.trim(), m = /claude\.(?:ai|com)\/project\/([0-9a-f-]{36})(?![\w-])/i.exec(v)
+      const v = e.target.value.trim(), m = projDe(v)
       if (v && !m) return diz('Esse link não é de um projeto do Claude. Abra o projeto no navegador e copie o endereço.')
-      M.dados().iaProj = m ? m[1] : ''; M.salva(); diz(m ? 'Projeto guardado.' : 'Projeto retirado.')
+      M.dados().iaProj = m; M.salva(); diz(m ? 'Projeto guardado.' : 'Projeto retirado.')
     }
     if (e.target.id === 'iaMod') { cv.chaves.modelo(qual, e.target.value); cv.desenha() } })
   document.addEventListener('submit', (e) => {
