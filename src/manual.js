@@ -26,7 +26,7 @@ export const MANUAL = [
       ['Início', 'Voltar à última cena em que você escreveu (correções feitas pela Revisão não contam), ver a meta do dia e o que está pendente.'],
       ['Escrever', 'O texto, cena por cena.'],
       ['Plano', 'Quadro, lista, tramas, linha do tempo, sinopse e estrutura.'],
-      ['Compêndio', 'Personagens, lugares, objetos, mundo e ideias.'],
+      ['Compêndio', 'Personagens, lugares, objetos, mundo, glossário e ideias.'],
       ['Revisão', 'Avisos de contradição, fios, regras, gramática, estilo e análise.'],
       ['Publicar', 'Baixar em Word, PDF, ePub ou texto, capa, dedicatória e leitores convidados.'],
       ['Cenas', 'Os capítulos ficam recolhidos e só o da cena aberta vem expandido. Toque num capítulo para abrir ou fechar. O número é a quantidade de cenas, e o ! avisa que há algo a resolver ali. + Nova cria uma cena.'],
@@ -51,8 +51,9 @@ export const MANUAL = [
       ['Onde o lugar fica em Salvador', `${ir('Compêndio › Lugares', 'Lugares')}, em Mapa.`],
       ['Um objeto importante', `${ir('Compêndio › Objetos', 'Objetos')}.`],
       ['Costumes, história, crenças', `${ir('Compêndio › Mundo', 'Mundo')}.`],
+      ['Uma palavra que só existe no seu livro', `${ir('Compêndio › Glossário', 'Glossario')}.`],
       ['Uma ideia solta', `${ir('Compêndio › Ideias', 'Ideias')}.`],
-      ['Um fato que acontece fora das cenas', `${ir('Plano › Linha do tempo', 'Tempo')}, em Adicionar acontecimento.`],
+      ['Um fato que acontece fora das cenas', `${ir('Plano › Linha do tempo', 'Tempo')}, em Adicionar acontecimento. Se durou mais de um dia, ponha também o fim.`],
       ['Uma trama', `${ir('Plano › Tramas', 'grade', 'pv')}, em + Nova trama.`],
       ['Uma pergunta em aberto para o leitor', `No próprio texto, com [?pergunta], ou em ${ir('Revisão › Fios', 'Fios')}.`],
       ['Uma regra que o livro não pode quebrar', `${ir('Revisão › Regras', 'regras', 'mnRv')}.`],
@@ -80,7 +81,8 @@ export const MANUAL = [
       ['Marca um trecho para rever', 'Junta o trecho em Revisão › Análise › Trechos marcados.'],
       ['Escreve uma anotação num trecho', 'Põe um lápis no texto e lista a anotação ao lado da cena e em Revisão › Análise › Trechos marcados. Não conta como palavra, não sai no livro nem para os leitores.'],
       ['Cria uma regra', 'Confere o livro inteiro e avisa na cena, na Revisão e no número ao lado do menu.'],
-      ['Cria um acontecimento', 'Mostra na Linha do tempo e na ficha de quem participou.'],
+      ['Cria um acontecimento', 'Mostra na Linha do tempo e na ficha de quem participou. Se ele tem começo e fim, aparece em Durante, ao lado das cenas com data naquele período.'],
+      ['Põe um termo no glossário', 'Sublinha o termo no texto, com a definição ao parar o mouse, e a Gramática deixa de estranhar a palavra. Se você pedir, ela confere também as maiúsculas.'],
       ['Move uma cena no Quadro', 'Muda a ordem do livro: o menu, a Lista, as Tramas e os arquivos baixados seguem a ordem nova.'],
       ['Preenche Antes e depois', 'Põe folha de rosto, dedicatória, epígrafe e o resto no Word, no PDF e no ePub.'],
       ['Troca a capa', 'Atualiza o Início, o menu, Seus projetos e o ePub.']])}
@@ -89,7 +91,7 @@ export const MANUAL = [
       'Trocar o nome de um lugar ou de um objeto não mexe no texto. Use Buscar e substituir.',
       'Apagar uma ficha não apaga o nome do texto.',
       'A idade escrita no texto é comparada só com uma idade escrita na ficha, não com o Nascimento.',
-      'Notas, recado, sinopse, Mundo e Ideias nunca entram no livro baixado.')}`],
+      'Notas, recado, sinopse, Mundo, Glossário e Ideias nunca entram no livro baixado.')}`],
     ['exemplo', 'O projeto de exemplo', '']
   ]],
   ['Escrever', [
@@ -158,7 +160,7 @@ export const MANUAL = [
     <h3>Filtros</h3><p>No topo, filtre por estado, por etiqueta e, numa série, por livro.</p>
     ${ex('O livro tem três tramas, etiquetas e cenas nos três estados.', 'Abrir o Quadro', 'pv', 'quadro')}${ex('Veja em quais capítulos cada trama aparece.', 'Abrir as Tramas', 'pv', 'grade')}`],
     ['tempo', 'Linha do tempo', `<p>${ir('Plano › Linha do tempo', 'Tempo')} põe tudo na ordem em que acontece, mesmo que o livro conte em outra ordem. Entram três coisas: cenas com data, acontecimentos e nascimentos que vêm das fichas.</p>
-    <h3>Acontecimentos</h3><p>São fatos de fora das cenas, como um casamento antes do começo do livro. Cadastre em Adicionar acontecimento, com data e participantes. Eles aparecem também na ficha de quem participou.</p>
+    <h3>Acontecimentos</h3><p>São fatos de fora das cenas, como um casamento antes do começo do livro. Cadastre em Adicionar acontecimento, com data e participantes. Eles aparecem também na ficha de quem participou.</p><p>Um cerco, uma obra ou uma viagem têm começo e fim: preencha as duas datas. Os dois momentos entram na linha, e as cenas com data nesse período mostram o acontecimento em Durante, no painel ao lado do texto.</p>
     <h3>Volta no tempo</h3><p>Se uma cena acontece antes da anterior, a Mesa avisa. Toque em <strong>É volta no tempo</strong> e ela não pergunta de novo.</p>
     <p>Cena sem data não aparece aqui. A tela diz quantas estão assim.</p>
     ${ex('O dia do retrato é uma volta a 1986, no meio de 1998.', 'Abrir a linha do tempo', 'ver', 'Tempo')}`],
@@ -193,10 +195,15 @@ export const MANUAL = [
     <h3>Árvore da família</h3><p>Montada só com as relações de família: pai, mãe, filho, irmão, marido, esposa, avô, neto e as parecidas.</p>
     <h3>Grupos</h3><p>Família, turma, equipe. O mesmo personagem pode estar em vários. A ficha mostra só os grupos dele. Toque em <strong>Escolher</strong> para marcar outros ou criar um novo. Na tela Grupos, o mesmo botão marca quem participa.</p>
     ${ex('Três gerações da família Teles, montadas a partir das fichas.', 'Abrir a árvore', 'mnPm', 'arv')}${ex('Janaína no centro, com família, amizade, amor e conflito.', 'Abrir o mapa', 'mpVer', 'xpjana')}`],
-    ['lugares', 'Lugares, objetos, mundo e ideias', `<h3>Lugares</h3><p>Têm três níveis: <strong>lugar</strong>, <strong>espaço</strong> e <strong>ambiente</strong>. Por exemplo: a vila, a casa, a cozinha. Escolha em Fica dentro de, ou acrescente os de dentro na ficha do maior. Uma cena na cozinha conta também para a casa e para a vila.</p><p>Apagar um lugar não apaga o que está dentro. Os de dentro sobem um nível.</p>
+    ['lugares', 'Lugares, objetos, mundo, glossário e ideias', `<h3>Lugares</h3><p>Têm três níveis: <strong>lugar</strong>, <strong>espaço</strong> e <strong>ambiente</strong>. Por exemplo: a vila, a casa, a cozinha. Escolha em Fica dentro de, ou acrescente os de dentro na ficha do maior. Uma cena na cozinha conta também para a casa e para a vila.</p><p>Apagar um lugar não apaga o que está dentro. Os de dentro sobem um nível.</p>
     <h3>Mapa</h3><p>Para histórias que se passam em Salvador e arredores. A aba aparece quando o projeto tem algum lugar de lá, como Pelourinho, Itapuã ou a própria Salvador. Em Compêndio › Lugares, toque em <strong>Mapa</strong>. O lugar com nome de bairro aparece sozinho; se o ponto não for aquele, use Mudar o ponto. Os outros ficam na lista Fora do mapa: toque em Pôr no mapa e depois no ponto certo. O que está dentro de um lugar fica junto dele até ganhar um ponto próprio. Tocar num lugar mostra a descrição, o que fica dentro e as cenas.</p><p>Aproxime com os botões, a roda do mouse ou dois dedos. De perto aparecem as ruas e os nomes delas.</p><h3>Regiões</h3><p>Um bairro, uma vila ou um quartel pode ser uma área em vez de um alfinete. No Mapa, toque no lugar e em <strong>Desenhar uma região</strong>. Arraste os pontos grandes para ajustar o contorno; arraste um ponto pequeno, no meio de um lado, para criar um canto novo; toque num canto e em Apagar canto para tirá-lo. No fim, toque em Concluir. O que fica dentro do lugar continua com o próprio alfinete. Ajustar o contorno e Tirar a região ficam no mesmo painel.</p><h3>Rotas</h3><p>Uma rota é um caminho entre dois pontos do mapa: uma estrada, a ronda de uma patrulha, uma travessia de barco. Em <strong>Rotas</strong>, ao lado do mapa, toque em Nova rota e marque a saída e a chegada: toque num lugar, em qualquer ponto do mapa ou escolha na lista. A Mesa busca o caminho pelas ruas de Salvador e arredores, de carro ou a pé, sem contar a mão das ruas. Pelo mar, ou fora dessa região, a linha é reta. Para mudar um trecho, arraste os pontos da linha e aproxime o mapa para ver mais pontos. No fim, toque em Guardar rota.</p><p>Em <strong>Áreas a evitar</strong>, na mesma aba, marque onde ninguém passa. A busca desvia dali e diz do que desviou. As rotas já guardadas não mudam: para refazer uma, toque em Ajustar a rota e em Buscar caminho pelas ruas.</p><p> Por terra a linha é cheia; a pé e pelo mar, tracejada. Toque numa rota para ler a descrição e a distância, ajustar ou apagar. Onde várias rotas passam juntas, cada toque mostra a seguinte. Esconder no mapa tira todas da vista sem apagar.</p><h3>Google Maps</h3><p>Se você guardar uma chave do Google em ${ir('Ajustes › Google Maps', 'gmapa', 'ajSec')}, o Mapa passa a ser o do Google e serve para qualquer cidade: a aba aparece em todo projeto com lugares. Ao tocar em Pôr no mapa, a Mesa procura o nome da ficha no Google e mostra os resultados; escolha o certo, mude a pesquisa ou toque direto no mapa. O mapa mostra só os lugares do seu livro: o botão Nomes liga os nomes e os comércios do Google, que também aparecem sozinhos enquanto você escolhe um ponto. O botão Satélite mostra a foto vista de cima. Em histórias de Salvador, dá para voltar ao mapa da Mesa quando quiser. A chave de teste do Google é grátis e não pede cartão, com limite de uso por dia.</p>
     <h3>Objetos</h3><p>Só os que importam para a história: uma carta, uma chave, uma arma. A ficha já vem com Dono e Onde está, que podem mudar a partir de uma cena.</p>
     <h3>Mundo</h3><p>Notas sobre o que não é pessoa, lugar nem objeto: história, costumes, crenças, instituições. As categorias são suas.</p>
+    <h3>Glossário</h3><p>As palavras que só existem no seu livro, ou que nele querem dizer outra coisa. Em ${ir('Compêndio › Glossário', 'Glossario')}, toque em Novo termo e escreva o que quer dizer. No texto, o termo ganha um sublinhado pontilhado: pare o mouse em cima para ler a definição. No celular, toque nele no modo Ler.</p>${ul(
+      'Escreva o termo como deve aparecer. Com maiúscula, só vale com maiúscula: Clarão não marca “um clarão”. O plural entra sozinho; feminino e outras variações vão em Outras formas.',
+      'A Gramática deixa de estranhar a palavra. Em Maiúsculas e minúsculas, você escolhe se ela também confere a grafia. Se o termo já está em Revisão › Regras, vale a regra de lá.',
+      'Termos das suas regras de maiúsculas aparecem como sugestão, para você só escrever a definição.',
+      'O sublinhado pode ser desligado em Ajustes › Editor.')}
     <h3>Ideias</h3><p>Uma folha solta para o que ainda não virou cena.</p>
     ${ex('Ponta do Sal guarda o farol, a casa, o armazém e o cais, cada um com seus ambientes.', 'Abrir os Lugares', 'ver', 'Lugares')}${ex('A chave do farol troca de dono no epílogo.', 'Abrir a chave', 'abreFicha', 'xochave')}`]
   ]],
@@ -234,6 +241,7 @@ export const MANUAL = [
     ['leitores', 'Leitores convidados', `<p>${ir('Publicar › Leitores', 'leitores', 'mnPub')} abre o livro para quem você convidar, com comentários em cada parágrafo.</p>
     <h3>Publicar cenas</h3><p>Em Cenas aparecem só as cenas marcadas como Pronta. Publique uma por uma ou o capítulo de uma vez. Se uma cena publicada voltar para Rascunho ou Revisar, ela continua no ar até você tocar em Retirar, e só volta a ser atualizada quando estiver Pronta. O convidado só vê o que estiver publicado, nunca as fichas, as notas, o plano ou o título interno da cena. O que vai para o ar é uma cópia: se você mexer no texto depois, a Mesa avisa que a cena mudou, e os leitores só recebem a versão nova quando você tocar em Atualizar. Retirar tira a cena do ar e guarda os comentários.</p>
     <h3>Convidar</h3><p>Em Convidados, escreva o nome da pessoa e mande o link que a Mesa copia. Ela não precisa de conta. Cada link é de uma pessoa só e vale para o projeto inteiro, então numa série ele mostra todos os livros com cenas publicadas. Quem recebe o link consegue entrar; se ele se espalhar, desative.</p>
+    <h3>Reações</h3><p>No mesmo balão, o leitor pode só tocar num sinal, sem escrever: amei, ri, que surpresa, que triste ou não entendi. É uma reação por pessoa em cada parágrafo, e ela pode trocar ou tirar. Você vê quem reagiu em Comentários, junto do trecho, e em Ver como leitor. Um convidado não vê a reação do outro. Reações não entram no número de novos do menu.</p>
     <h3>Comentários</h3><p>O leitor toca no balão ao lado do parágrafo. Só você lê: um convidado nunca vê o comentário nem o nome de outro. Ele vê os próprios comentários e as suas respostas a eles. Em Comentários você lê tudo junto do trecho comentado, responde, apaga e abre a cena naquele ponto. O número no menu Publicar mostra quantos são novos.</p><p>Se você editar o parágrafo e atualizar a cena, os comentários continuam nele. Se o parágrafo sair do texto, só você continua vendo o que foi dito ali.</p>
     <h3>Ver como leitor</h3><p>Abre a página de leitura, com os comentários de todos à vista só para você. O que você comentar por ali num parágrafo aparece para todos os convidados, marcado como autor. Serve para deixar uma pergunta. Se responder dentro desse seu comentário, todos também veem; para falar com uma pessoa só, responda no comentário dela.</p>`],
     ['ia', 'Conectar uma IA', `<p>Em ${ir('Ajustes › Conectar uma IA', 'ia', 'ajSec')} você põe o Claude, o ChatGPT ou o Gemini para conversar sobre o seu livro. Há dois jeitos: no aplicativo da IA, com a conta que você já tem lá, ou aqui na Mesa, com uma chave de API.</p>

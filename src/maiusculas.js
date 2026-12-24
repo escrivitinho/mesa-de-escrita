@@ -11,7 +11,7 @@ const lista = (s) => String(s || '').split(',').map((x) => x.trim().replace(/\s+
 const foge = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+')
 const baixa = (s) => s.toLowerCase().replace(/\s+/g, ' ')
 const sobe = (s) => s[0].toUpperCase() + s.slice(1)
-const plurais = (w) => {
+export const plurais = (w) => {
   const l = w.toLowerCase(), M = w.length > 1 && w === w.toUpperCase()
   if (/[\s-]/.test(w) || M || w.length < 3) return []
   if (/ão$/.test(l)) return ['ões', 'ães', 'ãos'].map((f) => w.slice(0, -2) + f)

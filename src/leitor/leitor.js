@@ -1,7 +1,7 @@
 // Página de leitura para convidados (/ler/#<token do convite>). Não usa conta nem carrega nada da Mesa.
 // O endereço é #token (lista de capítulos) ou #token/<id da primeira cena do capítulo>. O token vai depois do #, que o navegador não envia ao servidor.
 // Tudo passa pelas funções mesa_leitor_* do banco, que conferem o convite e só devolvem cenas publicadas.
-import { esc, marcas, semMarcas, conversas } from './texto.js'
+import { esc, marcas, semMarcas, conversas, REACOES, juntaReacoes } from './texto.js'
 
 const URL_SB = 'https://uhbfvodsujwuvlbypvrl.supabase.co'
 const CHAVE = 'sb_publishable_4VfUJjBuCKgNk1Pq2oRBQg_5bZhQBLO'
@@ -21,6 +21,7 @@ let sel = null // {cena, par} com o painel aberto
 let resp = null // id do comentário que está sendo respondido
 let vez = 0 // descarta respostas de uma tela que já saiu
 let enviando = false
+let reagindo = false
 const rascunhos = new Map() // o que foi digitado e não enviado, por parágrafo
 
 async function chama (fn, dados = {}) {
@@ -73,7 +74,7 @@ function casa () {
   }).join('')
   const um = varios ? '' : capa(L.livros[0]?.id || '')
   tudo.innerHTML = barra(false, '') + `<main class="casa"><div class="rosto">${um}<div><h1>${esc(L.titulo)}</h1>${L.por ? `<p class="por">${esc(L.por)}</p>` : ''}${caps.length ? `<button class="p" data-a="cap" data-i="${esc((ult || caps[0]).id)}">${ult ? 'Continuar: ' + esc(nCap(ult)) : 'Começar a ler'}</button>` : ''}</div></div>
-  <p class="nota">${L.autor ? 'Este é o seu link de autor. Aqui você vê os comentários de todos; cada convidado só vê os dele e as suas respostas. O que você comentar num parágrafo aparece para todos, marcado como autor.' : `Olá, ${esc(L.nome)}. Para comentar, toque no balão ao lado do parágrafo. Só quem escreve o livro lê o que você comentar, e as respostas aparecem aqui. Este link é só seu: não repasse.`}</p>
+  <p class="nota">${L.autor ? 'Este é o seu link de autor. Aqui você vê os comentários de todos; cada convidado só vê os dele e as suas respostas. O que você comentar num parágrafo aparece para todos, marcado como autor.' : `Olá, ${esc(L.nome)}. Para reagir ou comentar, toque no balão ao lado do parágrafo. Só quem escreve o livro vê as suas reações e os seus comentários, e as respostas aparecem aqui. Este link é só seu: não repasse.`}</p>
   ${caps.length ? `<ul class="caps">${itens}</ul>` : '<p class="m">Nenhuma cena foi publicada ainda. Quando sair a primeira, ela aparece aqui, neste mesmo link.</p>'}</main>`
 }
 
@@ -105,9 +106,12 @@ async function abreCap (id) {
   anota()
 }
 const cenaH = (c) => (c.rot ? `<p class="rot">${esc(c.rot)}</p>` : '') + c.pars.map((p, i) => `<div class="par${i ? '' : ' pr'}" data-c="${esc(c.id)}" data-p="${esc(p.id)}"><p${ALINHA[p.al] ? ` style="text-align:${ALINHA[p.al]}${'cd'.includes(p.al) ? ';text-indent:0' : ''}"` : ''}>${marcas(esc(p.s))}</p>${balao(c, p)}</div>`).join('')
+const reacoes = (c, par) => (c.rea || []).filter((r) => r.par === par)
 function balao (c, p) {
   const n = c.com.filter((x) => x.par === p.id && x.texto !== null).length
-  return `<button class="bal${n ? ' tem' : ''}" data-a="abre" aria-label="${n ? `Ver ${n} ${n === 1 ? 'comentário' : 'comentários'} neste parágrafo` : 'Comentar este parágrafo'}">${BALAO}<b>${n || '+'}</b></button>`
+  const re = juntaReacoes(reacoes(c, p.id)).sort((a, b) => b.nomes.length - a.nomes.length), q = re.reduce((s, x) => s + x.nomes.length, 0)
+  const diz = n ? `Ver ${n} ${n === 1 ? 'comentário' : 'comentários'} neste parágrafo` : L.autor ? 'Comentar este parágrafo' : 'Reagir ou comentar este parágrafo'
+  return `<button class="bal${n ? ' tem' : ''}${q ? ' rea' : ''}" data-a="abre" aria-label="${diz}${q ? L.autor ? `, ${q} ${q === 1 ? 'reação' : 'reações'}` : `. Sua reação: ${re[0].n}` : ''}">${BALAO}<b>${n || '+'}</b>${q ? `<i aria-hidden="true">${re[0].s}${q > 1 ? `<small>${q}</small>` : ''}</i>` : ''}</button>`
 }
 const parE = (c, p) => [...document.querySelectorAll('.par')].find((e) => e.dataset.c === c && e.dataset.p === p)
 
@@ -129,8 +133,8 @@ function abre (e) {
   sel = { cena: e.dataset.c, par: e.dataset.p }
   e.classList.add('on'); document.body.classList.add('comp')
   const p = document.createElement('aside')
-  p.id = 'painel'; p.setAttribute('aria-label', 'Comentários do parágrafo')
-  p.innerHTML = `<div class="pc"><h3>Comentários</h3><button data-a="fecha" aria-label="Fechar os comentários">✕</button></div><div class="pl" id="lista"></div>
+  p.id = 'painel'; p.setAttribute('aria-label', 'Reações e comentários do parágrafo')
+  p.innerHTML = `<div class="pc"><h3>Reações e comentários</h3><button data-a="fecha" aria-label="Fechar os comentários">✕</button></div><div id="reas"></div><div class="pl" id="lista"></div>
   <form class="pf" id="forma"><div class="row" id="aQuem" hidden></div><textarea id="novo" maxlength="2000" aria-label="Seu comentário" placeholder="Escreva um comentário"></textarea><div class="row"><span class="m" id="msg" role="status"></span><button class="p" id="envia">Comentar</button></div></form>`
   document.body.append(p)
   $('novo').value = rascunhos.get(chaveR()) || ''
@@ -143,12 +147,34 @@ function abre (e) {
 function lista () {
   const c = cenas.find((x) => x.id === sel.cena), p = c.pars.find((x) => x.id === sel.par), cs = conversas(c.com.filter((x) => x.par === sel.par))
   const um = (x, r) => `<div class="com"><div class="q">${x.texto === null ? '' : `<strong>${esc(x.nome)}</strong>${x.autor ? '<span class="au">autor</span>' : ''}`}<small>${quando(x.em)}</small></div><p class="x${x.texto === null ? ' m' : ''}">${x.texto === null ? 'Comentário apagado' : esc(x.texto)}</p>${x.texto === null ? '' : `<div>${r ? '' : `<button class="lk" data-a="resp" data-i="${x.id}">Responder</button>`}${x.meu ? `<button class="lk" data-a="apaga" data-i="${x.id}">Apagar</button>` : ''}</div>`}${r || !x.resp.length ? '' : `<div class="r">${x.resp.map((y) => um(y, true)).join('')}</div>`}</div>`
+  reasH(c)
   $('lista').innerHTML = `<p class="cita">${esc(semMarcas(p.s))}</p>${cs.map((x) => um(x)).join('') || `<p class="m">${L.autor ? 'Ninguém comentou' : 'Você ainda não comentou'} este parágrafo${L.autor ? ' ainda' : ''}.</p>`}`
   const q = resp && c.com.find((x) => x.id === resp && x.texto !== null)
   if (!q) resp = null
   $('aQuem').hidden = !q
   $('aQuem').innerHTML = q ? `<span class="m">Respondendo a ${esc(q.nome)}</span><button type="button" class="lk" data-a="respX">Cancelar</button>` : ''
   $('envia').textContent = q ? 'Responder' : 'Comentar'
+}
+// O convidado escolhe a dele; o autor só vê quem reagiu.
+function reasH (c) {
+  const l = reacoes(c, sel.par), foco = document.activeElement?.closest?.('#reas [data-i]')?.dataset.i
+  $('reas').innerHTML = L.autor
+    ? juntaReacoes(l).map((x) => `<span title="${x.n}">${x.s} ${x.nomes.map(esc).join(', ')}</span>`).join('')
+    : `<div role="group" aria-label="Sua reação">${REACOES.map(([t, s, n]) => `<button data-a="reage" data-i="${t}" aria-pressed="${l.some((r) => r.tipo === t)}" aria-label="${n}" title="${n}">${s}<small>${n}</small></button>`).join('')}</div>`
+  if (foco) $('reas').querySelector(`[data-i=${foco}]`)?.focus({ preventScroll: true })
+}
+// Muda na tela na hora; se o servidor recusar, volta como estava. Tocar na mesma reação tira.
+async function reage (tipo) {
+  if (reagindo) return
+  const c = cenas.find((x) => x.id === sel.cena), par = sel.par, k = chaveR(), era = c.rea || [], tira = era.some((r) => r.par === par && r.tipo === tipo)
+  const diz = (x) => { if (sel && chaveR() === k) $('msg').textContent = x }
+  reagindo = true; diz('')
+  c.rea = era.filter((r) => r.par !== par).concat(tira ? [] : [{ par, tipo, nome: L.nome }])
+  redesenha()
+  try { await chama('reage', { p_cena: c.id, p_par: par, p_tipo: tira ? null : tipo }) } catch (e) {
+    c.rea = era; redesenha()
+    diz(ERRO[e.message] || 'Não consegui guardar a reação. Tente de novo.')
+  } finally { reagindo = false }
 }
 function redesenha () {
   for (const e of document.querySelectorAll('.par')) {
@@ -163,10 +189,10 @@ async function atualiza () {
   const v = vez, r = await chama('cenas', { p_cenas: cap.cenas.map((c) => c.id) })
   if (v !== vez || !cap) return
   if (!r) return semConvite()
-  for (const c of cenas) { const n = r.find((x) => x.id === c.id); if (n) c.com = n.com }
+  for (const c of cenas) { const n = r.find((x) => x.id === c.id); if (n) { c.com = n.com; if (!reagindo) c.rea = n.rea } }
   redesenha()
 }
-const ERRO = { limite: 'Foram muitos comentários seguidos. Espere alguns minutos.', paragrafo: 'Este trecho mudou ou saiu do ar. Copie o que escreveu e recarregue a página.', resposta: 'O comentário que você ia responder foi apagado.', convite: 'Este convite não vale mais.' }
+const ERRO = { limite: 'Foram muitos comentários seguidos. Espere alguns minutos.', paragrafo: 'Este trecho mudou ou saiu do ar. Se escreveu algo, copie antes de recarregar a página.', resposta: 'O comentário que você ia responder foi apagado.', convite: 'Este convite não vale mais.' }
 async function envia () {
   const t = $('novo'), texto = t.value.trim(), aqui = { ...sel }, k = chaveR(), diz = (x) => { if (sel && chaveR() === k) $('msg').textContent = x }
   if (enviando) return
@@ -229,6 +255,7 @@ document.addEventListener('click', async (e) => {
   else if (a === 'tema') { const escuro = gosto.tema ? gosto.tema === 'escuro' : matchMedia('(prefers-color-scheme:dark)').matches; gosto = { ...gosto, tema: escuro ? 'claro' : 'escuro' }; poe('mesa-leitor', gosto); aplica() }
   else if (a === 'abre') abre(b.closest('.par'))
   else if (a === 'fecha') fecha()?.focus({ preventScroll: true })
+  else if (a === 'reage') reage(i)
   else if (a === 'resp') { resp = +i; lista(); $('novo').focus() }
   else if (a === 'respX') { resp = null; lista() }
   else if (a === 'apaga') {

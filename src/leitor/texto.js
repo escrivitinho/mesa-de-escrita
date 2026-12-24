@@ -4,6 +4,11 @@ export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export const marcas = (h) => h.replace(/\+\+(?=\S)([^+\n]+?)(?<=\S)\+\+/g, '<u>$1</u>').replace(/\*\*(?=\S)([^*\n]+?)(?<=\S)\*\*/g, '<strong>$1</strong>').replace(/\*(?=\S)([^*\n]+?)(?<=\S)\*/g, '<em>$1</em>')
 export const semMarcas = (t) => String(t ?? '').replace(/\+\+(?=\S)([^+\n]+?)(?<=\S)\+\+/g, '$1').replace(/\*\*(?=\S)([^*\n]+?)(?<=\S)\*\*/g, '$1').replace(/\*(?=\S)([^*\n]+?)(?<=\S)\*/g, '$1')
 
+// Reações do leitor a um parágrafo: [chave no banco, sinal, nome]. Uma por pessoa em cada parágrafo.
+export const REACOES = [['amei', '❤️', 'Amei'], ['riso', '😄', 'Ri'], ['susto', '😮', 'Que surpresa'], ['triste', '😢', 'Que triste'], ['duvida', '🤔', 'Não entendi']]
+// Reações de um parágrafo juntas por tipo: [{ t, s, n, nomes }]
+export const juntaReacoes = (l) => REACOES.map(([t, s, n]) => ({ t, s, n, nomes: l.filter((r) => r.tipo === t).map((r) => r.nome) })).filter((x) => x.nomes.length)
+
 const novoId = () => 'p' + crypto.randomUUID().replace(/-/g, '').slice(0, 12)
 const palavras = (t) => t.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []
 // Quanto dois parágrafos têm em comum, de 0 a 1 (palavras repetidas contam).

@@ -32,6 +32,10 @@ button.lk{border:0;background:none;color:var(--mut);font-weight:500;font-size:14
 .bal{align-self:end;justify-self:end;position:relative;min-height:36px;width:40px;padding:0;border:0;background:none;display:grid;place-items:center;color:var(--mut);opacity:.45}.bal svg{width:26px;height:26px}.bal b{position:absolute;inset:0 0 4px;display:grid;place-items:center;font:700 11px var(--uf)}
 .bal.tem{color:var(--pri);opacity:1}.par:hover .bal,.bal:focus-visible,.par.on .bal{opacity:1}@media(hover:hover){.bal:not(.tem){opacity:.16}}
 .fim{max-width:720px;margin:20px auto 0;padding:24px 20px 90px;text-align:center;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.fim p{flex:1 1 100%;color:var(--mut)}
+/* reações */
+.bal i{position:absolute;right:0;bottom:-3px;font:15px/1 var(--uf);display:flex;align-items:center;gap:1px}.bal i small{font:700 11px var(--uf);color:var(--ink)}.bal.rea{opacity:1}
+#reas:empty{display:none}#reas{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 18px;border-bottom:1px solid var(--line)}#reas>span{overflow-wrap:anywhere}
+#reas>div{display:flex;gap:6px;width:100%}#reas button{flex:1;min-width:0;min-height:58px;padding:4px 0;font-size:22px;line-height:1;background:none;border:1px solid var(--line);border-radius:12px}#reas button small{display:block;margin-top:5px;font:500 11px/1.1 var(--uf);color:var(--mut)}#reas button[aria-pressed=true]{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 18%,transparent);box-shadow:inset 0 0 0 1px var(--pri)}
 /* painel de comentários */
 #painel{position:fixed;z-index:5;background:var(--card);display:flex;flex-direction:column;right:0;top:0;bottom:0;width:min(400px,100%);border-left:1px solid var(--line);box-shadow:0 0 40px #0002}
 .pc{display:flex;align-items:center;padding:8px 8px 8px 18px;border-bottom:1px solid var(--line)}.pc h3{flex:1;font:600 18px var(--tf)}.pc button{border:0;background:none;min-width:44px;font-size:18px}
