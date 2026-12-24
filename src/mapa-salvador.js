@@ -4,7 +4,9 @@
 // Onde fica cada lugar: f.geo = [lat, lon] se foi posto à mão, 0 se foi tirado do mapa; f.gid se foi escolhido no Google;
 // f.area é o contorno de uma região: o lugar vira área com nome, e os alfinetes de dentro aparecem nela.
 // D.rotas são caminhos entre dois lugares: { id, n, tipo: terra | pe | mar, de, ate, d, pts: [[lat, lon]], osm: 1 se seguem ruas do OpenStreetMap }.
+// D.evitar são áreas por onde a busca de caminho (src/caminho.js) não passa: { id, n, pts: [[lat, lon]] }.
 // Sem ponto nem contorno, vale o nome de um bairro, só em projeto que se passa em Salvador. Posição vinda de f.gid só aparece no mapa do Google.
+import { busca as buscaCaminho, cobre } from './caminho.js'
 const VERSAO_DADOS = 1
 const KX = 111320 * Math.cos(12.9 * Math.PI / 180), KY = 110600
 const mx = (lon) => (lon + 38.5) * KX, my = (lat) => -(lat + 12.9) * KY
@@ -94,7 +96,8 @@ async function pegaGoogle (g, el, centro) {
 }
 const claro = (el) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), s = document.createElement('i'); s.style.color = 'var(--card)'; el.append(s); c.fillStyle = getComputedStyle(s).color; s.remove(); c.fillRect(0, 0, 1, 1); const [r, g, b] = c.getImageData(0, 0, 1, 1).data; return r * .3 + g * .59 + b * .11 >= 128 }
 // a pesquisa aberta sobrevive ao redesenho da tela
-// linha em edição: { id, pts: [[lat, lon]], sel }; o contorno de um lugar é fechado, e o de uma rota é aberto e leva os campos em des.rota
+// linha em edição: { id, pts: [[lat, lon]], sel }; o contorno de um lugar é fechado, e o de uma rota é aberto e leva os campos em des.rota;
+// des.toque diz qual ponta da rota (de ou ate) espera um toque no mapa; des.evita é uma área a evitar, fechada como um contorno
 let des = null
 const centro = (a) => { let x = 0, y = 0, s = 0; a.forEach((p, i) => { const q = a[(i + 1) % a.length], c = p[1] * q[0] - q[1] * p[0]; s += c; x += (p[1] + q[1]) * c; y += (p[0] + q[0]) * c }); return Math.abs(s) > 1e-12 ? [y / 3 / s, x / 3 / s] : a[0] }
 const dentro = (a, [la, lo]) => { let d = false; for (let i = 0, j = a.length - 1; i < a.length; j = i++) if (a[i][0] > la !== a[j][0] > la && lo < (a[j][1] - a[i][1]) * (la - a[i][0]) / (a[j][0] - a[i][0]) + a[i][1]) d = !d; return d }
@@ -134,9 +137,9 @@ export async function montar (el, o) {
   const por = (i) => L.find((l) => l.id === i), pai = (l) => l.em && por(l.em), onde = (l) => { for (let p = l, n = 0; p && n < 4; p = pai(p), n++) if (p.g) return p; return null }
   if (U.ms && !por(U.ms)) U.ms = ''
   if (U.mpo && !por(U.mpo)) U.mpo = ''
-  const R = o.rotas || [], rota = (i) => R.find((r) => r.id === i)
+  const R = o.rotas || [], E = o.evitar || [], rota = (i) => R.find((r) => r.id === i)
   if (U.mr && !rota(U.mr)) U.mr = ''
-  if (!U.mar || !(des?.rota || por(U.mar))) { U.mar = ''; des = null }
+  if (!U.mar || !(des?.rota || des?.evita || por(U.mar))) { U.mar = ''; des = null }
   el.innerHTML = `<div class="mps-m"><div class="mps-t" tabindex="0" role="group" aria-label="Mapa. Setas movem, mais e menos aproximam e afastam.">${G ? '' : '<canvas></canvas><div class="mps-p"></div>'}</div>
    <div class="mps-z">${G ? `<button data-m="sat" class="mps-s" aria-pressed="${!!G.sat}">Satélite</button><button data-m="nomes" class="mps-s" aria-pressed="${o.g.nomes()}" title="Mostrar ou esconder os nomes e os lugares do Google">Nomes</button>` : ''}<button data-m="mais" aria-label="Aproximar" title="Aproximar">+</button><button data-m="menos" aria-label="Afastar" title="Afastar">−</button><button data-m="cidade" aria-label="${G ? 'Ver todos os lugares' : 'Ver a cidade inteira'}" title="${G ? 'Ver todos os lugares' : 'Ver a cidade inteira'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
    ${G ? '' : `<div class="mps-e" aria-hidden="true"><i></i><span></span></div>
@@ -178,7 +181,7 @@ export async function montar (el, o) {
     cx.setLineDash([2 / k, 5 / k]); linha(base.lim, cor.lim, 1.2); cx.setLineDash([])
     for (const r of regioes()) {
       cx.beginPath(); r.pts.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](mx(p[1]), my(p[0]))); cx.closePath()
-      cx.globalAlpha = r.forte ? .26 : .15; cx.fillStyle = r.cor; cx.fill(); cx.globalAlpha = 1; cx.strokeStyle = r.cor; cx.lineWidth = (r.forte ? 3 : 2) / k; cx.stroke()
+      cx.globalAlpha = r.forte ? .26 : .15; cx.fillStyle = r.cor; cx.fill(); cx.globalAlpha = 1; cx.strokeStyle = r.cor; cx.lineWidth = (r.forte ? 3 : 2) / k; if (r.evita && !r.forte) cx.setLineDash([6 / k, 5 / k]); cx.stroke(); cx.setLineDash([])
     }
     for (const r of rotas()) {
       cx.beginPath(); r.pts.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](mx(p[1]), my(p[0]))); cx.globalAlpha = r.fraca ? .35 : 1
@@ -220,6 +223,8 @@ export async function montar (el, o) {
   function regioes () {
     const loc = tom('--loc'), pri = tom('--pri')
     const l = L.filter((x) => x.area && x.id !== des?.id).map((x) => ({ id: x.id, pts: x.area, cor: x.id === U.ms ? pri : loc, forte: x.id === U.ms })).sort((a, b) => tamanho(b.pts) - tamanho(a.pts))
+    if (des ? des.rota || des.evita : !U.mrx && (U.mr || U.mrs && !U.ms)) for (const x of E) if (x.id !== des?.id) l.push({ id: x.id, pts: x.pts, cor: tom('--warn'), evita: true })
+    if (des?.evita) return [...l, { id: des.id, pts: des.pts, cor: tom('--warn'), evita: true, forte: true }]
     return des && !des.rota ? [...l, { id: des.id, pts: des.pts, cor: pri, forte: true }] : l
   }
   // Rotas: a escolhida fica forte, e as outras, apagadas. Pelo mar e a pé, a linha é tracejada.
@@ -264,6 +269,7 @@ export async function montar (el, o) {
   }
   // Toque no mapa, fora de um alfinete: escolhe a rota ali ou a menor região que contém o ponto. Onde várias rotas passam juntas, cada toque vai para a seguinte.
   function tocou (g) {
+    if (des?.toque) return ponta(des.toque, [+g[0].toFixed(5), +g[1].toFixed(5)])
     if (des) return
     const rs = rotasEm(g).sort(); if (rs.length) { U.mr = rs[(rs.indexOf(U.mr) + 1) % rs.length]; U.ms = ''; painel(); pede(); return }
     if (U.mr) { U.mr = ''; painel(); pede() }
@@ -332,32 +338,60 @@ export async function montar (el, o) {
     U.mar = U.ms = i; U.mpo = ''; mostraArea(des.pts); painel(); pede(); mostra()
   }
 
-  // Rota nova ou em ajuste. A nova começa como linha reta entre os dois lugares.
-  const comPonto = L.filter((l) => l.g), pontoDe = (i) => por(i)?.g
+  // Rota nova ou em ajuste. Cada ponta é um lugar ou um ponto tocado no mapa; com as duas, a Mesa busca o caminho pelas ruas.
+  const comPonto = L.filter((l) => l.g), cel = () => matchMedia('(max-width:860px)').matches
   function ajustaRota (i) {
-    const r = rota(i), [a, b] = comPonto
-    des = r ? { id: r.id, sel: null, pts: r.pts.map((p) => [...p]), rota: { ...r } } : { id: 'rt' + Date.now().toString(36), sel: null, nova: true, pts: [[...a.g], [...b.g]], rota: { n: '', tipo: 'terra', de: a.id, ate: b.id, d: '' } }
-    U.mar = des.id; U.mr = r ? r.id : ''; U.ms = U.mpo = ''; mostraArea(des.pts); painel(); pede(); if (matchMedia('(max-width:860px)').matches) lado.scrollIntoView({ block: 'start' })
+    const r = rota(i)
+    des = r ? { id: r.id, sel: null, pts: r.pts.map((p) => [...p]), rota: { ...r }, pontas: { de: r.pts[0], ate: r.pts.at(-1) } } : { id: 'rt' + Date.now().toString(36), sel: null, nova: true, toque: 'de', pts: [], rota: { n: '', tipo: 'terra', de: '', ate: '', d: '' }, pontas: {} }
+    U.mar = des.id; U.mr = r ? r.id : ''; U.ms = U.mpo = ''; if (r) mostraArea(des.pts); painel(); pede(); if (!cel()) return; if (r) lado.scrollIntoView({ block: 'start' }); else mostra()
   }
-  // Trocar um dos lugares leva a ponta da linha junto.
+  const reta = () => { const { de, ate } = des.pontas; des.pts = [de, ate].filter(Boolean).map((p) => [...p]); des.mexeu = false; des.sel = null; delete des.rota.osm }
+  function ponta (k, g, lugar) {
+    const outra = k === 'de' ? 'ate' : 'de', p = des.pontas
+    des.rota[k] = lugar || ''; p[k] = g; des.aviso = des.erro = ''; des.toque = p[outra] ? '' : outra
+    if (des.nova && !des.mexeu) { reta(); if (p.de && p.ate) { mostraArea(des.pts); if (des.rota.tipo !== 'mar' && cobre(p.de) && cobre(p.ate)) return procuraCaminho() } } else des.pts[k === 'de' ? 0 : des.pts.length - 1] = [...g]
+    painel(); pede()
+  }
+  async function procuraCaminho () {
+    const d = des, { de, ate } = d.pontas, vez = d.vez = (d.vez || 0) + 1; if (!de || !ate) return
+    d.toque = d.erro = d.aviso = ''; d.vai = true; painel(); pede()
+    let r = null, erro = ''; try { r = await buscaCaminho(de, ate, d.rota.tipo, d.passa ? [] : E) } catch (e) { erro = e.message }
+    if (des !== d || d.vez !== vez || !el.isConnected) return
+    d.vai = false; d.erro = erro
+    if (r) { d.pts = r.pts; d.mexeu = false; d.sel = null; d.rota.osm = 1; d.aviso = [`Caminho de ${kms(r.pts)}.`, r.desviou.length && `Desviou de: ${r.desviou.join(', ')}.`, r.dentro.length && `A saída ou a chegada fica em área a evitar: ${r.dentro.join(', ')}.`].filter(Boolean).join(' '); mostraArea(d.pts) }
+    painel(); pede()
+  }
   function campoRota (k, v) {
+    if (k === 'passa') { des.passa = !v; if (des.rota.osm && !des.mexeu) procuraCaminho(); return }
+    if (k === 'de' || k === 'ate') {
+      const g = por(v)?.g; if (g) ponta(k, [...g], v); else { des.toque = v ? k : ''; painel(); pede(); if (v && cel()) mostra() }
+      lado.querySelector(`[data-r=${k}]`)?.focus({ preventScroll: true }); return
+    }
     des.rota[k] = v
-    if (k !== 'de' && k !== 'ate') return k === 'tipo' && pede()
-    const g = pontoDe(v); if (!g) return
-    if (des.nova && !des.mexeu) des.pts = [pontoDe(des.rota.de), pontoDe(des.rota.ate)].map((p) => [...p]); else des.pts[k === 'de' ? 0 : des.pts.length - 1] = [...g]
-    mostraArea(des.pts); pede()
+    if (k === 'tipo') {
+      if (des.nova && !des.mexeu && des.pontas.de && des.pontas.ate) { if (v === 'mar') { des.vez = (des.vez || 0) + 1; des.vai = false; des.aviso = des.erro = ''; reta() } else if (cobre(des.pontas.de) && cobre(des.pontas.ate)) procuraCaminho() }
+      painel(); pede(); lado.querySelector('[data-r=tipo]')?.focus({ preventScroll: true })
+    }
   }
   function guardaRota () {
-    const { id, pts, rota: r } = des, nm = (i) => por(i)?.n
-    des = null; U.mar = ''; U.mr = id; U.mrx = 0
-    o.rota(id, { ...r, id, n: r.n.trim() || [nm(r.de), nm(r.ate)].filter(Boolean).join(' a ') || 'Rota sem nome', d: r.d.trim(), pts: pts.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5)]) })
+    if (des.pts.length < 2 || des.vai) return
+    const { id, pts, rota: r } = des, bairro = (g) => { let m = 1500, n = ''; for (const b of base?.bairros || []) { const d = Math.hypot(b.x - mx(g[1]), b.y - my(g[0])); if (b.nv && d < m) { m = d; n = b.n } } return n }, nm = (i, g) => por(i)?.n || bairro(g)
+    des = null; U.mar = ''; U.mr = id; U.mrx = 0; U.mrs = 1
+    o.rota(id, { ...r, id, n: r.n.trim() || [...new Set([nm(r.de, pts[0]), nm(r.ate, pts.at(-1))].filter(Boolean))].join(' a ') || 'Rota sem nome', d: r.d.trim(), pts: pts.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5)]) })
   }
+  // Área a evitar: contorno desenhado como o de uma região.
+  function ajustaEvita (i) {
+    const a = E.find((x) => x.id === i), g = emGeo(W / 2, H / 2), [x, y] = emTela(g), q = emGeo(x + Math.min(W, H) / 6, y), R = Math.abs(q[1] - g[1]), c = Math.cos(g[0] * Math.PI / 180)
+    des = { id: a ? i : 'ev' + Date.now().toString(36), sel: null, nova: !a, evita: { n: a?.n || '' }, pts: a ? a.pts.map((p) => [...p]) : [0, 1, 2, 3, 4, 5].map((n) => [g[0] + R * c * Math.sin(n * Math.PI / 3), g[1] + R * Math.cos(n * Math.PI / 3)]) }
+    U.mar = des.id; U.mr = U.ms = U.mpo = ''; U.mrs = 1; if (a) mostraArea(des.pts); painel(); pede(); if (cel()) mostra()
+  }
+  function guardaEvita () { const { id, pts, evita } = des; des = null; U.mar = ''; U.mrx = 0; o.evita(id, { id, n: evita.n.trim() || 'Área sem nome', pts: pts.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5)]) }) }
 
   // Alfinetes: o nome vai para o lado que estiver livre; o que está dentro de outro só aparece quando se afasta dele na tela.
   const bot = new Map()
   const pino = (l) => {
     const b = document.createElement('button'); b.className = 'mps-a' + (l.em ? ' de' : ''); b.dataset.i = l.id; b.innerHTML = `<i></i><span>${esc(l.n)}</span>`; b.setAttribute('aria-label', `${l.n}, ${l.cenas.length} ${l.cenas.length === 1 ? 'cena' : 'cenas'}`)
-    b.onclick = () => { if (U.mpo) return; U.ms = U.ms === l.id ? '' : l.id; U.mr = ''; painel(); pede() }; camada.append(b); bot.set(l.id, b); G?.solta(b)
+    b.onclick = () => { if (U.mpo) return; if (des?.toque) return ponta(des.toque, [...l.g], l.id); U.ms = U.ms === l.id ? '' : l.id; U.mr = ''; painel(); pede() }; camada.append(b); bot.set(l.id, b); G?.solta(b)
   }
   for (const l of L) if (l.g) pino(l)
   for (const b of bot.values()) b._w = b.lastChild.offsetWidth
@@ -408,20 +442,30 @@ export async function montar (el, o) {
     : G ? o.ssa ? '<button data-m="usa" data-i="">Usar o mapa da Mesa</button>' : '' : `${recusa ? `<p class="m" role="status">${esc(recusa.message)}</p>` : ''}<div class="row">${recusa ? recusa.recarrega ? '<button data-m="recarrega">Recarregar</button>' : '<button data-m="config">Ajustes do Google Maps</button>' : '<button data-m="usa" data-i="1">Usar o Google Maps</button>'}</div>`
   // Enquanto se procura o ponto de um lugar, os nomes do Google aparecem para dar a referência.
   function veste () {
-    const n = o.g.nomes() || !!U.mpo, st = G.sat ? [] : estilos(el, n), k = `${n}${!!G.sat}` + JSON.stringify(st); if (G.veste === k) return
+    const n = o.g.nomes() || !!U.mpo || !!des?.toque, st = G.sat ? [] : estilos(el, n), k = `${n}${!!G.sat}` + JSON.stringify(st); if (G.veste === k) return
     G.veste = k; G.map.setOptions({ styles: st, clickableIcons: n, mapTypeId: G.sat ? n ? 'hybrid' : 'satellite' : 'roadmap' })
   }
   function painel () {
     if (G) veste()
     const l = U.ms && por(U.ms), q = U.mpo && por(U.mpo)
-    faixa.hidden = !q; quadro.classList.toggle('mira', !!q); quadro.classList.toggle('desenha', !!des)
-    faixa.innerHTML = q ? `<span>${G ? 'Escolha um resultado ou toque no mapa' : `Toque no mapa onde fica <strong>${esc(q.n)}</strong>`}</span><button data-m="cancela">Cancelar</button>` : ''
+    faixa.hidden = !q && !des?.toque; quadro.classList.toggle('mira', !!q); quadro.classList.toggle('desenha', !!des && !des.toque); quadro.classList.toggle('toque', !!des?.toque)
+    faixa.innerHTML = q ? `<span>${G ? 'Escolha um resultado ou toque no mapa' : `Toque no mapa onde fica <strong>${esc(q.n)}</strong>`}</span><button data-m="cancela">Cancelar</button>` : des?.toque ? `<span>Toque onde a rota <strong>${des.toque === 'de' ? 'sai' : 'chega'}</strong></span><button data-m="${des.nova ? 'areaNao' : 'toqueNao'}">Cancelar</button>` : ''
     if (des?.rota) {
-      const r = des.rota, op = (at) => `${por(at)?.g ? '' : '<option value="">Escolha</option>'}${comPonto.map((x) => `<option value="${esc(x.id)}"${x.id === at ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}`
-      lado.innerHTML = `<form class="mps-r2"><h3>${des.nova ? 'Nova rota' : 'Ajustar a rota'}</h3><label>Nome<input data-r="n" value="${esc(r.n)}" placeholder="Do primeiro ao segundo lugar" autocomplete="off"></label><label>De<select data-r="de">${op(r.de)}</select></label><label>Até<select data-r="ate">${op(r.ate)}</select></label>
-       <label>Como se vai<select data-r="tipo">${TIPOS.map(([k, t]) => `<option value="${k}"${k === r.tipo ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Descrição<textarea data-r="d" rows="4" placeholder="Quem usa, barreiras, perigos">${esc(r.d)}</textarea></label>
-       <p class="m">No mapa, arraste um ponto pequeno, no meio da linha, para criar uma curva. Os pontos grandes mudam o caminho. Aproxime para ver mais pontos.</p>
-       <div class="row"><button class="p">Concluir</button><button type="button" data-m="canto"${des.sel == null || des.pts.length < 3 ? ' disabled' : ''}>Apagar ponto</button><button type="button" data-m="areaNao">Cancelar</button></div></form>`
+      const r = des.rota, p = des.pontas, op = (k) => `<option value=""${r[k] || p[k] ? ' hidden' : ''}>Escolha um lugar</option><option value="*"${!r[k] && (p[k] || des.toque === k) ? ' selected' : ''}>${p[k] && !r[k] && des.toque !== k ? 'Ponto no mapa' : 'Tocar no mapa'}</option>${comPonto.map((x) => `<option value="${esc(x.id)}"${x.id === r[k] && des.toque !== k ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}`, dois = p.de && p.ate
+      const mudar = (k) => p[k] && !r[k] && des.toque !== k ? `<button type="button" class="lk" data-m="toca" data-i="${k}">Mudar o ponto no mapa</button>` : ''
+      lado.innerHTML = `<form class="mps-r2"><h3>${des.nova ? 'Nova rota' : 'Ajustar a rota'}</h3><div><label>De<select data-r="de">${op('de')}</select></label>${mudar('de')}</div><div><label>Até<select data-r="ate">${op('ate')}</select></label>${mudar('ate')}</div>
+       <label>Como se vai<select data-r="tipo">${TIPOS.map(([k, t]) => `<option value="${k}"${k === r.tipo ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+       ${r.tipo === 'mar' ? '' : `${E.length ? `<label class="mps-ck"><input type="checkbox" data-r="passa"${des.passa ? '' : ' checked'}> Desviar das áreas a evitar</label>` : ''}<button type="button" data-m="busca"${!dois || des.vai ? ' disabled' : ''}>${des.vai ? 'Buscando…' : 'Buscar caminho pelas ruas'}</button>`}
+       <div role="status">${des.erro ? `<p class="mps-er">${esc(des.erro)}</p>` : des.aviso ? `<p>${esc(des.aviso)}</p>` : ''}</div>
+       <label>Nome<input data-r="n" value="${esc(r.n)}" placeholder="Do primeiro ao segundo lugar" autocomplete="off"></label><label>Descrição<textarea data-r="d" rows="3" placeholder="Quem usa, barreiras, perigos">${esc(r.d)}</textarea></label>
+       ${dois ? '<p class="m">Para mudar um trecho, arraste os pontos da linha. Aproxime para ver mais pontos.</p>' : ''}
+       <div class="row"><button class="p"${des.pts.length < 2 || des.vai ? ' disabled' : ''}>Guardar rota</button><button type="button" data-m="canto"${des.sel == null || des.pts.length < 3 ? ' disabled' : ''}>Apagar ponto</button><button type="button" data-m="areaNao">Cancelar</button></div></form>`
+      return
+    }
+    if (des?.evita) {
+      lado.innerHTML = `<form class="mps-r2"><h3>${des.nova ? 'Nova área a evitar' : 'Ajustar a área a evitar'}</h3><label>Nome<input data-r="en" value="${esc(des.evita.n)}" placeholder="Ponte caída, bairro interditado" autocomplete="off"></label>
+       <p class="m">Arraste os pontos grandes para ajustar o contorno. Um ponto pequeno, no meio de um lado, cria um canto novo. A busca de caminho não usa nenhuma rua que passe por aqui. Rotas já guardadas não mudam.</p>
+       <div class="row"><button class="p">Concluir</button><button type="button" data-m="canto"${des.sel == null || des.pts.length < 4 ? ' disabled' : ''}>Apagar canto</button><button type="button" data-m="areaNao">Cancelar</button>${des.nova ? '' : `<button type="button" data-m="evitaX" data-i="${esc(des.id)}">Apagar área</button>`}</div></form>`
       return
     }
     if (des) {
@@ -439,9 +483,10 @@ export async function montar (el, o) {
       return
     }
     if (!l) {
-      const abas = comPonto.length > 1 || R.length ? `<div class="row mps-ab"><button data-m="lugs" aria-pressed="${!U.mrs}">Lugares</button><button data-m="rotas" aria-pressed="${!!U.mrs}">Rotas${R.length ? ` <small>${R.length}</small>` : ''}</button></div>` : ''
-      if (U.mrs && abas) {
-        lado.innerHTML = `${abas}${R.length ? `<ul>${R.map(itR).join('')}</ul>` : '<p class="m">Uma rota liga dois lugares do mapa: o caminho de uma patrulha, uma estrada, a travessia de barco.</p>'}<div class="row">${comPonto.length > 1 ? '<button class="p" data-m="rotaA" data-i="">Nova rota</button>' : ''}${R.length ? `<button data-m="rotaV">${U.mrx ? 'Mostrar no mapa' : 'Esconder no mapa'}</button>` : ''}</div>`
+      const abas = `<div class="row mps-ab"><button data-m="lugs" aria-pressed="${!U.mrs}">Lugares</button><button data-m="rotas" aria-pressed="${!!U.mrs}">Rotas${R.length ? ` <small>${R.length}</small>` : ''}</button></div>`
+      if (U.mrs) {
+        lado.innerHTML = `${abas}${R.length ? `<ul>${R.map(itR).join('')}</ul>` : '<p class="m">Uma rota liga dois pontos do mapa: o caminho de uma patrulha, uma estrada, a travessia de barco. Escolha a saída e a chegada, e a Mesa busca o caminho.</p>'}<div class="row"><button class="p" data-m="rotaA" data-i="">Nova rota</button>${R.length ? `<button data-m="rotaV">${U.mrx ? 'Mostrar no mapa' : 'Esconder no mapa'}</button>` : ''}</div>
+          <h3 class="mps-ev">Áreas a evitar${E.length ? ` <small>${E.length}</small>` : ''}</h3>${E.length ? `<ul>${E.map((x) => `<li><button class="fl" data-m="evitaA" data-i="${esc(x.id)}">${esc(x.n)}</button></li>`).join('')}</ul>` : '<p class="m">Marque onde ninguém passa, como uma ponte caída ou um bairro interditado. A busca de caminho desvia dali.</p>'}<button data-m="evitaA" data-i="">Nova área a evitar</button>`
         return
       }
       const no = L.filter((x) => x.g), fora = L.filter((x) => !onde(x) && !x.em)
@@ -464,21 +509,21 @@ export async function montar (el, o) {
   const poe = (i) => { U.mpo = i; U.ms = i; U.mr = ''; if (G) { procura(por(i).n); if (matchMedia('(max-width:860px)').matches) lado.scrollIntoView({ block: 'start' }) } else painel(); pede(); if (!G) mostra() }
   el.onclick = (e) => {
     const b = e.target.closest('[data-m]'); if (!b) return; const i = b.dataset.i
-    ;({ mais: () => G ? G.map.setZoom(G.map.getZoom() + 1) : zoom(1.7), menos: () => G ? G.map.setZoom(G.map.getZoom() - 1) : zoom(1 / 1.7), cidade: () => { if (G) return todos(); enquadra(CIDADE); pede() }, sat: () => { G.sat = !G.sat; veste(); b.setAttribute('aria-pressed', G.sat) }, nomes: () => { const s = !o.g.nomes(); o.g.poeNomes(s); veste(); b.setAttribute('aria-pressed', s) }, acha: () => { const r = busca.r[i], l = U.mpo; o.g.lembra(r.id, r.g); U.mpo = ''; U.ms = l; U.mf = 1; o.poe(l, null, r.id) }, config: () => o.config(), recarrega: () => location.reload(), usa: () => { o.g.escolhe(!!i); U.mpo = ''; o.refaz() }, todos: () => { U.ms = U.mpo = U.mr = ''; U.mrs = 0; painel(); pede() }, cancela: () => { U.mpo = ''; painel() }, area: () => desenhar(i), canto: menosCanto, areaNao: () => { des = null; U.mar = ''; painel(); pede() }, areaX: () => { if (b.dataset.ok) return o.area(i, null); b.dataset.ok = 1; b.textContent = 'Tocar de novo para tirar' },
+    ;({ mais: () => G ? G.map.setZoom(G.map.getZoom() + 1) : zoom(1.7), menos: () => G ? G.map.setZoom(G.map.getZoom() - 1) : zoom(1 / 1.7), cidade: () => { if (G) return todos(); enquadra(CIDADE); pede() }, sat: () => { G.sat = !G.sat; veste(); b.setAttribute('aria-pressed', G.sat) }, nomes: () => { const s = !o.g.nomes(); o.g.poeNomes(s); veste(); b.setAttribute('aria-pressed', s) }, acha: () => { const r = busca.r[i], l = U.mpo; o.g.lembra(r.id, r.g); U.mpo = ''; U.ms = l; U.mf = 1; o.poe(l, null, r.id) }, config: () => o.config(), recarrega: () => location.reload(), usa: () => { o.g.escolhe(!!i); U.mpo = ''; o.refaz() }, todos: () => { U.ms = U.mpo = U.mr = ''; U.mrs = 0; painel(); pede() }, cancela: () => { U.mpo = ''; painel() }, area: () => desenhar(i), canto: menosCanto, busca: procuraCaminho, toca: () => { des.toque = i; painel(); pede(); if (cel()) mostra() }, toqueNao: () => { des.toque = ''; painel(); pede() }, evitaA: () => ajustaEvita(i), evitaX: () => { if (b.dataset.ok) { des = null; U.mar = ''; return o.evita(i, null) } b.dataset.ok = 1; b.textContent = 'Tocar de novo para apagar' }, areaNao: () => { des = null; U.mar = ''; painel(); pede() }, areaX: () => { if (b.dataset.ok) return o.area(i, null); b.dataset.ok = 1; b.textContent = 'Tocar de novo para tirar' },
       areaOk: () => { const { id, pts } = des; des = null; U.mar = ''; o.area(id, pts.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5)])) }, lugs: () => { U.mrs = 0; painel() }, rotas: () => { U.mr = U.ms = ''; U.mrs = 1; painel(); pede() }, rotaV: () => { U.mrx = U.mrx ? 0 : 1; painel(); pede() }, rotaA: () => ajustaRota(i),
       rota: () => { U.mr = i; U.ms = U.mpo = ''; U.mrs = 1; mostraArea(rota(i).pts); painel(); pede(); mostra() }, rotaX: () => { if (b.dataset.ok) { U.mr = ''; return o.rota(i, null) } b.dataset.ok = 1; b.textContent = 'Tocar de novo para apagar' },
       sel: () => { U.ms = i; U.mpo = U.mr = ''; vai(por(i)); painel(); pede(); mostra() }, poe: () => poe(i), tira: () => o.poe(i, 0), ficha: () => o.ficha(i), cena: () => o.cena(i) })[b.dataset.m]?.()
   }
 
-  el.oninput = (e) => { const k = e.target.dataset.r; if (k && des?.rota) campoRota(k, e.target.value) }
-  el.onsubmit = (e) => { if (e.target.matches('.mps-r2')) { e.preventDefault(); return guardaRota() } if (e.target.matches('.mps-q')) { e.preventDefault(); procura(el.querySelector('#mpsQ').value) } }
+  el.oninput = (e) => { const k = e.target.dataset.r; if (k === 'en' && des?.evita) des.evita.n = e.target.value; else if (k && des?.rota) campoRota(k, e.target.type === 'checkbox' ? e.target.checked : e.target.value) }
+  el.onsubmit = (e) => { if (e.target.matches('.mps-r2')) { e.preventDefault(); return des?.evita ? guardaEvita() : guardaRota() } if (e.target.matches('.mps-q')) { e.preventDefault(); procura(el.querySelector('#mpsQ').value) } }
 
   if (G) {
     const mede = () => { W = quadro.clientWidth; H = quadro.clientHeight; pede() }, ro = new ResizeObserver(mede); ro.observe(quadro)
     quadro.removeAttribute('tabindex')
     G.ouve = {
       desenha: pede,
-      clique (e) { if (!U.mpo) return e.placeId || tocou([e.latLng.lat(), e.latLng.lng()]); e.stop?.(); const i = U.mpo; U.mpo = ''; U.ms = i; e.placeId ? o.poe(i, null, e.placeId) : o.poe(i, [+e.latLng.lat().toFixed(5), +e.latLng.lng().toFixed(5)]) }
+      clique (e) { if (!U.mpo) { if (des?.toque) e.stop?.(); else if (e.placeId) return; return tocou([e.latLng.lat(), e.latLng.lng()]) } e.stop?.(); const i = U.mpo; U.mpo = ''; U.ms = i; e.placeId ? o.poe(i, null, e.placeId) : o.poe(i, [+e.latLng.lat().toFixed(5), +e.latLng.lng().toFixed(5)]) }
     }
     o.g.aoRecusar = () => { if (el.isConnected) montar(el, o) }
     desmonta = () => { ro.disconnect(); cancelAnimationFrame(raf); G.ouve = {}; o.g.aoRecusar = null }
