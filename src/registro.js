@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-23', [
+    ['Revisar a cena com a IA', 'Para quem conectou uma IA, a barra embaixo do texto ganhou o botão Revisar. Com chave de API, ela lê a cena e propõe a revisão ali mesmo, na conversa. Sem chave, a Mesa abre o Claude, o ChatGPT ou o Gemini com o pedido pronto: é só enviar. As sugestões chegam em Revisão › Propostas, e nada muda sem você aceitar.'],
     ['Proposta da IA destacada no texto', 'Em Revisão › Propostas, o botão Ver no texto abre a cena com o trecho destacado em azul e mostra, acima do texto, o que entraria no lugar. Se a proposta tem mais de uma troca, Próxima leva à seguinte.'],
     ['Conversa com a IA dentro da Mesa', 'Quem tem uma chave de API do Claude, do ChatGPT ou do Gemini pode conversar sem sair do livro. Guarde a chave em Ajustes › Conectar uma IA › Aqui na Mesa, e o botão Conversa aparece no menu. A IA lê o projeto aberto e sabe qual cena está na tela. O que ela propõe aparece na própria conversa, com o antes e o depois, e só entra se você aceitar. A chave fica só no seu aparelho.'],
     ['Conectar uma IA', 'Em Ajustes › Conectar uma IA você liga a Mesa ao Claude, ao ChatGPT ou ao Gemini e conversa por lá sobre o seu livro. A IA lê só o projeto que você escolher. Quando ela sugere uma mudança no texto, numa ficha ou no plano, a sugestão aparece em Revisão › Propostas, com o antes e o depois, e só entra no livro se você aceitar. Dá para desligar a qualquer momento.'],
