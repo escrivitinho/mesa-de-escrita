@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-23', [
+    ['Projeto do Claude Code nas revisões', 'Em Ajustes › Conectar uma IA, o campo do projeto recusava links de projetos do Claude Code. Agora aceita: o botão Revisar copia o pedido e abre o projeto, e você só cola e envia.', 1],
     ['Revisões ao lado do texto', 'Na tela de escrever, a barra de formatação ganhou os botões Nesta cena e Revisões, que trocam o painel ao lado. Em Revisões ficam todas as mudanças que a IA propôs: primeiro as da cena aberta, depois as das outras, com o botão Ir para a cena. Dá para aceitar e recusar ali mesmo. No celular, Revisões fica na barra de baixo.'],
     ['Revisar a cena com a IA', 'Para quem conectou uma IA, a barra embaixo do texto ganhou o botão Revisar. Com chave de API, ela lê a cena e propõe a revisão ali mesmo, na conversa. Sem chave, a Mesa abre o Claude, o ChatGPT ou o Gemini com o pedido pronto: é só enviar. As sugestões chegam em Revisão › Propostas, e nada muda sem você aceitar.'],
     ['Proposta da IA destacada no texto', 'Em Revisão › Propostas, o botão Ver no texto abre a cena com o trecho destacado em azul e mostra, acima do texto, o que entraria no lugar. Se a proposta tem mais de uma troca, Próxima leva à seguinte.'],
