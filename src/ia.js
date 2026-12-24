@@ -88,6 +88,13 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   }
   const recarrega = () => carrega().catch((e) => { console.warn('ia', e); erro = true })
   const desenha = () => { telaAjustes(); telaPropostas(); cv.desenha() }
+  // o botão tocado mostra que está trabalhando, e nenhum outro da lista aceita toque até a resposta (o redesenho de faz() devolve todos)
+  function processa (b) {
+    if (ocupado || !navigator.onLine || !b) return
+    b.innerHTML = '<i class="gira" aria-hidden="true"></i>Processando…'
+    for (const x of document.querySelectorAll('.prp button, .prF button, [data-ia=todas]')) x.disabled = true
+    b.classList.add('faz')
+  }
   async function faz (indo, foi, fn) {
     if (ocupado) return
     if (!navigator.onLine) { diz('Sem internet. Tente de novo quando a conexão voltar.'); return }
@@ -257,8 +264,8 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     else if (a === 'copia') { let ok = true; try { await navigator.clipboard.writeText(ENDERECO) } catch (x) { ok = false; $('iaU')?.select() } diz(ok ? 'Endereço copiado.' : 'Selecionei o endereço. Copie com Ctrl C.') }
     else if (a === 'denovo') { erro = false; desenha(); recarrega().then(desenha) }
     else if (a === 'desliga') { if (duas(b, 'Tocar de novo para desligar')) faz('Desligando…', 'Conexão desligada. Essa IA não lê mais o projeto.', async () => { const { data, error } = await sb.from('mesa_conexoes').update({ desativado_em: new Date().toISOString() }).eq('id', i).select('id'); if (error || !data.length) throw error || new Error('nada mudou') }) }
-    else if (a === 'aceita') { if (navigator.onLine) b.textContent = 'Aplicando…'; faz('Aplicando…', '', async () => { const r = await aceita(pend().filter((p) => p.id === +i)); if (em !== 'pr') mostra(); return r }) }
-    else if (a === 'todas') { if (duas(b, `Tocar de novo aceita as ${pend().length}`)) faz('Aplicando…', '', () => aceita(pend())) }
+    else if (a === 'aceita') { processa(b); faz('Aplicando…', '', async () => { const r = await aceita(pend().filter((p) => p.id === +i)); if (em !== 'pr') mostra(); return r }) }
+    else if (a === 'todas') { if (duas(b, `Tocar de novo aceita as ${pend().length}`)) { processa(b); faz('Aplicando…', '', () => aceita(pend())) } }
     else if (a === 'abre') { recado = ''; const p = props.find((x) => x.id === +i); if (p) { cv.saiDaFrente(); M.propAbre(p) } }
     else if (a === 'recusa') { recusa = +i; recEm = em; texto = ''; cartoes(); $('prT')?.focus() }
     else if (a === 'recusaX') { recusa = null; texto = ''; cartoes() }
@@ -283,7 +290,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     e.preventDefault()
     noCv = recEm === 'cv'
     const p = pend().find((x) => x.id === recusa), r = texto.trim() || null
-    if (p) faz('Recusando…', 'Proposta recusada.', async () => { await decide(p, 'recusada', r); recusa = null; texto = '' })
+    if (p) { processa(e.submitter || e.target.querySelector('.p')); faz('Recusando…', 'Proposta recusada.', async () => { await decide(p, 'recusada', r); recusa = null; texto = '' }) }
   })
 
   // chamada por ajustes() e revisao() no index.html a cada vez que a tela é desenhada
