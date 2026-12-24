@@ -58,12 +58,13 @@ export function separa (w) {
 export const junta = (f, cauda) => /^-l[oa]s?$/i.test(cauda) && /[aei]r$/i.test(f) ? f.replace(/([aei])r$/i, (_, v) => ({ a: 'á', e: 'ê', i: 'i' })[v.toLowerCase()]) + cauda : f + cauda
 
 // Verbetes da seção Português de uma página do Wikcionário já lida: [{ classe, l: [{ t, ex }] }].
+// Os títulos das seções podem trazer <style> dentro: ler sempre com limpo().
 export function verbetes (doc) {
   const out = [], limpo = (e) => { const c = e.cloneNode(true); for (const x of c.querySelectorAll('ul,ol,dl,style,sup,table,link')) x.remove(); return c.textContent.replace(/\s+/g, ' ').trim() }
   let dentro = false, classe = ''
   for (const e of doc.querySelector('.mw-parser-output')?.children || []) {
     const h = e.matches('h1,h2,h3') ? e : e.matches('.mw-heading') ? e.querySelector('h1,h2,h3') : null
-    if (h) { const t = h.textContent.trim(); if (h.tagName === 'H1') { dentro = /^portugu[êe]s/i.test(t); classe = '' } else classe = h.tagName === 'H2' && /^(substantivo|adjetivo|verbo|adv[ée]rbio|pronome|preposi|conjun|interjei|numeral|artigo|express|locu|forma|contra)/i.test(t) ? t : ''; continue }
+    if (h) { const t = limpo(h); if (h.tagName === 'H1') { dentro = /^portugu[êe]s/i.test(t); classe = '' } else classe = h.tagName === 'H2' && /^(substantivo|adjetivo|verbo|adv[ée]rbio|pronome|preposi|conjun|interjei|numeral|artigo|express|locu|forma|contra)/i.test(t) ? t : ''; continue }
     if (!dentro || !classe || e.tagName !== 'OL') continue
     const l = [...e.children].map((li) => ({ t: limpo(li), ex: limpo(li.querySelector(':scope > ul > li') || doc.createElement('i')) })).filter((x) => x.t)
     if (l.length) out.push({ classe, l })
