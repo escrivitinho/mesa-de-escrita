@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-24', [
+    ['Fichas em janela própria', 'Em Personagens, cada um virou um botão com foto, nome e cargo, com filtro por papel e por grupo. Ao tocar, a ficha abre numa janela grande, que salva sozinha, com Anterior e Próxima. Esc ou Fechar volta ao mesmo ponto da lista. Lugares e Objetos também: em Lugares, os espaços e ambientes ficam dentro do cartão do lugar.'],
     ['Ficha no celular', 'Tocar num personagem, lugar ou objeto parecia não fazer nada, porque a ficha abria bem abaixo da lista. Agora ela ocupa o lugar da lista, com um botão para voltar.', 1],
     ['Desfazer ao apagar regra ou fio', 'Um toque apagava a regra ou o fio sem volta. Agora aparece uma faixa com o botão Desfazer.', 1],
     ['Cores com o sentido certo', 'No Quadro, os personagens saem na mesma cor que têm no texto, e não na cor de lugar. Em Regras e Fios, o que está certo aparece em verde.', 1],
