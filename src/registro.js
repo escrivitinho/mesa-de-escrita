@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-23', [
+    ['Grupos, formas do nome e arquétipo em caixas', 'Na ficha do personagem, cada um desses campos ganhou a própria caixa, com o botão Escolher logo ao lado do título.'],
     ['Ficha do personagem em abas', 'A ficha era uma página comprida e agora tem sete abas: Quem é, Aparência, Jeito de ser, Motivação e passado, Na história, Relações e Outros. A foto, o nome e a escolha do livro ficam sempre em cima, e o número ao lado de cada aba conta o que já está preenchido. Nenhum campo saiu.'],
     ['Idade e local de nascimento uma vez só', 'Lugar de origem e Local de nascimento viraram um campo só. Quando os dois diziam coisas diferentes, o antigo foi para Outros, na ficha. A idade sai da data de nascimento, e o campo Idade só aparece quando não há data.'],
     ['Ficha do personagem mais enxuta', 'Onde dá para marcar várias opções, a tela mostra só o que já está marcado. O botão Escolher abre uma janelinha com a lista toda, para marcar e desmarcar. Vale para grupos, arquétipos e formas do nome, na ficha, e para os participantes, na tela Grupos.'],
