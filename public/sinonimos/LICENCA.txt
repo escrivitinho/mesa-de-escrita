@@ -1,0 +1,6 @@
+sinonimos.txt vem do dicionário de sinônimos do VERO, para português do Brasil, distribuído com o LibreOffice.
+Autoria: Raimundo Santos Moura e colaboradores do projeto VERO. Copyright (C) 2006-2013 Raimundo Santos Moura.
+Origem: https://github.com/LibreOffice/dictionaries/tree/master/pt_BR (th_pt_BR.dat)
+Licença: GNU Lesser General Public License versão 3 (https://www.gnu.org/licenses/lgpl-3.0.html) e Mozilla Public License (https://www.mozilla.org/MPL/).
+Mudança feita aqui: cada grupo de sinônimos, repetido no original para cada palavra, aparece uma vez só. O programa que faz isso é scripts/sinonimos/gera.mjs.
+Este arquivo continua sob as mesmas licenças e pode ser copiado e modificado nos termos delas.

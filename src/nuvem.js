@@ -241,7 +241,7 @@ M.aoSalvar = (soAj) => {
 M.sincronizar = sincronizar
 
 // ---------- histórico do livro inteiro ----------
-const contaPal = (d) => (d.cenas || []).reduce((n, c) => n + ((c.txt || '').match(/[\p{L}\p{N}]+/gu) || []).length, 0)
+const contaPal = (d) => (d.cenas || []).reduce((n, c) => n + ((c.txt || '').replace(/\[#\w+\]/g, '').match(/[\p{L}\p{N}]+/gu) || []).length, 0)
 // Com o livro daqui igual ao da nuvem, a cópia é feita lá mesmo: reenviar o livro inteiro leva muitos segundos numa internet lenta.
 async function copiaNaNuvem (nome, d) {
   if (meta.sujo || !meta.versao) return false
