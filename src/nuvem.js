@@ -5,6 +5,7 @@ import { registroH } from './registro.js'
 import { iniciaFeedback } from './feedback.js'
 import { iniciaLeitores } from './leitores.js'
 import { iniciaIA } from './ia.js'
+import { iniciaGoogle } from './google.js'
 import { exemplo, capaExemplo } from './exemplo.js'
 
 const URL_SB = 'https://uhbfvodsujwuvlbypvrl.supabase.co'
@@ -24,6 +25,7 @@ const imagens = iniciaImagens({ sb, M, logado: () => !!usuario })
 const feedback = iniciaFeedback({ sb, M, usuario: () => usuario, versao: __VERSAO__ })
 const leitores = iniciaLeitores({ sb, M, usuario: () => usuario, projetoId: () => meta.id })
 const ia = iniciaIA({ sb, M, usuario: () => usuario, projetoId: () => meta.id })
+const gmapa = iniciaGoogle({ sb, M, usuario: () => usuario })
 M.imgEspera = (ids) => imagens.espera(ids)
 
 function ler () { try { return JSON.parse(localStorage.getItem(KM)) || {} } catch (e) { return {} } }
@@ -293,6 +295,7 @@ M.sair = async () => {
   if (meta.sujo && !confirm('Há mudanças que ainda não foram para a nuvem. Sair mesmo assim?')) return
   await sb.auth.signOut()
   ia.esquece()
+  gmapa.esquece()
   M.largaGrava?.() // senão a gravação pendente devolveria o livro ao aparelho ao recarregar
   try { localStorage.removeItem('mesa-livro-1') } catch (e) {}
   await imagens.limpa()
@@ -314,12 +317,12 @@ sb.auth.onAuthStateChange(async (ev, sess) => {
     if (s) { const { error } = await sb.auth.updateUser({ password: s }); alert(error ? traduz(error) : 'Senha trocada.') }
   }
   const novo = sess?.user || null
-  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); imagens.tenta(); projetos(); drive.confere(novo.id); feedback.confere() }
+  if (novo && novo.id !== usuario?.id) { usuario = novo; M.email = novo.email; $('entrar').hidden = true; M.render(); imagens.tenta(); projetos(); drive.confere(novo.id); feedback.confere(); gmapa.confere() }
   if (!novo && ev === 'SIGNED_OUT') { usuario = null; telaEntrar() }
 })
 
 sb.auth.getSession().then(({ data: { session } }) => {
-  if (session?.user) { usuario = session.user; M.email = usuario.email; imagens.tenta(); projetos(); drive.confere(usuario.id); feedback.confere() }
+  if (session?.user) { usuario = session.user; M.email = usuario.email; imagens.tenta(); projetos(); drive.confere(usuario.id); feedback.confere(); gmapa.confere() }
   else if (!navigator.onLine && meta.uid) { estado('Sem internet: salvo neste aparelho') }
   else telaEntrar(recusa)
 })

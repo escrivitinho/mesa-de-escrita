@@ -3,6 +3,9 @@
 // [título curto, o que mudou] ou [título, o que mudou, 1] quando for correção de defeito.
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
+  ['2026-12-24', [
+    ['Google Maps nos Lugares', 'Em Ajustes › Google Maps você pode guardar uma chave do Google, e o Mapa de Compêndio › Lugares passa a ser o Google Maps. Ao pôr um lugar no mapa, a Mesa procura o nome da ficha e você escolhe o resultado certo. Tem visão de satélite e serve para qualquer cidade. Sem chave, o mapa da Mesa continua igual.']
+  ]],
   ['2026-12-23', [
     ['Grupos, formas do nome e arquétipo em caixas', 'Na ficha do personagem, cada um desses campos ganhou a própria caixa, com o botão Escolher logo ao lado do título.'],
     ['Ficha do personagem em abas', 'A ficha era uma página comprida e agora tem sete abas: Quem é, Aparência, Jeito de ser, Motivação e passado, Na história, Relações e Outros. A foto, o nome e a escolha do livro ficam sempre em cima, e o número ao lado de cada aba conta o que já está preenchido. Nenhum campo saiu.'],
