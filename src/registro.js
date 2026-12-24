@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-24', [
+    ['Regras de maiúsculas', 'Em Revisão › Regras você diz como cada termo do seu livro deve ser escrito, com maiúscula ou minúscula, e a Gramática aponta o que fugir, com o botão de trocar. A regra pode valer só para uma parte do livro, só quando a palavra é nome, e ter exceções. Uma regra à parte cuida das maiúsculas nas falas. A IA conectada também recebe as regras do livro.'],
     ['Aviso de atualizar os leitores', 'Em Publicar › Leitores, o aviso de que o título, a capa ou a ordem mudou continuava na tela depois de tocar em Atualizar. Agora ele some quando os convidados recebem a versão nova.', 1],
     ['Rotas no mapa', 'Dá para desenhar o caminho entre dois lugares, por terra, a pé ou pelo mar. Em Compêndio › Lugares › Mapa, abra Rotas e toque em Nova rota: a Mesa liga os dois pontos e você arrasta a linha até o caminho certo. Tocar numa rota mostra a distância e a descrição dela.'],
     ['Regiões no mapa', 'Um lugar pode virar uma região, com contorno e nome, e o que fica dentro dele aparece como alfinete nela. Em Compêndio › Lugares › Mapa, toque no lugar e em Desenhar uma região. Depois é só arrastar os pontos do contorno.'],
