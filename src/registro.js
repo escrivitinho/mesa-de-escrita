@@ -4,6 +4,11 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-24', [
+    ['Ficha no celular', 'Tocar num personagem, lugar ou objeto parecia não fazer nada, porque a ficha abria bem abaixo da lista. Agora ela ocupa o lugar da lista, com um botão para voltar.', 1],
+    ['Desfazer ao apagar regra ou fio', 'Um toque apagava a regra ou o fio sem volta. Agora aparece uma faixa com o botão Desfazer.', 1],
+    ['Cores com o sentido certo', 'No Quadro, os personagens saem na mesma cor que têm no texto, e não na cor de lugar. Em Regras e Fios, o que está certo aparece em verde.', 1],
+    ['Modo Ler sem vão', 'Cenas curtas abriam com um espaço vazio antes do texto. No Mapa de relações, o rótulo No centro também ficou inteiro.', 1],
+    ['Uso pelo teclado', 'Depois de acionar um botão com Enter, o foco continua nele em vez de voltar ao começo da página. O primeiro Tab oferece Ir para o conteúdo.', 1],
     ['Vermelho só para problema', 'A bolinha do estado da cena mudou de cor: cinza é rascunho, a cena que você ainda está escrevendo; laranja é a que você terminou e falta revisar; verde é a pronta. O vermelho ficou só para o que precisa ser resolvido, no “!” ao lado da cena.'],
     ['Uma correção por proposta', 'As correções da IA vinham às vezes em bloco, várias num Aceitar só. Agora cada uma chega separada, com o próprio motivo, Aceitar e Recusar. Nas fichas e nos detalhes da cena, cada campo também é uma proposta.'],
     ['Comparar versões da cena', 'No Histórico, o botão Comparar mostra a versão antiga ao lado do texto de agora, com as diferenças destacadas. Você traz de volta só os trechos que quiser, sem perder o que escreveu depois. Na aba Livro inteiro, ele aparece nas cenas que mudaram.'],
