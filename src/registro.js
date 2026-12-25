@@ -4,6 +4,8 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Letras mais fáceis de ler', 'As telas usavam 25 tamanhos de letra, alguns bem pequenos. Agora são seis, e nenhum texto de tela é menor que 13. Números ao lado das abas, nomes de livro no Quadro e na Lista e os textos na cor de destaque ficaram mais nítidos em todos os temas. A maior mudança é no Sépia.'],
+    ['Texto da capa no celular', 'Em Publicar › Capa e lombada, a explicação ao lado da escolha do livro saía espremida e cortada no celular.', 1],
     ['Resposta no lugar em que você toca', 'Quando algo demora, o próprio botão mostra o andamento. O resultado sai numa faixa embaixo da tela, sempre no mesmo lugar. Apagar, remover, arquivar, confirmar um aviso, trocar uma palavra ou aceitar uma proposta da IA agora têm Desfazer nela.'],
     ['Instruções em Como funciona', 'A explicação do Quadro, das Tramas, do Mundo, do Glossário e de outras telas aparece aberta só na primeira visita. Depois fica recolhida em Como funciona, e um toque a traz de volta.'],
     ['Contradição com ícone e nome', 'No Quadro, na Lista e na Linha do tempo, a cena com contradição mostra um triângulo e a palavra Contradição. A moldura colorida ficou só para a cena em que você está. Pare o mouse no aviso para ler o motivo.'],
