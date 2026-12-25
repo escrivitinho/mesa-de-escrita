@@ -34,7 +34,7 @@ export const MANUAL = [
       ['Ajustes', 'A engrenagem. Editor, aparência, acessibilidade, backup e atalhos.'],
       ['Manual', 'A interrogação. Este manual.'],
       ['Feedback', 'O balão. Contar um problema ou uma ideia, com prints.']])}
-    <p>No celular, o menu abre no botão ☰ Menu, no topo da tela.</p>
+    <p>No celular, Início, Escrever, Plano e Compêndio ficam numa barra embaixo da tela, e Mais abre o menu inteiro. Na tela de escrever a barra sai, para sobrar espaço para o texto, e o menu abre em ☰ Menu, no topo.</p>
     <h3>Como voltar</h3><p>${k('Esc')} fecha o que estiver aberto por cima. Sem nada aberto, volta à tela anterior. No celular, use o menu.</p>`],
     ['onde', 'Onde cadastrar cada coisa', `${tab(['Quero cadastrar', 'Onde fica'], [
       ['Uma cena', `${ir('Escrever', 'Escrever')}, em Mais › Nova cena depois desta. Também no ${ir('Quadro', 'quadro', 'pv')}, em + Cena, e em + Nova, no menu.`],
@@ -88,7 +88,7 @@ export const MANUAL = [
       ['Move uma cena no Quadro', 'Muda a ordem do livro: o menu, a Lista, as Tramas e os arquivos baixados seguem a ordem nova.'],
       ['Preenche Antes e depois', 'Põe folha de rosto, dedicatória, epígrafe e o resto no Word, no PDF e no ePub.'],
       ['Muda o formato do livro', 'Vale para o Miolo, para Capa e lombada e para a contagem de páginas do Leia o livro.'],
-      ['Troca a capa', 'Atualiza o Início, o menu, Seus projetos e o ePub.']])}
+      ['Troca a capa', 'Atualiza o Início, que também pega a cor dela no fundo, o menu, Seus projetos e o ePub.']])}
     <h3>O que não se reflete</h3>${ul(
       'Citar um lugar no texto não muda o lugar da cena, porque dá para falar de um lugar estando em outro. Quem decide é você, ou o botão Ler a cena e marcar.',
       'Trocar o nome de um lugar ou de um objeto não mexe no texto. Use Buscar e substituir.',
@@ -169,7 +169,7 @@ export const MANUAL = [
     ${ex('O dia do retrato é uma volta a 1986, no meio de 1998.', 'Abrir a linha do tempo', 'ver', 'Tempo')}`],
     ['serie', 'Partes, livros e séries', `<p>Tudo isso fica em ${ir('Plano › Estrutura', 'livros', 'pv')}.</p>
     <h3>Partes</h3><p>Crie prólogo, partes e epílogo e diga em qual parte fica cada capítulo. A seta ↓ aplica a escolha a todos os capítulos dali em diante. No Quadro, a parte se escolhe no topo da coluna.</p>
-    <h3>Série</h3><p>Uma série inteira cabe num projeto só. Crie os livros e diga onde começa cada um. Personagens, lugares, tramas, regras e linha do tempo valem para todos. Sinopse e capa são de cada livro. No Início, a capa de cada livro leva à última cena em que você escreveu nele; se o livro ainda está vazio, cria a primeira. O botão embaixo envia ou troca a capa. Ao baixar, escolha o livro que quer.</p>
+    <h3>Série</h3><p>Uma série inteira cabe num projeto só. Crie os livros e diga onde começa cada um. Personagens, lugares, tramas, regras e linha do tempo valem para todos. Sinopse e capa são de cada livro. No Início, os livros ficam logo abaixo de Continuar, e a lombada engrossa conforme você escreve. A capa de cada livro leva à última cena em que você escreveu nele; se o livro ainda está vazio, cria a primeira. O botão embaixo envia ou troca a capa. Ao baixar, escolha o livro que quer.</p>
     <p>Livros sem relação entre si ficam melhor em projetos separados.</p>
     <h3>Sinopse</h3><p>${ir('Plano › Sinopse', 'sinopse', 'pv')} guarda premissa, tema e sinopse, com contagem de palavras e botão de copiar.</p>
     <h3>Trazer um texto do Word</h3><p>Para pôr capítulos no projeto aberto, use ${ir('Plano › Estrutura', '', 'wdIr')}, em Importar do Word. Eles entram no fim. Para começar um projeto com o arquivo, use A partir do Word, em ${ir('Seus projetos', '', 'projetos')}.</p><p>O arquivo precisa ser .docx. Títulos e linhas que começam com “Capítulo” viram capítulos, e *** separa cenas. Você confere antes de confirmar. Se as fichas já existirem no projeto, os personagens citados são marcados nas cenas importadas.</p>
@@ -194,8 +194,8 @@ export const MANUAL = [
     <h3>Achar alguém</h3><p>O campo em cima da lista aceita nome, apelido ou característica, como “olhos verdes” ou “engraçado”. Ao lado dele, você filtra por papel na história e por grupo.</p>
     ${ex('Janaína tem relações, mudanças por cena e uma versão diferente no segundo livro.', 'Abrir a ficha', 'abreFicha', 'xpjana')}`],
     ['relacoes', 'Relações, grupos e árvore', `<h3>Relações</h3><p>Na ficha, abra Relações e leia assim: na ficha da Janaína, “Com Celeste, tipo mãe” quer dizer que Celeste é mãe da Janaína. O outro lado aparece sozinho na ficha da Celeste, como “filha”. Para acertar o feminino e o masculino, a Mesa usa o campo Gênero.</p>
-    <h3>Mapa de relações</h3><p>Mostra um personagem no centro e as ligações dele. Dá para ver um grupo ou todos, e esconder tipos de relação.</p>
-    <h3>Árvore da família</h3><p>Montada só com as relações de família: pai, mãe, filho, irmão, marido, esposa, avô, neto e as parecidas.</p>
+    <h3>Mapa de relações</h3><p>Mostra um personagem no centro e as ligações dele. Dá para ver um grupo ou todos, e esconder tipos de relação. Em Um grupo e em Todos, arraste para mover o mapa e aproxime com a roda do mouse, com dois dedos ou com os botões + e −. O terceiro botão mostra tudo de uma vez.</p>
+    <h3>Árvore da família</h3><p>Montada só com as relações de família: pai, mãe, filho, irmão, marido, esposa, avô, neto e as parecidas. Ela também se move e se aproxima, como o mapa.</p>
     <h3>Grupos</h3><p>Família, turma, equipe. O mesmo personagem pode estar em vários. A ficha mostra só os grupos dele. Toque em <strong>Escolher</strong> para marcar outros ou criar um novo. Na tela Grupos, o mesmo botão marca quem participa.</p>
     ${ex('Três gerações da família Teles, montadas a partir das fichas.', 'Abrir a árvore', 'mnPm', 'arv')}${ex('Janaína no centro, com família, amizade, amor e conflito.', 'Abrir o mapa', 'mpVer', 'xpjana')}`],
     ['lugares', 'Lugares, objetos, mundo, glossário e ideias', `<h3>Lugares</h3><p>Têm três níveis: <strong>lugar</strong>, <strong>espaço</strong> e <strong>ambiente</strong>. Por exemplo: a vila, a casa, a cozinha. Escolha em Fica dentro de, ou acrescente os de dentro na ficha do maior. Uma cena na cozinha conta também para a casa e para a vila.</p><p>Apagar um lugar não apaga o que está dentro. Os de dentro sobem um nível.</p>
@@ -218,6 +218,7 @@ export const MANUAL = [
       'olhos, cabelo e idade diferentes da ficha;',
       'nome escrito diferente da ficha;',
       'fio resolvido antes de abrir.')}
+    <p>Quando o aviso vem de uma palavra do texto, ele mostra a frase com a palavra grifada, e <strong>Ver no texto</strong> leva direto a ela.</p>
     <p>Embaixo ficam os avisos de presença: gente que some por muitos capítulos, cena cheia e nome citado sem a pessoa estar na cena. Esses são lembretes, não erros, e não entram no número do menu.</p>
     <h3>Quem gera aviso de sumiço</h3><p>Depende do Papel na história, na ficha. Você escolhe a partir de quantos capítulos avisar.</p>${ul(
       '<strong>Protagonista e antagonista:</strong> avisa quando some e volta e quando não volta mais;',

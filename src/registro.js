@@ -4,6 +4,11 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Início com a cor do livro', 'O fundo do Início pega a cor da capa, e os livros ganharam volume: a lombada engrossa conforme você escreve. Os livros da série subiram para logo abaixo de Continuar.'],
+    ['Barra embaixo no celular', 'Início, Escrever, Plano e Compêndio ficam ao alcance do polegar, e Mais abre o menu inteiro. Na tela de escrever a barra sai, para sobrar espaço para o texto.'],
+    ['Zoom no Mapa de relações', 'Em Um grupo e em Todos, dá para arrastar o mapa e aproximar com a roda do mouse, com dois dedos ou com os botões. A Árvore da família também.'],
+    ['Avisos com o trecho do texto', 'O aviso que vem de uma palavra do texto mostra a frase com a palavra grifada, e Ver no texto leva direto a ela.'],
+    ['Capa certa em Continuar', 'Numa série, o cartão Continuar mostrava a capa do projeto mesmo quando a cena era de outro livro.', 1],
     ['Miolo do livro', 'Em Publicar › Miolo você vê as páginas como saem no PDF e escolhe formato, letra, entrelinha, margens, abertura de capítulo e capitular. A prévia dá o número de páginas, que você pode levar para a lombada com um toque.'],
     ['Página de créditos', 'Em Publicar › Antes e depois há campos para ano, edição, editora, ISBN e quem fez o livro. A página sai no verso da folha de rosto, no PDF, no Word e no ePub. A Mesa avisa se o ISBN tiver número trocado.'],
     ['PDF no formato do livro', 'O PDF saía sempre em A5, mesmo com outro formato escolhido em Capa e lombada. Agora sai no formato escolhido.', 1]
