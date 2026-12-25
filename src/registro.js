@@ -4,6 +4,8 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Várias imagens por ficha', 'Personagens, lugares e objetos guardam quantas imagens você quiser, além da foto principal: fachada, planta, roupa, referências. Cada uma tem legenda e abre grande, com aproximação. Elas também aparecem na ficha ao lado do texto, enquanto você escreve.'],
+    ['Idade conferida pelo nascimento', 'Quando o texto diz a idade de alguém, a Mesa compara com o Nascimento da ficha e a data da cena, e avisa em Revisão se não combinar. Lembranças e frases em que não fica claro de quem é a idade não geram aviso.'],
     ['Trazer anotações antigas', 'Em Compêndio › Trazer anotações você guarda um arquivo antigo, do Word, .txt, .md ou colado, e pede à IA conectada que leia. Ela propõe fichas, notas de mundo e termos, avisa quando já existe algo parecido e não mexe em nada sem o seu Aceitar, um por um.'],
     ['Termos do glossário propostos pela IA', 'Em Compêndio › Glossário, Pedir termos à IA faz a leitura do livro e traz as palavras próprias da história, com definição e um trecho em que aparecem. Você aceita uma a uma.'],
     ['Foto grande na ficha', 'Personagens, lugares e objetos com foto mostram a imagem grande e inteira, com o texto ao lado. No computador, ela continua à vista enquanto você rola a ficha. Enquadrar agora escolhe só o pedaço que aparece nas listas, no mapa e no painel da cena.'],
