@@ -372,7 +372,7 @@ if (VERSAO) {
     if ($('novaVersao')) return
     const d = document.createElement('div')
     d.id = 'novaVersao'; d.setAttribute('role', 'status')
-    d.style.cssText = 'position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;width:min(460px,calc(100% - 24px));padding:8px 8px 8px 16px;border-radius:999px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18);font:14px var(--uf)'
+    d.style.cssText = 'position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;width:min(460px,calc(100% - 24px));padding:8px 8px 8px 16px;border-radius:999px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18);font:var(--t2) var(--uf)'
     d.innerHTML = '<span style="flex:1">Nova versão da Mesa. Atualiza sozinha quando você parar de editar.</span><button type="button" style="border-radius:999px;background:var(--pri);color:var(--on);border:0;padding:7px 14px;font-weight:600">Atualizar agora</button>'
     d.querySelector('button').onclick = async () => { if (meta.sujo && navigator.onLine) await sincronizar(); vai() }
     document.body.append(d)
