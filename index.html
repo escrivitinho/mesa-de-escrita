@@ -70,7 +70,8 @@ body.rail #side .sbn,body.rail #lista,body.rail #nav span,body.rail #nav b{displ
 body.rail #side .sb-livro{padding:4px;background:none;justify-content:center}body.rail .sb-top{flex-direction:column}body.rail #nav button{justify-content:center;padding:8px 0}
 #corpo{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
 #topo{display:flex;align-items:center;gap:10px;padding:8px max(16px,2vw);min-height:54px}
-#topo .ir{background:var(--card);border-color:var(--line);color:var(--mut);font-weight:500;display:flex;gap:12px;align-items:center;min-height:38px}
+/* A lupa fica na parte de baixo do botão: o iPhone borra o que encosta na barra de status. */
+#topo .ir{display:grid;place-items:center;width:48px;height:48px;min-height:0;padding:0;margin-right:-12px;border:0;background:none;color:var(--ink)}#topo .ir svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.combar #topo{padding-block:0;min-height:48px}.combar #topo .ir{place-items:end center;padding-bottom:7px}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
 main>section{overflow:auto;min-height:0}
 h2,.ser{font-family:var(--tf)}
@@ -91,14 +92,14 @@ body.alto #side{--sbmut:#e4ebe9}
 <div id="app">
 <aside id="side" aria-label="Menu">
 <div class="sb-top"><img class="logo" src="/icone-luminaria-v2.svg" alt=""><span class="sbn">Mesa de escrita</span><button class="ic rail" data-a="rail" aria-label="Recolher ou abrir o menu" title="Recolher menu">⇤</button><button class="ic cel" data-a="fechaLista" aria-label="Fechar menu">✕</button></div>
-<button class="sb-livro" data-a="projetos" title="Seus projetos: abrir, trocar ou criar"><span class="capa" aria-hidden="true" id="capaS"></span><span class="sbn"><strong id="titS"></strong><small id="conta" class="cont"></small></span><svg class="sbn" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+<button class="sb-livro" data-a="projetos" title="Seus projetos: abrir, trocar ou criar"><span class="capa" aria-hidden="true" id="capaS"></span><span class="sbn"><strong id="titS"></strong><small id="conta" class="cont"></small><small class="cel">Seus projetos</small></span><svg class="sbn" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
 <nav id="nav" aria-label="Seções"></nav>
 <div id="lista"><div class="esT"><span>Cenas</span><button data-a="nova" title="Nova cena depois da atual" aria-label="Nova cena">+ Nova</button></div><div id="cenas"></div><p class="m" id="msg" role="status"></p></div>
 <div class="sb-ft"><p id="nuvem" class="sbn" role="status"></p><div class="sb-pe" id="sbpe"></div></div>
 </aside>
 <div id="scrim" data-a="fechaLista"></div>
 <div id="corpo">
-<div id="topo"><button class="cel" data-a="abreLista" aria-label="Abrir menu">☰ Menu</button><button class="cel" data-a="projetos">Projetos</button><span class="grow"></span><button class="ir" data-a="irPara">Buscar… <kbd>Ctrl K</kbd></button></div>
+<div id="topo"><button class="cel" data-a="abreLista" aria-label="Abrir menu">☰ Menu</button><span class="grow"></span><button class="ir" data-a="irPara" aria-label="Buscar" title="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>
 <main>
 <style>
 #vEscrever{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,440px);overflow:hidden}
@@ -168,7 +169,7 @@ body.foco .barraf button{background:none;border:1px solid var(--line);transition
 .ldm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.ldm .ldt{grid-column:1/-1}.ldb{margin-top:14px}.ldl{font-size:var(--t1);font-weight:600;color:var(--mut);margin-top:14px}#dc label{font-size:var(--t1)}#dc label>*{margin-top:4px}.idc{margin-top:10px}
 .ldc{gap:6px;margin-top:8px}.ldc .chip{font-size:var(--t2);min-height:36px;padding:3px 11px}.ldc .ldx{border-style:dashed}.quQ{width:100%;margin-top:8px}.quN{align-self:center;font-size:var(--t2)}.cpA{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px}.cpA button,.cpM button{min-height:34px;padding:3px 12px;font-size:var(--t2)}.cpM{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--side);font-size:var(--t2)}.cpM .row{margin-top:8px;gap:6px}
 .nvl{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:8px}.ldm .nvl{margin-top:0}.papel .parou{margin-bottom:6px}#ncQ{margin:0 40px 14px 0!important}.cpsub{margin-bottom:16px}
-@media(max-width:860px){#topo kbd{display:none}.combar #topo [data-a=abreLista]{display:none}:is(.dsf,#iaAv,#bkM:has(.av)){bottom:calc(76px + env(safe-area-inset-bottom))!important}}
+@media(max-width:860px){.combar #topo [data-a=abreLista]{display:none}:is(.dsf,#iaAv,#bkM:has(.av)){bottom:calc(76px + env(safe-area-inset-bottom))!important}}
 #barra{display:none}@media(max-width:860px){.combar #barra{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);flex:none;background:var(--sb);color:var(--sbmut);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}.combar:has(main :is(input:not([type=checkbox]):not([type=radio]),textarea):focus) #barra{display:none}}body:is(.foco,.lendo,.tec) #barra{display:none!important}
 #barra button{position:relative;display:grid;justify-items:center;gap:2px;min-height:50px;padding:5px 0;border:0;background:none;color:inherit;font:600 var(--t1)/1.2 var(--uf)}#barra svg{box-sizing:border-box;width:50px;height:27px;padding:2px 0;border-radius:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#barra [aria-current=true]{color:var(--sbink)}#barra [aria-current=true] svg{background:color-mix(in srgb,var(--sbink) 18%,transparent)}#barra i{position:absolute;top:5px;left:calc(50% + 12px);width:9px;height:9px;border-radius:50%;background:var(--pri)}
 .so{display:none}

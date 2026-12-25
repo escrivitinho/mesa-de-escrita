@@ -30,11 +30,11 @@ export const MANUAL = [
       ['Revisão', 'Avisos de contradição, fios, regras, gramática, estilo e análise.'],
       ['Publicar', 'Baixar em Word, PDF, ePub ou texto, capa, dedicatória e leitores convidados.'],
       ['Cenas', 'Os capítulos ficam recolhidos e só o da cena aberta vem expandido. Toque num capítulo para abrir ou fechar. O número é a quantidade de cenas, e o ! avisa que há algo a resolver ali. + Nova cria uma cena.'],
-      ['Buscar', `A lupa no pé do menu. Achar cena, ficha, característica ou trecho do texto (${k('Ctrl K')}).`],
+      ['Buscar', `A lupa no pé do menu e, no celular, também no alto da tela. Achar cena, ficha, característica ou trecho do texto (${k('Ctrl K')}).`],
       ['Ajustes', 'A engrenagem. Editor, aparência, acessibilidade, backup e atalhos.'],
       ['Manual', 'A interrogação. Este manual.'],
       ['Feedback', 'O balão. Contar um problema ou uma ideia, com prints.']])}
-    <p>No celular, Início, Escrever, Plano e Compêndio ficam numa barra embaixo da tela, e Mais abre o menu inteiro. Na tela de escrever a barra sai, para sobrar espaço para o texto, e o menu abre em ☰ Menu, no topo.</p>
+    <p>No celular, Início, Escrever, Plano e Compêndio ficam numa barra embaixo da tela, e Mais abre o menu inteiro, com Seus projetos no alto. Na tela de escrever a barra sai, para sobrar espaço para o texto, e o menu abre em ☰ Menu, no topo.</p>
     <h3>Como funciona</h3><p>Várias telas têm uma explicação curta no topo. Ela aparece aberta na primeira visita e depois fica recolhida em <strong>Como funciona</strong>. Toque para abrir.</p>
     <h3>Desfazer</h3><p>Depois de apagar, remover, arquivar ou aceitar algo, uma faixa embaixo da tela diz o que mudou e oferece <strong>Desfazer</strong> por dez segundos. Com o mouse em cima, ela espera. Só volta o que aquela ação mudou; o que você escreveu depois fica.</p>
     <h3>Como voltar</h3><p>${k('Esc')} fecha o que estiver aberto por cima. Sem nada aberto, volta à tela anterior. No celular, use o menu.</p>`],

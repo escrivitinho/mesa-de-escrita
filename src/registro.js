@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Topo mais limpo no celular', 'O botão Projetos saiu do alto das telas e a busca virou uma lupa. Para trocar de projeto, abra Mais (ou ☰ Menu, na tela de escrever) e toque no cartão com a capa, onde está escrito Seus projetos.'],
     ['Sem aviso de quem entra na cena', 'Escrever o nome de um personagem continua marcando a presença dele, mas sem o aviso embaixo do texto. O aviso só aparece quando você apaga a última menção e a pessoa sai da cena. Para tirar alguém, use Editar, ao lado do texto.'],
     ['Ficha para ler', 'Personagens, lugares e objetos têm agora Editar e Ler no alto da janela. Em Ler, a ficha vira texto, com a foto e as mudanças ao longo da história ao lado. No fim de cada bloco fica o que falta preencher, e um toque leva direto ao campo. Editar continua como era.'],
     ['Tramas com linha contínua', 'Em Plano › Tramas, cada trama é uma linha colorida que vai da primeira à última cena, com o nome inteiro ao lado e o nome do livro por cima dos capítulos. Onde a linha passa sem cartão, a trama ficou parada. Vale também em Arcos de personagem.'],
