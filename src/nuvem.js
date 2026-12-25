@@ -5,6 +5,7 @@ import { registroH } from './registro.js'
 import { iniciaFeedback } from './feedback.js'
 import { iniciaLeitores } from './leitores.js'
 import { iniciaIA } from './ia.js'
+import { iniciaAnotacoes } from './anotacoes.js'
 import { iniciaGoogle } from './google.js'
 import { exemplo, capaExemplo } from './exemplo.js'
 
@@ -25,6 +26,7 @@ const imagens = iniciaImagens({ sb, M, logado: () => !!usuario })
 const feedback = iniciaFeedback({ sb, M, usuario: () => usuario, versao: __VERSAO__ })
 const leitores = iniciaLeitores({ sb, M, usuario: () => usuario, projetoId: () => meta.id })
 const ia = iniciaIA({ sb, M, usuario: () => usuario, projetoId: () => meta.id })
+iniciaAnotacoes({ sb, M, usuario: () => usuario, projetoId: () => meta.id, leva: ia.leva })
 const gmapa = iniciaGoogle({ sb, M, usuario: () => usuario })
 M.imgEspera = (ids) => imagens.espera(ids)
 

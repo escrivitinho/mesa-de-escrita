@@ -12,7 +12,7 @@ const GUARDA = 'mesa-ia-chaves', SESSAO = 'mesa-ia-conversa', PASSOS = 30
 const SISTEMA = `${INSTRUCOES}
 Você conversa com a pessoa dentro da própria Mesa, num painel ao lado do livro. Cada proposta aparece logo abaixo da sua mensagem, com Aceitar e Recusar, então não repita o conteúdo dela na resposta. Entre colchetes, no fim da mensagem da pessoa, a Mesa pode avisar qual cena está aberta e o que ela decidiu.
 Responda em português do Brasil, a não ser que a pessoa escreva em outra língua. Seja direto e chame cenas e fichas pelo nome, nunca pelo id.`
-const FAZ = { ver_livro: 'Olhou o mapa do livro', ler_cenas: 'Leu cenas', listar_fichas: 'Olhou a lista de fichas', ler_fichas: 'Leu fichas', ler_plano: 'Leu o plano', buscar: 'Procurou no livro', ver_propostas: 'Conferiu as propostas', retirar_proposta: 'Retirou uma proposta' }
+const FAZ = { ver_livro: 'Olhou o mapa do livro', ler_cenas: 'Leu cenas', listar_fichas: 'Olhou a lista de fichas', ler_fichas: 'Leu fichas', ler_plano: 'Leu o plano', buscar: 'Procurou no livro', ler_anotacoes: 'Leu as anotações antigas', ver_propostas: 'Conferiu as propostas', retirar_proposta: 'Retirou uma proposta' }
 
 function md (t) {
   const l = (s) => esc(s).replace(/`([^`]+)`/g, '$1').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^\w*])\*([^\s*][^*]*?)\*(?![\w*])/g, '$1<em>$2</em>')
@@ -81,7 +81,13 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
       return data.map((x) => x.id).sort((x, y) => x - y)
     },
     async lista () {
-      const { data, error } = await sb.from('mesa_propostas').select('id,tipo,alvo,motivo,estado,resposta,criado_em,trecho:dados->trocas->0->>de').eq('livro_id', livro).order('id', { ascending: false }).limit(1000)
+      const { data, error } = await sb.from('mesa_propostas').select('id,tipo,alvo,motivo,estado,resposta,criado_em,trecho:dados->trocas->0->>de,nome:dados->>n,t:dados->>t').eq('livro_id', livro).order('id', { ascending: false }).limit(1000)
+      if (error) throw error
+      return data
+    },
+    async anotacoes (n) {
+      const q = sb.from('mesa_anotacoes').select(n ? 'id,nome,palavras,criado_em,texto' : 'id,nome,palavras,criado_em').eq('livro_id', livro).order('id')
+      const { data, error } = await (n ? q.eq('id', n) : q)
       if (error) throw error
       return data
     },
