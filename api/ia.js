@@ -62,6 +62,11 @@ const rotas = {
         propoe: (l) => rpc('mesa_ia_propoe_varias', { p_token: token, p_itens: l }),
         lista: () => rpc('mesa_ia_lista', { p_token: token }),
         anotacoes: (id) => rpc('mesa_ia_anotacoes', { p_token: token, p_id: id ?? null }),
+        analises: (id) => rpc('mesa_ia_analises', { p_token: token, p_id: id ?? null }),
+        analiseCria: (tipo, l) => rpc('mesa_ia_analise_cria', { p_token: token, p_tipo: tipo, p_livro: l }),
+        analiseLidas: (id, l) => rpc('mesa_ia_analise_lidas', { p_token: token, p_id: id, p_lidas: l }),
+        analiseAnota: (id, l, fora) => rpc('mesa_ia_analise_anota', { p_token: token, p_id: id, p_pontos: l, p_retirar: fora }),
+        analiseConclui: (id, p) => rpc('mesa_ia_analise_conclui', { p_token: token, p_id: id, p_parecer: p }),
         retira: (id) => rpc('mesa_ia_retira', { p_token: token, p_id: id })
       })
       return ok({ content: [{ type: 'text', text }] })
