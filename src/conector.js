@@ -17,6 +17,17 @@ const nome = (f) => (f?.ex || '').trim() || (f?.n || '').trim() || 'Sem nome'
 const sem = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const pal = (t) => (String(t || '').replace(/\[#\w+\]/g, '').match(/[\p{L}\p{N}]+/gu) || []).length
 const linhas = (...l) => l.filter((x) => x !== '' && x != null && x !== false).join('\n')
+// Prazo e personagens de um fio, como a tela dos Fios guarda: ate = 'l:'+livro ou 'c:'+cena (vale o capítulo dela).
+const fioAte = (D, f) => {
+  const i = (f.ate || '').slice(2)
+  const c = f.ate?.[0] === 'c' && [...(D.cenas || []), ...(D.arq || [])].find((x) => x.id === i)
+  const l = f.ate?.[0] === 'l' && (D.livros || []).find((x) => x.id === i)
+  return l ? `; resolver até o fim de ${l.n}` : c ? `; resolver até o capítulo ${c.cap}` : ''
+}
+const fioQuem = (D, f) => {
+  const l = (f.ps || []).map((i) => (D.fichas || []).find((x) => x.id === i)).filter(Boolean).map(nome)
+  return l.length ? `; personagens: ${l.join(', ')}` : ''
+}
 const vezes = (t, x) => x ? t.split(x).length - 1 : 0
 
 // Quantas correções independentes há numa troca: mudanças separadas por três ou mais palavras iguais.
@@ -158,7 +169,7 @@ export async function usa (ferramenta, a, livro, banco) {
       const bloco = (t, l) => [`## ${t}`, ...(l.length ? l : ['(nada)']), '']
       return parte([
         ...bloco('Premissa, tema e sinopse', livros.length ? livros.flatMap((l) => sb(l.sobre, `${l.n} (id ${l.id})`)) : sb(D.sobre)),
-        ...bloco('Fios', (D.fios || []).filter((f) => f.q).map((f) => `- ${f.q} (abre em ${tit(f.abre) || '?'}; ${f.fecha ? 'fecha em ' + (tit(f.fecha) || '?') : 'ainda aberto'})`)),
+        ...bloco('Fios', (D.fios || []).filter((f) => f.q).map((f) => `- ${f.q} (abre em ${tit(f.abre) || '?'}; ${f.fecha ? 'fecha em ' + (tit(f.fecha) || '?') : 'ainda aberto'}${fioAte(D, f)}${fioQuem(D, f)})`)),
         ...bloco('Acontecimentos fora das cenas', (D.evs || []).map((e) => `- ${[e.data && e.ate > e.data ? `${e.data} até ${e.ate}` : e.data, e.t].filter(Boolean).join(': ')}`)),
         ...bloco('Tramas', (D.tramas || []).map((t) => `- ${t.n || t.t || ''}`)),
         ...bloco('Grupos', (D.grupos || []).map((g) => `- ${g.n}${g.d ? ': ' + g.d : ''}`)),

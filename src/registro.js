@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Fios com linha, personagens e prazo', 'Em Revisão › Fios, cada pergunta tem uma linha que atravessa os livros e mostra onde ela abre, até onde vai a espera e onde se resolve, com os personagens ligados a ela. Dá para ver só os abertos ou os resolvidos, do mais antigo para o mais novo, e marcar em Resolver até um capítulo ou livro. O vermelho agora só aparece quando você já escreveu além desse prazo.'],
     ['Resposta no lugar em que você toca', 'Quando algo demora, o próprio botão mostra o andamento. O resultado sai numa faixa embaixo da tela, sempre no mesmo lugar. Apagar, remover, arquivar, confirmar um aviso, trocar uma palavra ou aceitar uma proposta da IA agora têm Desfazer nela.'],
     ['Instruções em Como funciona', 'A explicação do Quadro, das Tramas, do Mundo, do Glossário e de outras telas aparece aberta só na primeira visita. Depois fica recolhida em Como funciona, e um toque a traz de volta.'],
     ['Contradição com ícone e nome', 'No Quadro, na Lista e na Linha do tempo, a cena com contradição mostra um triângulo e a palavra Contradição. A moldura colorida ficou só para a cena em que você está. Pare o mouse no aviso para ler o motivo.'],
