@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Fios com linha, personagens e prazo', 'Em Revisão › Fios, cada pergunta tem uma linha que atravessa os livros e mostra onde ela abre, até onde vai a espera e onde se resolve, com os personagens ligados a ela. Dá para ver só os abertos ou os resolvidos, do mais antigo para o mais novo, e marcar em Resolver até um capítulo ou livro. O vermelho agora só aparece quando você já escreveu além desse prazo.'],
     ['Trazer anotações antigas', 'Em Compêndio › Trazer anotações você guarda um arquivo antigo, do Word, .txt, .md ou colado, e pede à IA conectada que leia. Ela propõe fichas, notas de mundo e termos, avisa quando já existe algo parecido e não mexe em nada sem o seu Aceitar, um por um.'],
     ['Termos do glossário propostos pela IA', 'Em Compêndio › Glossário, Pedir termos à IA faz a leitura do livro e traz as palavras próprias da história, com definição e um trecho em que aparecem. Você aceita uma a uma.'],
     ['Foto grande na ficha', 'Personagens, lugares e objetos com foto mostram a imagem grande e inteira, com o texto ao lado. No computador, ela continua à vista enquanto você rola a ficha. Enquadrar agora escolhe só o pedaço que aparece nas listas, no mapa e no painel da cena.'],
