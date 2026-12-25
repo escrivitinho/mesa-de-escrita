@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Grupos em janela', 'Em Compêndio › Personagens › Grupos, cada grupo virou um cartão com os rostos de quem participa. Ao tocar, ele abre numa janela, como as fichas. Apagar um grupo agora tem Desfazer.'],
     ['Mundo e Glossário em janela', 'Em Compêndio, as notas de Mundo e os termos do Glossário viraram cartões, com busca. Ao tocar, cada um abre numa janela que salva sozinha, com Anterior e Próxima, como nas fichas. A nota mostra as fichas que ela cita e as cenas em que o título aparece; o termo, as cenas em que é usado. Apagar agora tem Desfazer.'],
     ['Falas na ficha', 'A ficha do personagem ganhou a aba Falas, com o que ele diz no livro, em ordem. Dá para ler tudo em sequência e abrir cada fala no texto. As deduzidas pela conversa vêm marcadas como prováveis.'],
     ['Outra cena ao lado', 'Em Escrever, Mais › Outra cena ao lado abre uma cena para ler enquanto você escreve outra.'],
