@@ -67,7 +67,7 @@ export const MANUAL = [
       ['A capa', `No ${ir('Início', 'Inicio')}, em Enviar capa ou Trocar capa. Numa série, o botão fica embaixo de cada livro. Para remover a capa ou calcular a lombada, ${ir('Publicar › Capa e lombada', 'capa', 'mnPub')}.`],
       ['A meta de palavras', `No ${ir('Início', 'Inicio')}, tocando no anel. A meta do livro e o prazo ficam em ${ir('Revisão › Análise', 'numeros', 'mnRv')}.`]])}`],
     ['reflete', 'O que se reflete onde', `<p>Você preenche uma vez e a informação aparece nos outros lugares. Esta tabela mostra o caminho de cada uma.</p>${tab(['Quando você', 'A Mesa'], [
-      ['Escreve o nome de um personagem na cena', 'Marca a pessoa em Quem está na cena, colore o nome e mostra a ficha ao lado. A cena passa a contar na ficha, nos Arcos de personagem e na Análise.'],
+      ['Escreve o nome de um personagem na cena', 'Colore o nome, mostra a ficha ao lado e põe a pessoa em Presentes, se ela age ou fala, ou em Citados, se só é lembrada. Só as cenas em que está presente contam na ficha, nos Arcos de personagem e nas contradições.'],
       ['Apaga a última menção a ele', 'Tira a pessoa da cena depois de uma pausa. Ficam o ponto de vista e quem você marcou à mão.'],
       ['Escreve o nome de um objeto', 'Mostra o objeto em Nesta cena e conta a cena na ficha dele.'],
       ['Põe data e horário na cena', 'Coloca a cena na Linha do tempo, calcula a idade de cada um naquele dia, escolhe o que a ficha pode mostrar e confere contradições de data.'],
@@ -127,13 +127,13 @@ export const MANUAL = [
       '<strong>Estado:</strong> Rascunho, Revisar ou Pronta. Nas listas de cenas ele aparece como uma bolinha: cinza para rascunho, laranja para revisar e verde para pronta. Vermelho é só para problema a resolver, como o “!” ao lado da cena.',
       '<strong>Lugar:</strong> um por cena. Escolha o mais preciso, como a cozinha em vez da casa.',
       '<strong>Ponto de vista:</strong> quem conta a cena. A pessoa entra na cena automaticamente.',
-      '<strong>Quem está na cena:</strong> toque num nome para pôr ou tirar.',
+      '<strong>Presentes e citados:</strong> presente é quem está ali; citado é quem só é lembrado ou mencionado. Toque num nome para passar de um para o outro, aqui ou ao lado do texto. O que você escolhe a Mesa não muda.',
       '<strong>Resumo:</strong> uma ou duas frases, usadas em várias telas.',
       '<strong>Notas:</strong> lembretes só seus.',
       '<strong>Etiquetas e tramas:</strong> servem para filtrar e enxergar o livro no Plano.',
       `<strong>Campos seus:</strong> crie em ${ir('Plano › Estrutura', 'livros', 'pv')} e eles aparecem em todas as cenas.`)}
     <h3>Dois atalhos para não preencher tudo</h3>${ul(
-      '<strong>Ler a cena e marcar</strong> lê o texto já escrito e marca os personagens citados. O lugar é preenchido se estiver vazio e o texto citar só um. Com mais de um, a Mesa pergunta.',
+      '<strong>Ler a cena e marcar</strong> lê o texto já escrito e separa os presentes dos citados. O lugar é preenchido se estiver vazio e o texto citar só um. Com mais de um, a Mesa pergunta.',
       '<strong>Copiar da cena anterior</strong> traz data, horário, lugar, ponto de vista, personagens, tramas e etiquetas. O que você já preencheu não muda.')}
     <p>Os dois têm Desfazer.</p>
     ${ex('O café do avô está com quase tudo preenchido, inclusive a nota e um campo criado para o livro.', 'Abrir a cena', 'cena', 'xccafe')}`],
@@ -177,7 +177,7 @@ export const MANUAL = [
     <h3>Série</h3><p>Uma série inteira cabe num projeto só. Crie os livros e diga onde começa cada um. Personagens, lugares, tramas, regras e linha do tempo valem para todos. Sinopse e capa são de cada livro. No Início, os livros ficam logo abaixo de Continuar, e a lombada engrossa conforme você escreve. A capa de cada livro leva à última cena em que você escreveu nele; se o livro ainda está vazio, cria a primeira. O botão embaixo envia ou troca a capa. Ao baixar, escolha o livro que quer.</p>
     <p>Livros sem relação entre si ficam melhor em projetos separados.</p>
     <h3>Sinopse</h3><p>${ir('Plano › Sinopse', 'sinopse', 'pv')} guarda premissa, tema e sinopse, com contagem de palavras e botão de copiar.</p>
-    <h3>Trazer um texto do Word</h3><p>Para pôr capítulos no projeto aberto, use ${ir('Plano › Estrutura', '', 'wdIr')}, em Importar do Word. Eles entram no fim. Para começar um projeto com o arquivo, use A partir do Word, em ${ir('Seus projetos', '', 'projetos')}.</p><p>O arquivo precisa ser .docx. Títulos e linhas que começam com “Capítulo” viram capítulos, e *** separa cenas. Você confere antes de confirmar. Se as fichas já existirem no projeto, os personagens citados são marcados nas cenas importadas.</p>
+    <h3>Trazer um texto do Word</h3><p>Para pôr capítulos no projeto aberto, use ${ir('Plano › Estrutura', '', 'wdIr')}, em Importar do Word. Eles entram no fim. Para começar um projeto com o arquivo, use A partir do Word, em ${ir('Seus projetos', '', 'projetos')}.</p><p>O arquivo precisa ser .docx. Títulos e linhas que começam com “Capítulo” viram capítulos, e *** separa cenas. Você confere antes de confirmar. Se as fichas já existirem no projeto, quem está em cada cena já vem marcado.</p>
     ${ex('São dois livros, com prólogo, duas partes e epílogo no primeiro.', 'Abrir a Estrutura', 'pv', 'livros')}`]
   ]],
   ['Compêndio', [
@@ -230,7 +230,7 @@ export const MANUAL = [
       'fio resolvido antes de abrir.')}
     <p>Quando o aviso vem de uma palavra do texto, ele mostra a frase com a palavra grifada, e <strong>Ver no texto</strong> leva direto a ela.</p>
     <h3>Idade no texto</h3><p>Precisa do Nascimento na ficha e da data na cena. A Mesa lê frases em que a idade é claramente de alguém: “Helena tinha 12 anos”, “Helena, de 12 anos,”, “— Tenho 12 anos — disse Helena”. Lembranças (“quando Helena tinha 12 anos”), prazos (“dez anos depois”) e frases em que não dá para saber de quem é a idade ficam de fora, então a falta de aviso não garante que está tudo certo.</p>
-    <p>Embaixo ficam os avisos de presença: gente que some por muitos capítulos, cena cheia e nome citado sem a pessoa estar na cena. Esses são lembretes, não erros, e não entram no número do menu.</p>
+    <p>Embaixo ficam os avisos de presença: gente que some por muitos capítulos, cena cheia e gente marcada como presente que parece só citada. Nesse último, <strong>Conferir</strong> mostra a frase de cada caso e você marca quem é só citado. Esses são lembretes, não erros, e não entram no número do menu.</p>
     <h3>Quem gera aviso de sumiço</h3><p>Depende do Papel na história, na ficha. Você escolhe a partir de quantos capítulos avisar.</p>${ul(
       '<strong>Protagonista e antagonista:</strong> avisa quando some e volta e quando não volta mais;',
       '<strong>Coadjuvante:</strong> avisa só quando não volta mais;',
@@ -246,7 +246,7 @@ export const MANUAL = [
       '<strong>Advérbios em -mente:</strong> só os que costumam sobrar na narração. São três casos: o verbo já diz (gritou ruidosamente), a emoção vem explicada junto do verbo de fala (disse tristemente) e o reforço é vazio (completamente vazio). Os outros não aparecem;',
       '<strong>Palavras repetidas:</strong> a mesma palavra a poucas linhas de distância, na mesma cena. Nomes próprios, palavras de ligação, verbos muito comuns e falas não contam. As repetições mais leves ficam escondidas até você marcar a caixa.')}
     <p><strong>Abrir no texto</strong> leva à cena com todas as ocorrências daquele aviso destacadas em azul, na gramática e no estilo. O destaque acompanha enquanto você edita, some de cada palavra que você troca e não entra no texto nem nos arquivos. Nas palavras repetidas, o botão Sinônimos mostra opções para a que está em vista. Para tirar, use Tirar destaque ou saia da cena.</p><p>Usou de propósito? Toque em <strong>Aceitar como está</strong>. É sempre um por um, para você olhar cada caso. Nas repetições, um termo próprio da história pode ser liberado no projeto todo. O que você aceita sai da lista e pode voltar em Aceitos por você, no fim da tela.</p>
-    <h3>Análise</h3><p>${ir('Revisão › Análise', 'numeros', 'mnRv')} mostra metas, presença e falas de cada personagem, palavras por capítulo, quem narra cada parte e os trechos que você marcou.</p><p>Na presença, cada personagem tem uma bolinha por capítulo, maior quando o nome aparece mais vezes. O anel vazio é quem está na cena sem ter o nome no texto. Quem está sumido há mais tempo vem primeiro, e o vermelho segue os avisos de sumiço. Toque no rosto para abrir a ficha.</p>
+    <h3>Análise</h3><p>${ir('Revisão › Análise', 'numeros', 'mnRv')} mostra metas, presença e falas de cada personagem, palavras por capítulo, quem narra cada parte e os trechos que você marcou.</p><p>Na presença, cada personagem tem uma bolinha por capítulo, maior quando o nome aparece mais vezes. O anel vazio é quem está na cena sem ter o nome no texto. O círculo tracejado é quem só foi citado, e não conta como presença. Quem está sumido há mais tempo vem primeiro, e o vermelho segue os avisos de sumiço. Toque no rosto para abrir a ficha.</p>
     ${ex('A água no armazém tem erros de propósito para a Gramática achar.', 'Revisar o exemplo', 'ver', 'Revisao')}`]
   ]],
   ['Guardar e publicar', [
@@ -292,7 +292,7 @@ export const MANUAL = [
       [k('Ctrl K'), 'Buscar cena, ficha, tela, assunto deste manual ou trecho'], [k('Ctrl H'), 'Buscar e substituir no livro inteiro'], [k('Ctrl E'), 'Alternar entre escrever e ler'], [k('Ctrl Shift F'), 'Foco'], [k('Ctrl M'), 'Marcar o trecho selecionado'], [k('Ctrl Alt M'), 'Anotar no trecho selecionado'], [k('Ctrl Alt D'), 'Sinônimos e significado da palavra'], [k('Ctrl Alt ↓') + ' ' + k('↑'), 'Próxima cena e cena anterior'], [k('Ctrl Alt N'), 'Nova cena depois desta']])}
     <p>No Mac, use Cmd no lugar de Ctrl. A lista completa está em ${ir('Ajustes › Atalhos de teclado', 'atalhos', 'ajSec')}.</p>`],
     ['duvidas', 'Dúvidas comuns', `<h3>Escrevi o nome e ele não ficou colorido</h3><p>Confira se existe ficha com esse nome e se o apelido usado está nela. Um sobrenome que serve para mais de uma ficha, ou que também é palavra comum, só vale se estiver em Apelidos. Em lugares e objetos, veja o campo Como aparece no texto: um nome todo em minúsculas não conta.</p>
-    <h3>O personagem não entrou na cena</h3><p>Se você já o tirou daquela cena uma vez, a Mesa não o põe de volta sozinha. Marque em Editar › Quem está na cena.</p>
+    <h3>O personagem ficou como citado, mas está na cena</h3><p>A Mesa lê a frase e às vezes erra, ou você já o passou para citado uma vez, e ela não desfaz a sua escolha. Toque em <strong>Está presente?</strong>, ao lado do nome, em Nesta cena.</p>
     <h3>A idade não aparece</h3><p>Faltam o Nascimento na ficha ou a data na cena.</p>
     <h3>A cena não está na Linha do tempo</h3><p>Ela está sem data, ou há um filtro ligado no topo da tela.</p>
     <h3>Mudei a ficha e a cena mostra o dado antigo</h3><p>A ficha ao lado do texto mostra como a pessoa é <em>naquela cena</em>. Veja se a mudança foi feita em outro livro, em outra parte ou a partir de uma cena posterior.</p>
