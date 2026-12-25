@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Sem aviso de quem entra na cena', 'Escrever o nome de um personagem continua marcando a presença dele, mas sem o aviso embaixo do texto. O aviso só aparece quando você apaga a última menção e a pessoa sai da cena. Para tirar alguém, use Editar, ao lado do texto.'],
     ['Letras mais fáceis de ler', 'As telas usavam 25 tamanhos de letra, alguns bem pequenos. Agora são seis, e nenhum texto de tela é menor que 13. Números ao lado das abas, nomes de livro no Quadro e na Lista e os textos na cor de destaque ficaram mais nítidos em todos os temas. A maior mudança é no Sépia.'],
     ['Texto da capa no celular', 'Em Publicar › Capa e lombada, a explicação ao lado da escolha do livro saía espremida e cortada no celular.', 1],
     ['Pergunta do fio muda também no texto', 'Mudar a pergunta em Revisão › Fios não mudava a marca na cena, e a pergunta antiga voltava como outro fio. Agora as marcas acompanham, com Desfazer, e o resto do texto não é tocado.', 1],
