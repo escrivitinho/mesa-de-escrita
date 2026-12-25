@@ -35,6 +35,8 @@ export const MANUAL = [
       ['Manual', 'A interrogação. Este manual.'],
       ['Feedback', 'O balão. Contar um problema ou uma ideia, com prints.']])}
     <p>No celular, Início, Escrever, Plano e Compêndio ficam numa barra embaixo da tela, e Mais abre o menu inteiro. Na tela de escrever a barra sai, para sobrar espaço para o texto, e o menu abre em ☰ Menu, no topo.</p>
+    <h3>Como funciona</h3><p>Várias telas têm uma explicação curta no topo. Ela aparece aberta na primeira visita e depois fica recolhida em <strong>Como funciona</strong>. Toque para abrir.</p>
+    <h3>Desfazer</h3><p>Depois de apagar, remover, arquivar ou aceitar algo, uma faixa embaixo da tela diz o que mudou e oferece <strong>Desfazer</strong> por dez segundos. Com o mouse em cima, ela espera. Só volta o que aquela ação mudou; o que você escreveu depois fica.</p>
     <h3>Como voltar</h3><p>${k('Esc')} fecha o que estiver aberto por cima. Sem nada aberto, volta à tela anterior. No celular, use o menu.</p>`],
     ['onde', 'Onde cadastrar cada coisa', `${tab(['Quero cadastrar', 'Onde fica'], [
       ['Uma cena', `${ir('Escrever', 'Escrever')}, em Mais › Nova cena depois desta. Também no ${ir('Quadro', 'quadro', 'pv')}, em + Cena, e em + Nova, no menu.`],
@@ -159,7 +161,7 @@ export const MANUAL = [
     ${ex('Em Quatro xícaras, “Janaina” está sem acento de propósito.', 'Ver o aviso', 'cena', 'xcsemavo')}`]
   ]],
   ['Planejar', [
-    ['plano', 'Quadro, lista e tramas', `<h3>Quadro</h3><p>Uma coluna por capítulo e um cartão por cena. Arraste o cartão para mudar a ordem ou o capítulo. No celular, segure um instante antes de arrastar, ou use Mover. No próprio cartão dá para escrever o resumo e tocar na bolinha ao lado do nome para mudar o estado: cinza é rascunho, laranja é revisar e verde é pronta. A bolinha do capítulo fica verde quando todas as cenas dele estão prontas.</p>
+    ['plano', 'Quadro, lista e tramas', `<h3>Quadro</h3><p>Uma coluna por capítulo e um cartão por cena. Arraste o cartão para mudar a ordem ou o capítulo. No celular, segure um instante antes de arrastar, ou use Mover. No próprio cartão dá para escrever o resumo e tocar na bolinha ao lado do nome para mudar o estado: cinza é rascunho, laranja é revisar e verde é pronta. A bolinha do capítulo fica verde quando todas as cenas dele estão prontas.</p><p>A cena em que você está tem moldura. A que tem contradição mostra um triângulo e a palavra <strong>Contradição</strong>, também na Lista e na Linha do tempo. O motivo aparece ao parar o mouse e está em ${ir('Revisão › Avisos', 'Canone')}.</p>
     <h3>Lista</h3><p>As cenas em sequência, com setas para subir e descer. No fim fica o <strong>Arquivo</strong>, com as cenas que saíram do livro e podem voltar.</p>
     <h3>Tramas</h3><p>Uma linha por trama e uma coluna por capítulo, para ver onde cada história aparece e onde some. Arrastar a cena para outra linha troca a trama. Com ${k('Ctrl')} apertado, a cena fica nas duas.</p>
     <h3>Arcos de personagem</h3><p>Dentro de Tramas, troque as linhas para Arcos de personagem. PV marca as cenas narradas por ele, e a linha mostra quando alguém some por vários capítulos antes de voltar.</p>

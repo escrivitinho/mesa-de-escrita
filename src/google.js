@@ -100,7 +100,7 @@ export function iniciaGoogle ({ sb, M, usuario }) {
     e.preventDefault()
     const c = document.getElementById('gmK').value.trim(), u = usuario()?.id
     if (!c || ocupado || !u) return
-    ocupado = true; diz('Conferindo a chave…')
+    ocupado = true; diz(''); M.ocupa(document.querySelector('#gmF .p'), 'Conferindo…')
     try {
       if (!/^[\w-]{10,200}$/.test(c)) throw new ErroG('Isso não parece uma chave. Ela é uma sequência só de letras, números e traços, sem espaços.')
       await pede('places:searchText', { method: 'POST', campos: 'places.id', body: JSON.stringify({ textQuery: 'Salvador, Bahia', pageSize: 1 }) }, c)
@@ -108,7 +108,7 @@ export function iniciaGoogle ({ sb, M, usuario }) {
       if (error) throw new ErroG('A chave vale, mas não consegui guardar. Tente de novo.')
       grava(GUARDA, { u, c }); grava(ESCOLHA, null); if (M.gm.recusou) { M.gm.recusou = ''; carregada = 'recusada' } // o mapa já recusado só volta com a página recarregada
       const k = document.getElementById('gmK'); if (k) k.value = ''
-      ocupado = false; diz('Chave guardada.')
+      ocupado = false; diz(''); M.faixa('Chave guardada.')
     } catch (x) { ocupado = false; diz(x instanceof ErroG ? x.message : 'Não deu certo. Tente de novo.') }
   })
   document.addEventListener('click', async (e) => {
@@ -116,9 +116,10 @@ export function iniciaGoogle ({ sb, M, usuario }) {
     if (!b) return
     if (b.dataset.gm === 'abre') return M.abreMapa()
     if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Tocar de novo para apagar'; return }
+    M.ocupa(b, 'Apagando…')
     const { error } = await sb.from('mesa_mapa_chave').delete().eq('user_id', usuario()?.id)
-    if (error) return diz('Não consegui apagar. Tente de novo.')
-    esquece(); diz('Chave apagada da Mesa. Para ela deixar de valer, apague também no Google.')
+    if (error) { diz(''); return M.faixa('Não consegui apagar. Tente de novo.') }
+    esquece(); diz(''); M.faixa('Chave apagada da Mesa. Para ela deixar de valer, apague também no Google.')
   })
 
   function esquece () { for (const k of [GUARDA, PONTOS, ESCOLHA, NOMES]) grava(k, null) }

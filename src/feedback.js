@@ -146,20 +146,20 @@ export function iniciaFeedback ({ sb, M, usuario, versao }) {
     const texto = $('fbT').value.trim()
     if (!texto) { msg(prints.length ? 'Escreva uma linha explicando os prints.' : 'Escreva o que aconteceu antes de enviar.'); $('fbT').focus(); return }
     if (!navigator.onLine) { msg('Sem internet. O texto continua aqui; envie quando a conexão voltar.'); return }
-    enviando = true; $('fbE').disabled = true; msg('Enviando…')
+    enviando = true; msg(''); const fim = M.ocupa($('fbE'), 'Enviando…')
     try {
       const { data, error } = await sb.from('mesa_chamados').insert({ texto, prints, onde: onde.slice(0, 200), aparelho: `${innerWidth}×${innerHeight} · ${navigator.userAgent}`.slice(0, 400), versao: versao.slice(0, 60) }).select('id').single()
       if (error) throw error
       $('fbT').value = ''; prints = []; desenhaPrints(); filtro = 'abertos'
       await atualiza()
-      msg(`Chamado ${data.id} enviado. ${admin ? '' : 'Você acompanha por aqui quando ele for concluído.'}`)
-    } catch (e) { console.warn('feedback', e); msg('Não consegui enviar. O texto e os prints continuam aqui; tente de novo.') } finally { enviando = false; $('fbE').disabled = false }
+      M.faixa(`Chamado ${data.id} enviado.${admin ? '' : ' Você acompanha por aqui quando ele for concluído.'}`)
+    } catch (e) { console.warn('feedback', e); msg('Não consegui enviar. O texto e os prints continuam aqui; tente de novo.') } finally { enviando = false; fim() }
   }
   async function marca (id, feito) {
     const { data, error } = await sb.from('mesa_chamados').update({ concluido_em: feito ? new Date().toISOString() : null }).eq('id', id).select('id,concluido_em')
-    if (error || !data.length) { console.warn('feedback', error); msg('Não consegui mudar o chamado. Tente de novo.'); return }
+    if (error || !data.length) { console.warn('feedback', error); M.faixa('Não consegui mudar o chamado. Tente de novo.'); return }
     lista.find((c) => c.id === id).concluido_em = data[0].concluido_em
-    selo(); desenhaLista(); msg(feito ? `Chamado ${id} concluído.` : `Chamado ${id} reaberto.`)
+    selo(); desenhaLista(); M.faixa(feito ? `Chamado ${id} concluído.` : `Chamado ${id} reaberto.`, () => marca(id, !feito), { fora: 1 })
   }
   async function ver (id, b) {
     b.disabled = true; b.textContent = 'Abrindo…'
