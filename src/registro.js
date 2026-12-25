@@ -5,6 +5,10 @@
 export const REGISTRO = [
   ['2026-12-25', [
     ['Sem aviso de quem entra na cena', 'Escrever o nome de um personagem continua marcando a presença dele, mas sem o aviso embaixo do texto. O aviso só aparece quando você apaga a última menção e a pessoa sai da cena. Para tirar alguém, use Editar, ao lado do texto.'],
+    ['Ficha para ler', 'Personagens, lugares e objetos têm agora Editar e Ler no alto da janela. Em Ler, a ficha vira texto, com a foto e as mudanças ao longo da história ao lado. No fim de cada bloco fica o que falta preencher, e um toque leva direto ao campo. Editar continua como era.'],
+    ['Tramas com linha contínua', 'Em Plano › Tramas, cada trama é uma linha colorida que vai da primeira à última cena, com o nome inteiro ao lado e o nome do livro por cima dos capítulos. Onde a linha passa sem cartão, a trama ficou parada. Vale também em Arcos de personagem.'],
+    ['Presença com rosto e bolinhas', 'Em Revisão › Análise, a presença dos personagens subiu e mostra o rosto de cada um e uma bolinha por capítulo, maior quando o nome aparece mais vezes. Quem está sumido há mais tempo vem primeiro. O número de capítulos para avisar também se muda ali.'],
+    ['Quadro com a parte uma vez só', 'O nome do livro e o da parte ficam por cima dos capítulos deles, em vez de repetidos em cada coluna. O lápis muda o nome da parte. Para passar um capítulo a outra parte, use Parte ▾ na coluna.'],
     ['Letras mais fáceis de ler', 'As telas usavam 25 tamanhos de letra, alguns bem pequenos. Agora são seis, e nenhum texto de tela é menor que 13. Números ao lado das abas, nomes de livro no Quadro e na Lista e os textos na cor de destaque ficaram mais nítidos em todos os temas. A maior mudança é no Sépia.'],
     ['Texto da capa no celular', 'Em Publicar › Capa e lombada, a explicação ao lado da escolha do livro saía espremida e cortada no celular.', 1],
     ['Pergunta do fio muda também no texto', 'Mudar a pergunta em Revisão › Fios não mudava a marca na cena, e a pergunta antiga voltava como outro fio. Agora as marcas acompanham, com Desfazer, e o resto do texto não é tocado.', 1],
