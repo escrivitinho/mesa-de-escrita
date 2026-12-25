@@ -61,6 +61,7 @@ const rotas = {
       const text = await usa(f.name, a, livro, {
         propoe: (l) => rpc('mesa_ia_propoe_varias', { p_token: token, p_itens: l }),
         lista: () => rpc('mesa_ia_lista', { p_token: token }),
+        anotacoes: (id) => rpc('mesa_ia_anotacoes', { p_token: token, p_id: id ?? null }),
         retira: (id) => rpc('mesa_ia_retira', { p_token: token, p_id: id })
       })
       return ok({ content: [{ type: 'text', text }] })
