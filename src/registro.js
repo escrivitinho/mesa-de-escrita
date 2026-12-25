@@ -3,6 +3,11 @@
 // [título curto, o que mudou] ou [título, o que mudou, 1] quando for correção de defeito.
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
+  ['2026-12-25', [
+    ['Miolo do livro', 'Em Publicar › Miolo você vê as páginas como saem no PDF e escolhe formato, letra, entrelinha, margens, abertura de capítulo e capitular. A prévia dá o número de páginas, que você pode levar para a lombada com um toque.'],
+    ['Página de créditos', 'Em Publicar › Antes e depois há campos para ano, edição, editora, ISBN e quem fez o livro. A página sai no verso da folha de rosto, no PDF, no Word e no ePub. A Mesa avisa se o ISBN tiver número trocado.'],
+    ['PDF no formato do livro', 'O PDF saía sempre em A5, mesmo com outro formato escolhido em Capa e lombada. Agora sai no formato escolhido.', 1]
+  ]],
   ['2026-12-24', [
     ['Glossário', 'Em Compêndio › Glossário você guarda as palavras próprias do seu livro e o que cada uma quer dizer. No texto, o termo ganha um sublinhado pontilhado e a definição aparece ao parar o mouse. A Gramática deixa de estranhar a palavra e, se você quiser, confere as maiúsculas. Os termos das suas regras já aparecem como sugestão.'],
     ['Acontecimentos com começo e fim', 'Na Linha do tempo, um acontecimento pode durar: ponha a data do fim, e a linha mostra quando começa e quando acaba. As cenas com data nesse período mostram o acontecimento em Durante, ao lado do texto.'],

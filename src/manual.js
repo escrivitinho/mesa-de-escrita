@@ -59,6 +59,8 @@ export const MANUAL = [
       ['Uma regra que o livro não pode quebrar', `${ir('Revisão › Regras', 'regras', 'mnRv')}.`],
       ['Premissa, tema e sinopse', `${ir('Plano › Sinopse', 'sinopse', 'pv')}.`],
       ['Autor, dedicatória, epígrafe', `${ir('Publicar › Antes e depois', 'extras', 'mnPub')}.`],
+      ['Ano, edição e ISBN', `${ir('Publicar › Antes e depois', 'extras', 'mnPub')}, em Página de créditos.`],
+      ['Letra, margens e formato do PDF', `${ir('Publicar › Miolo', 'miolo', 'mnPub')}.`],
       ['A capa', `No ${ir('Início', 'Inicio')}, em Enviar capa ou Trocar capa. Numa série, o botão fica embaixo de cada livro. Para remover a capa ou calcular a lombada, ${ir('Publicar › Capa e lombada', 'capa', 'mnPub')}.`],
       ['A meta de palavras', `No ${ir('Início', 'Inicio')}, tocando no anel. A meta do livro e o prazo ficam em ${ir('Revisão › Análise', 'numeros', 'mnRv')}.`]])}`],
     ['reflete', 'O que se reflete onde', `<p>Você preenche uma vez e a informação aparece nos outros lugares. Esta tabela mostra o caminho de cada uma.</p>${tab(['Quando você', 'A Mesa'], [
@@ -85,6 +87,7 @@ export const MANUAL = [
       ['Põe um termo no glossário', 'Sublinha o termo no texto, com a definição ao parar o mouse, e a Gramática deixa de estranhar a palavra. Se você pedir, ela confere também as maiúsculas.'],
       ['Move uma cena no Quadro', 'Muda a ordem do livro: o menu, a Lista, as Tramas e os arquivos baixados seguem a ordem nova.'],
       ['Preenche Antes e depois', 'Põe folha de rosto, dedicatória, epígrafe e o resto no Word, no PDF e no ePub.'],
+      ['Muda o formato do livro', 'Vale para o Miolo, para Capa e lombada e para a contagem de páginas do Leia o livro.'],
       ['Troca a capa', 'Atualiza o Início, o menu, Seus projetos e o ePub.']])}
     <h3>O que não se reflete</h3>${ul(
       'Citar um lugar no texto não muda o lugar da cena, porque dá para falar de um lugar estando em outro. Quem decide é você, ou o botão Ler a cena e marcar.',
@@ -132,7 +135,7 @@ export const MANUAL = [
     ['leia', 'Leia o livro', `<p>${ir('Leia o livro', '', 'lrAbre')} mostra o livro inteiro em sequência, como quem lê: capa, folha de rosto, partes e capítulos, sem menus em volta. O botão fica no Início, ao lado de Continuar escrevendo, e em Publicar.</p>${ul(
       '<strong>Sumário</strong> leva a qualquer capítulo. Está na página antes do texto e no botão da barra, sempre à mão. Numa série, é ali que se troca de livro: cada um se lê separado.',
       '<strong>A− e A+</strong> mudam o tamanho da letra, que é o mesmo do editor. No celular, ficam dentro do Sumário.',
-      `<strong>O número de páginas</strong> é uma estimativa pelo que já está escrito, no formato escolhido em ${ir('Capa e lombada', 'capa', 'mnPub')}. Não muda com o tamanho da letra na tela.`,
+      `<strong>O número de páginas</strong> é uma estimativa pelo que já está escrito, com o formato e a letra escolhidos em ${ir('Miolo', 'miolo', 'mnPub')}. Não muda com o tamanho da letra na tela.`,
       '<strong>O lápis</strong> abre o editor no trecho que está na tela. Esc volta à leitura.',
       'Para começar de uma cena, abra-a em Escrever e toque em Mais › Leia o livro a partir daqui.')}
     <p>A leitura continua de onde você parou. Esse ponto fica guardado em cada aparelho, então o celular e o computador têm cada um o seu.</p>
@@ -236,6 +239,11 @@ export const MANUAL = [
   ['Guardar e publicar', [
     ['publicar', 'Baixar o livro', `<h3>Baixar o livro</h3><p>${ir('Publicar', 'Publicar')} gera Word, PDF, ePub e texto. Numa série, escolha o livro antes. Fios, trechos marcados, notas e resumos não saem no arquivo.</p>
     <p>Word, PDF e ePub levam uma página de sumário antes do texto. Ao abrir o Word, ele pode perguntar se deve atualizar os campos do documento: responda Sim, para conferir os números das páginas. No PDF, os números saem pelo Chrome ou pelo Edge; em outros navegadores, como o do iPhone, o sumário vai sem eles.</p>
+    <h3>Miolo</h3><p>${ir('Publicar › Miolo', 'miolo', 'mnPub')} mostra as páginas como elas saem no PDF. Escolha o formato, a letra, o tamanho, a entrelinha, as margens, a abertura do capítulo e o que separa as cenas, e a prévia acompanha. O formato é o mesmo de Capa e lombada. Numa série, cada livro tem os próprios ajustes.</p>${ul(
+      '<strong>Capitular</strong> aumenta a primeira letra do capítulo. Ela não aparece quando ele abre com uma fala ou com um parágrafo muito curto.',
+      '<strong>Só na direita</strong> faz o capítulo começar sempre na página da direita e põe páginas em branco onde for preciso, inclusive na dedicatória e no sumário.',
+      '<strong>Usar na lombada</strong> leva o número de páginas da prévia para o cálculo da capa. Se você continuar escrevendo, toque de novo no fim.')}<p>Para a gráfica, baixe o PDF pelo Chrome ou pelo Edge no computador, com a escala em 100% e as margens no padrão. O Word continua em folha A4, para revisão.</p>
+    <h3>Página de créditos</h3><p>Em ${ir('Publicar › Antes e depois', 'extras', 'mnPub')}, preencha ano, edição, editora, ISBN e quem fez o livro. A página sai no verso da folha de rosto, e só existe se algum campo tiver algo. A Mesa avisa quando os números de um ISBN não conferem. O impresso e o e-book usam ISBNs diferentes.</p>
     <h3>Contorno</h3><p>É o plano em texto corrido: resumo, data, lugar, personagens e tramas de cada cena.</p>
     <h3>Capa e lombada</h3><p>Envie a imagem da frente aqui ou direto no Início. Para a gráfica, a Mesa calcula a lombada pelo papel e pelas páginas e baixa um gabarito no tamanho certo.</p>`],
     ['leitores', 'Leitores convidados', `<p>${ir('Publicar › Leitores', 'leitores', 'mnPub')} abre o livro para quem você convidar, com comentários em cada parágrafo.</p>
