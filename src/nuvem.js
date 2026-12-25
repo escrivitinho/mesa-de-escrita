@@ -6,6 +6,7 @@ import { iniciaFeedback } from './feedback.js'
 import { iniciaLeitores } from './leitores.js'
 import { iniciaIA } from './ia.js'
 import { iniciaAnotacoes } from './anotacoes.js'
+import { iniciaAnalise } from './analise.js'
 import { iniciaGoogle } from './google.js'
 import { exemplo, capaExemplo } from './exemplo.js'
 
@@ -27,6 +28,7 @@ const feedback = iniciaFeedback({ sb, M, usuario: () => usuario, versao: __VERSA
 const leitores = iniciaLeitores({ sb, M, usuario: () => usuario, projetoId: () => meta.id })
 const ia = iniciaIA({ sb, M, usuario: () => usuario, projetoId: () => meta.id })
 iniciaAnotacoes({ sb, M, usuario: () => usuario, projetoId: () => meta.id, leva: ia.leva })
+iniciaAnalise({ sb, M, usuario: () => usuario, projetoId: () => meta.id, leva: ia.pede })
 const gmapa = iniciaGoogle({ sb, M, usuario: () => usuario })
 M.imgEspera = (ids) => imagens.espera(ids)
 

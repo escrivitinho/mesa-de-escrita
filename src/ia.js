@@ -84,9 +84,11 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   function selo () { const n = pend().length, tem = !!(n || props.length || ativas().length); if (M.prN !== n || M.prTem !== tem) { M.prN = n; M.prTem = tem; M.menu?.() } botao() }
   // Revisar só aparece para quem tem uma IA: chave guardada ou conexão ligada neste projeto
   function botao () {
+    const tinha = M.iaTem
     for (const e of document.querySelectorAll('.ldN')) e.textContent = pend().length || ''
     M.iaTem = !!(cv.chaves.qual() || ativas().length); const b = document.querySelector('[data-a=iaRv]'); if (b) b.hidden = !M.iaTem; const g = document.querySelector('[data-a=iaTe]'); if (g) g.hidden = !M.iaTem
     for (const e of document.querySelectorAll('.fmtL,.ldRb')) e.hidden = !M.iaTem && !M.prTem
+    if (tinha !== M.iaTem) M.analiseIA?.()
   }
   function zera () { id = projetoId() || null; cons = []; props = []; pronto = false; erro = false; recusa = null; texto = ''; recado = ''; copiaEm = 0; selo() }
 
@@ -348,5 +350,5 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine) confere() }, 60000)
   // chamada pelo menu quando ainda não há chave, e pelo nome do modelo no painel
   M.iaChave = () => { modo = 'chave'; qual = cv.chaves.qual() || qual; M.irIA() }
-  return { confere, esquece: cv.chaves.esquece, leva: levaNotas }
+  return { confere, esquece: cv.chaves.esquece, leva: levaNotas, pede: leva }
 }

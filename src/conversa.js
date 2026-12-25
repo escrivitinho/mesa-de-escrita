@@ -12,7 +12,7 @@ const GUARDA = 'mesa-ia-chaves', SESSAO = 'mesa-ia-conversa', PASSOS = 30
 const SISTEMA = `${INSTRUCOES}
 Você conversa com a pessoa dentro da própria Mesa, num painel ao lado do livro. Cada proposta aparece logo abaixo da sua mensagem, com Aceitar e Recusar, então não repita o conteúdo dela na resposta. Entre colchetes, no fim da mensagem da pessoa, a Mesa pode avisar qual cena está aberta e o que ela decidiu.
 Responda em português do Brasil, a não ser que a pessoa escreva em outra língua. Seja direto e chame cenas e fichas pelo nome, nunca pelo id.`
-const FAZ = { ver_livro: 'Olhou o mapa do livro', ler_cenas: 'Leu cenas', listar_fichas: 'Olhou a lista de fichas', ler_fichas: 'Leu fichas', ler_plano: 'Leu o plano', buscar: 'Procurou no livro', ler_anotacoes: 'Leu as anotações antigas', ver_propostas: 'Conferiu as propostas', retirar_proposta: 'Retirou uma proposta' }
+const FAZ = { ver_livro: 'Olhou o mapa do livro', ler_cenas: 'Leu cenas', listar_fichas: 'Olhou a lista de fichas', ler_fichas: 'Leu fichas', ler_plano: 'Leu o plano', buscar: 'Procurou no livro', ler_anotacoes: 'Leu as anotações antigas', ver_propostas: 'Conferiu as propostas', comecar_analise: 'Abriu a análise editorial', anotar_analise: 'Anotou pontos na análise', concluir_analise: 'Concluiu a análise', ver_analises: 'Conferiu as análises', retirar_proposta: 'Retirou uma proposta' }
 
 function md (t) {
   const l = (s) => esc(s).replace(/`([^`]+)`/g, '$1').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^\w*])\*([^\s*][^*]*?)\*(?![\w*])/g, '$1<em>$2</em>')
@@ -91,6 +91,39 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
       if (error) throw error
       return data
     },
+    async analises (n) {
+      const q = sb.from('mesa_analises').select('*,pontos:mesa_analise_pontos(*)').eq('livro_id', livro).order('id', { ascending: false })
+      const { data, error } = await (n ? q.eq('id', n) : q)
+      if (error) throw error
+      for (const x of data) x.pontos.sort((a, b) => a.id - b.id)
+      return data
+    },
+    async analiseCria (tipo, l) {
+      const { data, error } = await sb.from('mesa_analises').select('id').eq('livro_id', livro).eq('livro', l).eq('tipo', tipo).eq('estado', 'lendo')
+      if (error) throw error
+      if (data.length) return data[0].id
+      const r = await sb.from('mesa_analises').insert({ livro_id: livro, livro: l, tipo, origem }).select('id').single()
+      if (r.error) throw r.error
+      return r.data.id
+    },
+    async analiseMuda (id, m) {
+      const { data, error } = await sb.from('mesa_analises').update({ ...m, atualizado_em: new Date().toISOString() }).eq('id', id).eq('livro_id', livro).select('id')
+      if (error) throw error
+      return data.length > 0
+    },
+    async analiseLidas (id, l) {
+      const { data, error } = await sb.from('mesa_analises').select('lidas').eq('id', id).single()
+      if (error) throw error
+      return this.analiseMuda(id, { lidas: [...new Set([...data.lidas, ...l])] })
+    },
+    async analiseAnota (id, l, fora) {
+      if (fora.length) { const { error } = await sb.from('mesa_analise_pontos').delete().eq('analise_id', id).eq('estado', 'aberto').in('id', fora); if (error) throw error }
+      if (!l.length) return []
+      const { data, error } = await sb.from('mesa_analise_pontos').insert(l.map((p) => ({ ...p, analise_id: id }))).select('id')
+      if (error) throw error
+      return data.map((x) => x.id).sort((x, y) => x - y)
+    },
+    analiseConclui (id, parecer) { return this.analiseMuda(id, { estado: 'pronta', parecer }) },
     async retira (id) {
       const { data, error } = await sb.from('mesa_propostas').update({ estado: 'retirada', decidido_em: new Date().toISOString() }).eq('id', id).eq('livro_id', livro).eq('estado', 'pendente').select('id')
       if (error) throw error
@@ -109,6 +142,7 @@ export function iniciaConversa ({ sb, M, usuario, projetoId, ia }) {
         const t = FAZ[ch.nome], u = c.itens.at(-1)
         if (u?.q !== 'faz') c.itens.push({ q: 'faz', t }); else if (!u.t.split(' · ').includes(t)) u.t += ' · ' + t
         if (ch.nome === 'retirar_proposta') await ia.atualiza()
+        if (/analise/.test(ch.nome) || ch.args.analise) M.analiseMudou?.()
       }
       return { ...ch, texto }
     } catch (e) {
