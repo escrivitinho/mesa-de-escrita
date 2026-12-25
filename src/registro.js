@@ -4,6 +4,10 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Ficha para ler', 'Personagens, lugares e objetos têm agora Editar e Ler no alto da janela. Em Ler, a ficha vira texto, com a foto e as mudanças ao longo da história ao lado. No fim de cada bloco fica o que falta preencher, e um toque leva direto ao campo. Editar continua como era.'],
+    ['Tramas com linha contínua', 'Em Plano › Tramas, cada trama é uma linha colorida que vai da primeira à última cena, com o nome inteiro ao lado e o nome do livro por cima dos capítulos. Onde a linha passa sem cartão, a trama ficou parada. Vale também em Arcos de personagem.'],
+    ['Presença com rosto e bolinhas', 'Em Revisão › Análise, a presença dos personagens subiu e mostra o rosto de cada um e uma bolinha por capítulo, maior quando o nome aparece mais vezes. Quem está sumido há mais tempo vem primeiro. O número de capítulos para avisar também se muda ali.'],
+    ['Quadro com a parte uma vez só', 'O nome do livro e o da parte ficam por cima dos capítulos deles, em vez de repetidos em cada coluna. O lápis muda o nome da parte. Para passar um capítulo a outra parte, use Parte ▾ na coluna.'],
     ['Fios com linha, personagens e prazo', 'Em Revisão › Fios, cada pergunta tem uma linha que atravessa os livros e mostra onde ela abre, até onde vai a espera e onde se resolve, com os personagens ligados a ela. Dá para ver só os abertos ou os resolvidos, do mais antigo para o mais novo, e marcar em Resolver até um capítulo ou livro. O vermelho agora só aparece quando você já escreveu além desse prazo.'],
     ['Resposta no lugar em que você toca', 'Quando algo demora, o próprio botão mostra o andamento. O resultado sai numa faixa embaixo da tela, sempre no mesmo lugar. Apagar, remover, arquivar, confirmar um aviso, trocar uma palavra ou aceitar uma proposta da IA agora têm Desfazer nela.'],
     ['Instruções em Como funciona', 'A explicação do Quadro, das Tramas, do Mundo, do Glossário e de outras telas aparece aberta só na primeira visita. Depois fica recolhida em Como funciona, e um toque a traz de volta.'],
