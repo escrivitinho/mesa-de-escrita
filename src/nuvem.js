@@ -562,7 +562,8 @@ document.addEventListener('click', async (e) => {
   if (a === 'wdOk') {
     if (!wd) return
     const d = M.base(); d.titulo = $('pjWt').value.trim() || 'Novo projeto'
-    d.cenas = M.wdCenas(wd, null, [])
+    d.partes ??= []
+    d.cenas = M.wdCenas(wd, null, [], (n) => { const id = 'pt' + Date.now().toString(36) + d.partes.length; const k = /^pr[óo]logo$/i.test(n) ? 'pro' : /^ep[íi]logo$/i.test(n) ? 'epi' : ''; d.partes.push(k ? { id, n, k } : { id, n }); return id })
     return criar(d) // se não der certo, a prévia continua ali para tentar de novo
   }
   if (a === 'lixeira' || a === 'restaurar') {
