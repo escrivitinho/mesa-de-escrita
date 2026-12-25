@@ -148,6 +148,7 @@ export function iniciaDrive ({ sb, M, projetoId }) {
 
   async function copiar (forcar) {
     const proj = projetoId()
+    if (forcar && !navigator.onLine) return msg('Sem internet. Tente de novo quando a conexão voltar.')
     if (!st.conectado || !proj || copiando || !navigator.onLine) return
     const { data: { user } } = await sb.auth.getUser()
     if (!user || (st.uid && st.uid !== user.id)) return
@@ -156,7 +157,7 @@ export function iniciaDrive ({ sb, M, projetoId }) {
     const h = assinatura(JSON.stringify(d))
     if (!forcar && (st.hash || {})[proj] === h) return
     copiando = true
-    msg('Copiando para o Google Drive…')
+    if (forcar) msg('Copiando…')
     try {
       const { livro } = await M.completo(d) // com as imagens dentro, para o arquivo valer sozinho
       const json = JSON.stringify({ app: 'mesa-de-escrita', versao: 1, em: new Date().toISOString(), livro, ajustes: M.ajustes?.() }, null, 1)
@@ -172,18 +173,19 @@ export function iniciaDrive ({ sb, M, projetoId }) {
       st.hash = Object.assign(st.hash || {}, { [proj]: h })
       st.erro = ''; grava()
       poda(p).catch(() => {})
-      msg('')
+      if (forcar) msg('Cópia salva no Google Drive.')
     } catch (e) {
       console.warn('drive', e)
       if (st.conectado) { st.erro = 'A última cópia não foi. A Mesa tenta de novo sozinha.'; grava() }
-      msg('')
+      if (forcar) msg('A cópia não foi. Confira a internet e tente de novo.')
     } finally { copiando = false; desenha() }
   }
 
   // ---------- tela (Ajustes > Backup) ----------
   const quando = (t) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-  function msg (t) { const e = $('drvM'); if (e) e.textContent = t }
+  // o andamento aparece no botão tocado e o resultado, na faixa; a cópia automática não avisa nada
+  let msg = () => {}
   function desenha () {
     const box = $('drvL')
     if (!box) return
@@ -194,12 +196,13 @@ export function iniciaDrive ({ sb, M, projetoId }) {
     const botoes = st.conectado
       ? `<button class="p" data-drv="copiar">Copiar agora</button>${st.raiz ? '<button data-drv="abrir">Abrir no Drive</button>' : ''}<button data-drv="desconectar">Desconectar</button>`
       : '<button class="p" data-drv="conectar">Conectar Google Drive</button>'
-    box.innerHTML = `<div><strong>Google Drive</strong><small class="m">${texto}</small>${st.erro ? `<small class="m" style="color:#b45309">${esc(st.erro)}</small>` : ''}<small class="m" id="drvM" role="status"></small></div><div class="row">${botoes}</div>`
+    box.innerHTML = `<div><strong>Google Drive</strong><small class="m">${texto}</small>${st.erro ? `<small class="m" style="color:#b45309">${esc(st.erro)}</small>` : ''}</div><div class="row">${botoes}</div>`
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-drv]')
     if (!b) return
     const a = b.dataset.drv
+    if (a !== 'abrir') msg = M.resposta(b)
     if (a === 'conectar') conectar()
     else if (a === 'desconectar') desconectar()
     else if (a === 'copiar') copiar(true)

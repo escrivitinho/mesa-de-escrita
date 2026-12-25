@@ -4,6 +4,10 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Resposta no lugar em que você toca', 'Quando algo demora, o próprio botão mostra o andamento. O resultado sai numa faixa embaixo da tela, sempre no mesmo lugar. Apagar, remover, arquivar, confirmar um aviso, trocar uma palavra ou aceitar uma proposta da IA agora têm Desfazer nela.'],
+    ['Instruções em Como funciona', 'A explicação do Quadro, das Tramas, do Mundo, do Glossário e de outras telas aparece aberta só na primeira visita. Depois fica recolhida em Como funciona, e um toque a traz de volta.'],
+    ['Contradição com ícone e nome', 'No Quadro, na Lista e na Linha do tempo, a cena com contradição mostra um triângulo e a palavra Contradição. A moldura colorida ficou só para a cena em que você está. Pare o mouse no aviso para ler o motivo.'],
+    ['Linhas mais curtas para ler', 'Em Revisão e Mundo, o texto corrido não atravessa mais a tela inteira. As telas continuam na largura toda.'],
     ['Trazer anotações antigas', 'Em Compêndio › Trazer anotações você guarda um arquivo antigo, do Word, .txt, .md ou colado, e pede à IA conectada que leia. Ela propõe fichas, notas de mundo e termos, avisa quando já existe algo parecido e não mexe em nada sem o seu Aceitar, um por um.'],
     ['Termos do glossário propostos pela IA', 'Em Compêndio › Glossário, Pedir termos à IA faz a leitura do livro e traz as palavras próprias da história, com definição e um trecho em que aparecem. Você aceita uma a uma.'],
     ['Foto grande na ficha', 'Personagens, lugares e objetos com foto mostram a imagem grande e inteira, com o texto ao lado. No computador, ela continua à vista enquanto você rola a ficha. Enquadrar agora escolhe só o pedaço que aparece nas listas, no mapa e no painel da cena.'],

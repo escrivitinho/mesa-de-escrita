@@ -112,19 +112,20 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
     if (error) throw error
     if (!data.length) throw new Error('nada mudou')
   }
-  // Toda ação passa por aqui: uma por vez, com aviso do que está acontecendo e a tela relida no fim.
-  async function faz (indo, foi, fn) {
+  // Toda ação passa por aqui: uma por vez, com o andamento no botão tocado (b), a tela relida no fim e o resultado na faixa. volta: o que Desfazer faz.
+  async function faz (indo, foi, fn, b, volta) {
     if (ocupado) return false
-    if (!navigator.onLine) { diz('Sem internet. Tente de novo quando a conexão voltar.'); return false }
+    if (!navigator.onLine) { M.faixa('Sem internet. Tente de novo quando a conexão voltar.'); return false }
     const este = id
-    ocupado = true; diz(indo); $('ltA')?.setAttribute('aria-busy', 'true')
+    ocupado = true; diz(''); const fim = M.ocupa(b, indo); $('ltA')?.setAttribute('aria-busy', 'true')
     let bem = false
     try { await fn(); bem = true } catch (e) { console.warn('leitores', e) }
     await recarrega()
-    ocupado = false
+    ocupado = false; fim()
     if (este !== id) return bem
-    recado = bem ? typeof foi === 'function' ? foi() : foi : 'Não deu certo. Confira a internet e tente de novo.'
     desenha()
+    const t = bem ? typeof foi === 'function' ? foi() : foi : 'Não deu certo. Confira a internet e tente de novo.'
+    if (t) M.faixa(t, bem ? volta : null, { fora: 1 })
     return bem
   }
   async function garanteLivro () { if (!pub) await mandaLivro(M.paraLeitores()) }
@@ -206,17 +207,17 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
   async function copia (t) {
     try { await navigator.clipboard.writeText(t); return true } catch (e) { return false }
   }
-  const passaLink = async (c, antes = '') => { const l = link(c.token); recado = await copia(l) ? `${antes}Link de ${c.nome} copiado. É só colar na conversa com a pessoa.` : `${antes}Copie o link de ${c.nome}: ${l}`; diz(recado) }
-  async function espia () {
+  const passaLink = async (c, antes = '') => { const l = link(c.token), ok = await copia(l); diz(ok ? '' : `${antes}Copie o link de ${c.nome}: ${l}`); if (ok) M.faixa(`${antes}Link de ${c.nome} copiado. É só colar na conversa com a pessoa.`) }
+  async function espia (b) {
     // a janela abre já no toque; se esperasse o banco, o navegador bloquearia
     const a = convites.find((c) => c.autor), w = window.open(a ? link(a.token) : 'about:blank', '_blank')
-    if (a) { if (!w) diz('O navegador bloqueou a janela nova.'); return }
+    if (a) { if (!w) M.faixa('O navegador bloqueou a janela nova.'); return }
     const ok = await faz('Abrindo…', '', async () => {
       const { error } = await sb.from('mesa_convites').insert({ livro_id: id, nome: (M.paraLeitores().autor || 'Autor').slice(0, 60), autor: true })
       if (error) throw error
-    })
+    }, b)
     const c = ok && convites.find((x) => x.autor)
-    if (w) { if (c) w.location.replace(link(c.token)); else w.close() } else diz('O navegador bloqueou a janela nova. Toque de novo em Ver como leitor.')
+    if (w) { if (c) w.location.replace(link(c.token)); else w.close() } else M.faixa('O navegador bloqueou a janela nova. Toque de novo em Ver como leitor.')
   }
 
   const duas = (b, t) => { if (b.dataset.ok === '1') return true; b.dataset.ok = '1'; b.textContent = t; return false }
@@ -226,17 +227,17 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
     const a = b.dataset.lt, i = b.dataset.i
     if (a === 'sub') { if (sub === 'coms' && i !== 'coms') eramNovos.clear(); sub = i; recado = ''; desenha() }
     else if (a === 'denovo') { erro = false; desenha(); recarrega().then(desenha) }
-    else if (a === 'publica') { const q = i.split(' '); faz('Publicando…', q.length > 1 ? `${q.length} cenas no ar.` : 'A cena está no ar.', () => publica(q)) }
-    else if (a === 'atualiza') faz('Atualizando…', () => semCapa ? 'O texto foi atualizado, mas uma capa não carregou e ficou de fora. Confira a internet e toque em Atualizar de novo.' : 'Os convidados já veem a versão nova.', () => publica(situacao().noAr.filter((c) => c.mudou).map((c) => c.id)))
-    else if (a === 'retira') faz('Retirando…', 'Cena retirada. Os comentários ficam guardados e voltam se você publicar de novo.', () => muda('mesa_publicadas', { retirada_em: new Date().toISOString() }, { livro_id: id, cena_id: i }))
+    else if (a === 'publica') { const q = i.split(' '); faz('Publicando…', q.length > 1 ? `${q.length} cenas no ar.` : 'A cena está no ar.', () => publica(q), b) }
+    else if (a === 'atualiza') faz('Atualizando…', () => semCapa ? 'O texto foi atualizado, mas uma capa não carregou e ficou de fora. Confira a internet e toque em Atualizar de novo.' : 'Os convidados já veem a versão nova.', () => publica(situacao().noAr.filter((c) => c.mudou).map((c) => c.id)), b)
+    else if (a === 'retira') faz('Retirando…', 'Cena retirada. Os comentários ficam guardados e voltam se você publicar de novo.', () => muda('mesa_publicadas', { retirada_em: new Date().toISOString() }, { livro_id: id, cena_id: i }), b)
     else if (a === 'copia') passaLink(convites.find((c) => c.id === i))
-    else if (a === 'desativa') { if (duas(b, 'Tocar de novo para desativar')) faz('Desativando…', 'Link desativado. Os comentários da pessoa continuam.', () => muda('mesa_convites', { desativado_em: new Date().toISOString() }, { id: i })) }
-    else if (a === 'reativa') faz('Reativando…', 'O mesmo link voltou a valer.', () => muda('mesa_convites', { desativado_em: null }, { id: i }))
+    else if (a === 'desativa') { if (duas(b, 'Tocar de novo para desativar')) faz('Desativando…', 'Link desativado. Os comentários da pessoa continuam.', () => muda('mesa_convites', { desativado_em: new Date().toISOString() }, { id: i }), b) }
+    else if (a === 'reativa') faz('Reativando…', 'O mesmo link voltou a valer.', () => muda('mesa_convites', { desativado_em: null }, { id: i }), b)
     else if (a === 'novos') { soNovos = !!i; desenha() }
     else if (a === 'resp') { resp = +i; texto = ''; desenha(); $('ltT')?.focus() }
     else if (a === 'respX') { resp = null; texto = ''; desenha() }
-    else if (a === 'apaga') { if (duas(b, 'Tocar de novo para apagar')) faz('Apagando…', 'Comentário apagado.', () => muda('mesa_comentarios', { apagado_em: new Date().toISOString() }, { id: +i })) }
-    else if (a === 'espia') espia()
+    else if (a === 'apaga') { if (duas(b, 'Tocar de novo para apagar')) faz('Apagando…', 'Comentário apagado.', () => muda('mesa_comentarios', { apagado_em: new Date().toISOString() }, { id: +i }), b, () => faz('', 'Comentário de volta.', () => muda('mesa_comentarios', { apagado_em: null }, { id: +i }))) }
+    else if (a === 'espia') espia(b)
   })
   $('vPublicar').addEventListener('input', (e) => { if (e.target.id === 'ltT') texto = e.target.value })
   $('vPublicar').addEventListener('submit', async (e) => {
@@ -250,7 +251,7 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
         const { data, error } = await sb.from('mesa_convites').insert({ livro_id: id, nome }).select('id,nome,token').single()
         if (error) throw error
         nova = data
-      })
+      }, e.submitter)
       if (ok) passaLink(nova)
       else if ($('ltNome')) $('ltNome').value = nome
     } else if (e.target.id === 'ltR') {
@@ -260,7 +261,7 @@ export function iniciaLeitores ({ sb, M, usuario, projetoId }) {
       const ok = await faz('Enviando…', 'Resposta enviada.', async () => {
         const { error } = await sb.from('mesa_comentarios').insert({ livro_id: id, cena_id: c.cena_id, par: c.par, trecho: c.trecho, autor: true, nome: (M.paraLeitores().autor || 'Autor').slice(0, 60), pai: c.id, texto: t, lido_em: new Date().toISOString() })
         if (error) throw error
-      })
+      }, e.submitter)
       if (ok) { resp = null; texto = ''; desenha() }
     }
   })
