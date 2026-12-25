@@ -196,7 +196,7 @@ export function iniciaDrive ({ sb, M, projetoId }) {
     const botoes = st.conectado
       ? `<button class="p" data-drv="copiar">Copiar agora</button>${st.raiz ? '<button data-drv="abrir">Abrir no Drive</button>' : ''}<button data-drv="desconectar">Desconectar</button>`
       : '<button class="p" data-drv="conectar">Conectar Google Drive</button>'
-    box.innerHTML = `<div><strong>Google Drive</strong><small class="m">${texto}</small>${st.erro ? `<small class="m" style="color:#b45309">${esc(st.erro)}</small>` : ''}</div><div class="row">${botoes}</div>`
+    box.innerHTML = `<div><strong>Google Drive</strong><small class="m">${texto}</small>${st.erro ? `<small class="m" style="color:var(--warn)">${esc(st.erro)}</small>` : ''}</div><div class="row">${botoes}</div>`
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-drv]')
