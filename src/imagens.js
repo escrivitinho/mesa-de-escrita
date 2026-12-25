@@ -10,7 +10,7 @@ const INTEIRA = /^data:image\/(jpeg|png|webp);base64,/
 // chama fn(valor, troca) para cada imagem do livro
 function cada (d, fn) {
   const v = (o, k) => { if (o && typeof o[k] === 'string' && o[k]) fn(o[k], (n) => { o[k] = n }) }
-  for (const f of d?.fichas || []) v(f, 'foto')
+  for (const f of d?.fichas || []) { v(f, 'foto'); for (const x of f.imgs || []) v(x, 'u') }
   v(d, 'capaImg')
   for (const l of d?.livros || []) v(l, 'capaImg')
 }
@@ -97,6 +97,18 @@ export function iniciaImagens ({ sb, M, logado }) {
     return n
   }
 
+  // Guarda na nuvem uma imagem que ainda nem entrou no livro. Devolve a referência, ou '' se não deu: aí ela entra inteira e passa() cuida depois.
+  async function sobe (u) {
+    if (!INTEIRA.test(u) || !logado() || !navigator.onLine) return ''
+    try {
+      const id = await idDe(u)
+      const { error } = await sb.from('mesa_imagens').upsert({ id, dados: u }, { onConflict: 'user_id,id', ignoreDuplicates: true })
+      if (error) throw error
+      M.imgPoe({ [id]: u }); guarda({ [id]: u })
+      return 'img:' + id
+    } catch (e) { console.warn('imagem', e); return '' }
+  }
+
   // ---------- backup ----------
   // Cópia do livro com as imagens dentro, para o arquivo valer sozinho. Com tolera, salva mesmo que falte alguma.
   async function completo (d, tolera) {
@@ -109,6 +121,7 @@ export function iniciaImagens ({ sb, M, logado }) {
 
   M.imgBusca = tenta
   M.completo = completo
+  M.imgSobe = sobe
   tenta(M.imgFaltam())
   return { passa, completo, espera: (ids) => busca(ids).catch(() => {}), limpa, tenta: () => tenta(M.imgFaltam()), temInteira: (d) => inteiras(d).length, temRef: (d) => refs(d).length }
 }
