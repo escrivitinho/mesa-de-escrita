@@ -4,6 +4,9 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Falas na ficha', 'A ficha do personagem ganhou a aba Falas, com o que ele diz no livro, em ordem. Dá para ler tudo em sequência e abrir cada fala no texto. As deduzidas pela conversa vêm marcadas como prováveis.'],
+    ['Outra cena ao lado', 'Em Escrever, Mais › Outra cena ao lado abre uma cena para ler enquanto você escreve outra.'],
+    ['Mapa de relações mais legível', 'As linhas desviam de quem não faz parte da relação, e os nomes não ficam mais por baixo dos tipos. Conflito aparece em linha tracejada.'],
     ['Início com a cor do livro', 'O fundo do Início pega a cor da capa, e os livros ganharam volume: a lombada engrossa conforme você escreve. Os livros da série subiram para logo abaixo de Continuar.'],
     ['Barra embaixo no celular', 'Início, Escrever, Plano e Compêndio ficam ao alcance do polegar, e Mais abre o menu inteiro. Na tela de escrever a barra sai, para sobrar espaço para o texto.'],
     ['Zoom no Mapa de relações', 'Em Um grupo e em Todos, dá para arrastar o mapa e aproximar com a roda do mouse, com dois dedos ou com os botões. A Árvore da família também.'],

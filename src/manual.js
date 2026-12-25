@@ -104,9 +104,10 @@ export const MANUAL = [
       `<strong>Ler</strong> mostra a cena pronta. Toque em Escrever para voltar. Para o livro inteiro, veja ${as('Leia o livro', 'leia')}.`,
       `<strong>Revisar</strong> pede à IA que leia a cena e proponha a revisão. Só aparece se você tiver ${as('uma IA conectada', 'ia')}.`,
       '<strong>Foco</strong> esconde tudo menos o texto.',
-      '<strong>Mais</strong> guarda o resto: Ouvir a cena, Ditar, Letra e largura, Histórico, Nova cena depois desta, Leia o livro a partir daqui e Arquivar esta cena. Enquanto você dita ou ouve, o botão de parar aparece na própria barra. As arquivadas ficam no fim de Plano › Lista.')}
+      '<strong>Mais</strong> guarda o resto: Ouvir a cena, Ditar, Letra e largura, Histórico, Nova cena depois desta, Leia o livro a partir daqui, Outra cena ao lado e Arquivar esta cena. Enquanto você dita ou ouve, o botão de parar aparece na própria barra. As arquivadas ficam no fim de Plano › Lista.')}
     <h3>Formatar</h3><p>Acima do texto ficam negrito, itálico, sublinhado, alinhamento e Marcar, que destaca um trecho para rever depois. O destaque não sai no livro.</p>
     <h3>Anotar num trecho</h3><p>Selecione um trecho e toque em <strong>Anotar</strong> para escrever um recado só seu, preso àquele ponto. O trecho ganha um lápis: toque nele para ler, mudar ou apagar a anotação. Todas as anotações da cena ficam listadas ao lado do texto. Elas não contam como palavras, não saem nos arquivos e os leitores não veem. Uma IA conectada por você consegue ler as anotações.</p>
+    <h3>Outra cena ao lado</h3><p>Em Mais › Outra cena ao lado, você lê uma cena enquanto escreve outra. Escolha na lista ou passe com as setas. O painel continua aberto quando você muda de cena, e <strong>Abrir para editar</strong> troca as duas de lugar. Feche em Fechar ou com ${k('Esc')}.</p>
     <h3>Sinônimos e significado</h3><p>Ponha o cursor numa palavra e toque em <strong>Sinônimos</strong>. As opções já vêm no mesmo tempo, gênero e número, e tocar numa delas faz a troca. Quando a opção é de outro gênero, aparece fem. ou masc. ao lado, para você acertar o artigo. O dicionário não conhece a frase, então confira o sentido. A aba <strong>Significado</strong> traz a definição do Wikcionário e precisa de internet: só a palavra procurada é enviada.</p>
     <h3>Enquanto você digita</h3>${ul(
       'Dois hifens viram travessão. No meio da frase, o espaço antes dele entra sozinho.',
@@ -184,6 +185,7 @@ export const MANUAL = [
       '<strong>Quem é, Aparência, Jeito de ser, Motivação e passado:</strong> campos prontos. Preencha os que ajudarem.',
       '<strong>Nascimento e mapa astral</strong>, em Quem é: com data, hora e cidade, a Mesa calcula o mapa. A idade sai da data de nascimento; o campo Idade só aparece quando não há data.',
       '<strong>Na história:</strong> como começa e como termina, o que muda no caminho e as cenas em que a pessoa está ou é citada.',
+      '<strong>Falas:</strong> tudo o que a Mesa reconheceu como dito pela pessoa, na ordem do livro. Vale o nome na narração, como em “— Vem — chamou Helena”. Quando o texto não diz quem falou, a Mesa deduz pela conversa e marca como provável, então confira. Toque numa fala para abrir no texto.',
       '<strong>Outros:</strong> campos que só esse personagem tem, pesquisa e referências, que ficam recolhidas ao lado do texto, e Apagar personagem.',
       '<strong>Arquétipo</strong>, em Jeito de ser: toque em Escolher e marque um ou dois, com um parágrafo inicial para você editar.')}
     <h3>Quando o personagem muda</h3><p>Há dois jeitos, e eles podem ser usados juntos.</p>${ul(
@@ -194,7 +196,7 @@ export const MANUAL = [
     <h3>Achar alguém</h3><p>O campo em cima da lista aceita nome, apelido ou característica, como “olhos verdes” ou “engraçado”. Ao lado dele, você filtra por papel na história e por grupo.</p>
     ${ex('Janaína tem relações, mudanças por cena e uma versão diferente no segundo livro.', 'Abrir a ficha', 'abreFicha', 'xpjana')}`],
     ['relacoes', 'Relações, grupos e árvore', `<h3>Relações</h3><p>Na ficha, abra Relações e leia assim: na ficha da Janaína, “Com Celeste, tipo mãe” quer dizer que Celeste é mãe da Janaína. O outro lado aparece sozinho na ficha da Celeste, como “filha”. Para acertar o feminino e o masculino, a Mesa usa o campo Gênero.</p>
-    <h3>Mapa de relações</h3><p>Mostra um personagem no centro e as ligações dele. Dá para ver um grupo ou todos, e esconder tipos de relação. Em Um grupo e em Todos, arraste para mover o mapa e aproxime com a roda do mouse, com dois dedos ou com os botões + e −. O terceiro botão mostra tudo de uma vez.</p>
+    <h3>Mapa de relações</h3><p>Mostra um personagem no centro e as ligações dele. Dá para ver um grupo ou todos, e esconder tipos de relação. Em Um grupo e em Todos, arraste para mover o mapa e aproxime com a roda do mouse, com dois dedos ou com os botões + e −. O terceiro botão mostra tudo de uma vez. Conflito aparece em linha tracejada. Quando o tipo da relação não cabe entre os nomes, ele some e volta ao destacar a pessoa.</p>
     <h3>Árvore da família</h3><p>Montada só com as relações de família: pai, mãe, filho, irmão, marido, esposa, avô, neto e as parecidas. Ela também se move e se aproxima, como o mapa.</p>
     <h3>Grupos</h3><p>Família, turma, equipe. O mesmo personagem pode estar em vários. A ficha mostra só os grupos dele. Toque em <strong>Escolher</strong> para marcar outros ou criar um novo. Na tela Grupos, o mesmo botão marca quem participa.</p>
     ${ex('Três gerações da família Teles, montadas a partir das fichas.', 'Abrir a árvore', 'mnPm', 'arv')}${ex('Janaína no centro, com família, amizade, amor e conflito.', 'Abrir o mapa', 'mpVer', 'xpjana')}`],
