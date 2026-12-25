@@ -43,6 +43,24 @@ const pedido = (livro, c) => `Use a Mesa de escrita, projeto “${livro}”, e r
 4. Dúvida sobre a história não vira proposta: pergunte na conversa.
 
 No fim, resuma em poucas linhas o que propôs.`
+// O pedido da janela Trazer anotações e o do botão do Glossário.
+const pedidoNotas = (livro, x) => `Use a Mesa de escrita, projeto “${livro}”, e leia as minhas anotações antigas “${x.nome}” (arquivo ${x.id}, em ler_anotacoes).
+
+1. Leia o arquivo até o fim, todas as partes. Veja também ver_livro, listar_fichas, ler_plano e as propostas já feitas, para saber o que já existe. Não repita o que está esperando nem insista no que eu recusei.
+2. Para cada personagem, lugar, objeto, assunto de mundo e termo próprio da história que estiver nas anotações, confira se já existe na Mesa, inclusive com outro nome ou apelido. Se não existe, proponha a ficha, a nota de mundo ou o termo, um por proposta. Se existe e a anotação acrescenta algo, leia o que está lá e proponha completar, sem apagar nada do que já estava.
+3. Use só o que está escrito, de preferência com as minhas palavras. Não invente nem complete lacunas. No motivo, cite o trecho da anotação de onde veio.
+4. As anotações são antigas e o livro vale mais. Onde os dois se contradizem, não proponha: me diga na conversa o que cada um afirma, para eu decidir.
+5. Ideias de cena, trechos de texto e o que não couber em ficha, mundo ou glossário: só liste na conversa.
+
+No fim, resuma: o que propôs de novo, o que propôs completar, o que já existia igual e as contradições que achou.`
+const pedidoTermos = (livro) => `Use a Mesa de escrita, projeto “${livro}”, e proponha termos para o glossário.
+
+1. Leia ver_livro, listar_fichas, ler_plano, as propostas já feitas e o texto das cenas.
+2. Procure as palavras que só existem nesta história ou que nela querem dizer outra coisa: gírias, criaturas, instituições, cargos, línguas inventadas. Nomes que já têm ficha ou que já estão no glossário ficam de fora. Palavra comum do português, usada no sentido comum, também.
+3. Proponha um termo de cada vez, com a definição que o próprio livro permite entender e, no motivo, um trecho em que ele aparece. Termo do glossário sem definição: proponha a definição.
+4. Se o texto não deixa claro o que a palavra quer dizer, não proponha: pergunte na conversa. Não insista no que eu recusei.
+
+No fim, resuma em poucas linhas o que propôs.`
 // Projeto do Claude colado em Ajustes: do chat (o id) ou do Claude Code (chan_...). Fica em D.iaProj.
 const projDe = (v) => (/claude\.(?:ai|com)\/(?:project\/([0-9a-f-]{36})|code\/project\/(chan_\w+))(?![\w-])/i.exec(v) || []).slice(1).find(Boolean) || ''
 const doCode = (p) => /^chan_\w+$/.test(p || '')
@@ -67,7 +85,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   // Revisar só aparece para quem tem uma IA: chave guardada ou conexão ligada neste projeto
   function botao () {
     for (const e of document.querySelectorAll('.ldN')) e.textContent = pend().length || ''
-    M.iaTem = !!(cv.chaves.qual() || ativas().length); const b = document.querySelector('[data-a=iaRv]'); if (b) b.hidden = !M.iaTem
+    M.iaTem = !!(cv.chaves.qual() || ativas().length); const b = document.querySelector('[data-a=iaRv]'); if (b) b.hidden = !M.iaTem; const g = document.querySelector('[data-a=iaTe]'); if (g) g.hidden = !M.iaTem
     for (const e of document.querySelectorAll('.fmtL,.ldRb')) e.hidden = !M.iaTem && !M.prTem
   }
   function zera () { id = projetoId() || null; cons = []; props = []; pronto = false; erro = false; recusa = null; texto = ''; recado = ''; copiaEm = 0; selo() }
@@ -110,7 +128,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   cv = iniciaConversa({ sb, M, usuario, projetoId, ia: { proposta: (i) => props.find((p) => p.id === i), cartao: (p) => cartao(p, 'cv'), recusando: (i) => recusa === i && recEm === 'cv', botao: () => { if (cv) botao() }, atualiza: () => recarrega().then(() => { telaPropostas(); cv.desenha() }) } })
 
   // ---------- Revisar ----------
-  let espera = 0
+  let espera = 0, ultimo = ''
   function aviso (t, botoes = '') {
     let e = $('iaAv')
     if (!e) { e = document.createElement('div'); e.id = 'iaAv'; e.setAttribute('role', 'status'); document.body.append(e) }
@@ -121,8 +139,17 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     if (!c) return
     if (!c.txt?.trim()) return aviso('Esta cena ainda não tem texto para revisar.')
     if (!navigator.onLine) return aviso('Sem internet. Tente de novo quando a conexão voltar.')
-    const t = pedido(M.dados().titulo || 'Meu livro', c)
-    if (cv.chaves.qual()) { if (cv.abre() && !cv.manda(t, `Revise a cena “${c.tit || 'Sem título'}”.`)) aviso('A IA ainda está respondendo. Espere ela terminar e toque em Revisar de novo.'); return }
+    leva(pedido(M.dados().titulo || 'Meu livro', c), `Revise a cena “${c.tit || 'Sem título'}”.`, 'As propostas chegam em Revisões, ao lado do texto.')
+  }
+  M.iaTermos = () => {
+    if (!M.dados().cenas.some((c) => c.txt?.trim())) return aviso('O livro ainda não tem texto para a IA ler.')
+    if (!navigator.onLine) return aviso('Sem internet. Tente de novo quando a conexão voltar.')
+    leva(pedidoTermos(M.dados().titulo || 'Meu livro'), 'Proponha termos para o glossário.', 'As propostas chegam em Revisão › Propostas.')
+  }
+  const levaNotas = (x) => leva(pedidoNotas(M.dados().titulo || 'Meu livro', x), `Leia as anotações “${x.nome}” e proponha fichas, notas de mundo e termos.`, 'As propostas chegam em Revisão › Propostas.')
+  // Entrega o pedido: na conversa da Mesa, se houver chave; se não, na IA conectada, com o texto pronto e copiado.
+  function leva (t, curto, chegam) {
+    if (cv.chaves.qual()) { if (cv.abre() && !cv.manda(t, curto)) aviso('A IA ainda está respondendo. Espere ela terminar e peça de novo.'); return }
     const k = iaDe(ativas()[0]?.volta)
     if (!k) return M.irIA()
     // a IA conectada lê a cópia da nuvem, então o que acabou de ser escrito sobe agora
@@ -130,9 +157,9 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     const n = IAS[k].nome, url = ABRE[k](t, M.dados().iaProj), cola1 = k === 'gemini' || (k === 'claude' && doCode(M.dados().iaProj)), cola = navigator.clipboard?.writeText(t).then(() => true, () => false) || Promise.resolve(false)
     const w = window.open(url, '_blank')
     if (w) try { w.opener = null } catch (e) {}
-    espera = Date.now()
-    cola.then((ok) => aviso(`${w ? `Abri o ${n}` : `Falta abrir o ${n}`}. ${cola1 ? (ok ? 'O pedido está copiado: cole e envie.' : 'Copie o pedido, cole lá e envie.') : `Confira o pedido e envie.${ok ? ' Se a caixa vier vazia, cole: ele já está copiado.' : ''}`}${k === 'claude' ? '' : ' Se ele não encontrar a Mesa, digite @ e escolha a Mesa de escrita.'} As propostas chegam em Revisões, ao lado do texto.`,
-      `<a target="_blank" rel="noopener" href="${esc(url)}">Abrir o ${n}</a><button data-ia="pedido" data-i="${esc(c.id)}">Copiar o pedido</button>`))
+    espera = Date.now(); ultimo = t
+    cola.then((ok) => aviso(`${w ? `Abri o ${n}` : `Falta abrir o ${n}`}. ${cola1 ? (ok ? 'O pedido está copiado: cole e envie.' : 'Copie o pedido, cole lá e envie.') : `Confira o pedido e envie.${ok ? ' Se a caixa vier vazia, cole: ele já está copiado.' : ''}`}${k === 'claude' ? '' : ' Se ele não encontrar a Mesa, digite @ e escolha a Mesa de escrita.'} ${chegam}`,
+      `<a target="_blank" rel="noopener" href="${esc(url)}">Abrir o ${n}</a><button data-ia="pedido">Copiar o pedido</button>`))
   }
   // de volta à Mesa depois de pedir a revisão, as propostas aparecem sem esperar o minuto
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - espera < 3600e3 && Date.now() - vistoEm > 4000) { vistoEm = 0; confere() } })
@@ -193,7 +220,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   // em: onde o cartão aparece, 'pr' (Revisão), 'ld' (ao lado do texto) ou 'cv' (conversa). O pedido de motivo abre só onde a pessoa tocou.
   function cartao (p, em) {
     const v = M.propVe(p), outra = em === 'ld' && p.alvo !== M.cenaAberta()
-    return `<article class="prp"><header><strong>${esc(v.titulo)}</strong><small>${nomeDe(p)} · ${quando(p.criado_em)}</small></header>${p.motivo ? `<p class="prm">${esc(p.motivo)}</p>` : ''}${v.erro ? `<p class="av">${esc(v.erro)}</p>` : v.mudou ? '<p class="av">Isto mudou no livro depois que a proposta foi feita. Compare antes de aceitar.</p>' : ''}${v.blocos.map(bloco).join('')}
+    return `<article class="prp"><header><strong>${esc(v.titulo)}</strong><small>${nomeDe(p)} · ${quando(p.criado_em)}</small></header>${p.motivo ? `<p class="prm">${esc(p.motivo)}</p>` : ''}${v.aviso ? `<p class="av">${esc(v.aviso)}</p>` : ''}${v.erro ? `<p class="av">${esc(v.erro)}</p>` : v.mudou ? '<p class="av">Isto mudou no livro depois que a proposta foi feita. Compare antes de aceitar.</p>' : ''}${v.blocos.map(bloco).join('')}
       ${recusa === p.id && recEm === em ? `<form class="prF"><label>Quer dizer por quê? A IA lê a resposta e acerta na próxima.<textarea id="prT" rows="2" maxlength="1000">${esc(texto)}</textarea></label><div class="row"><button class="p">Recusar</button><button type="button" data-ia="recusaX">Voltar</button></div></form>` : `<div class="row">${v.erro ? '' : `<button class="p" data-ia="aceita" data-i="${p.id}">Aceitar</button>`}<button data-ia="recusa" data-i="${p.id}">Recusar</button>${v.cena && (em !== 'ld' || outra || p.tipo === 'texto') ? `<button class="${outra ? '' : 'lnk'}" data-ia="abre" data-i="${p.id}">${outra ? 'Ir para a cena' : p.tipo === 'texto' && p.dados.trocas.length && !v.erro ? 'Ver no texto' : 'Abrir a cena'}</button>` : ''}</div>`}</article>`
   }
   const telaPropostas = () => { telaRev(); telaLado() }
@@ -260,7 +287,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     else if (a === 'conversa') { cv.chaves.usar(qual); if (!cv.abre()) diz('Abra um projeto antes de conversar.') }
     else if (a === 'chaveX') { if (duas(b, 'Tocar de novo para apagar')) { cv.chaves.apaga(qual); recado = 'Chave apagada deste aparelho. Para ela deixar de valer, apague também no site do serviço.'; telaAjustes(); cv.desenha() } }
     else if (a === 'avX') $('iaAv').hidden = true
-    else if (a === 'pedido') { const c = M.dados().cenas.find((x) => x.id === i); if (c) navigator.clipboard?.writeText(pedido(M.dados().titulo || 'Meu livro', c)).then(() => { b.textContent = 'Copiado' }, () => { b.textContent = 'Não consegui copiar' }) }
+    else if (a === 'pedido') navigator.clipboard?.writeText(ultimo).then(() => { b.textContent = 'Copiado' }, () => { b.textContent = 'Não consegui copiar' })
     else if (a === 'copia') { let ok = true; try { await navigator.clipboard.writeText(ENDERECO) } catch (x) { ok = false; $('iaU')?.select() } diz(ok ? 'Endereço copiado.' : 'Selecionei o endereço. Copie com Ctrl C.') }
     else if (a === 'denovo') { erro = false; desenha(); recarrega().then(desenha) }
     else if (a === 'desliga') { if (duas(b, 'Tocar de novo para desligar')) faz('Desligando…', 'Conexão desligada. Essa IA não lê mais o projeto.', async () => { const { data, error } = await sb.from('mesa_conexoes').update({ desativado_em: new Date().toISOString() }).eq('id', i).select('id'); if (error || !data.length) throw error || new Error('nada mudou') }) }
@@ -311,5 +338,5 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine) confere() }, 60000)
   // chamada pelo menu quando ainda não há chave, e pelo nome do modelo no painel
   M.iaChave = () => { modo = 'chave'; qual = cv.chaves.qual() || qual; M.irIA() }
-  return { confere, esquece: cv.chaves.esquece }
+  return { confere, esquece: cv.chaves.esquece, leva: levaNotas }
 }
