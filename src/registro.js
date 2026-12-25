@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Word com atos e capítulos', 'Ao importar um .docx em que o Título 1 é o ato ou a parte e o Título 2 é o capítulo, a Mesa agora cria as partes e separa os capítulos. Antes, o ato inteiro entrava como um capítulo só. Uma linha com ••• também passa a separar cenas.', 1],
     ['Presente ou só citado', 'Cada cena separa agora quem está presente de quem só é citado. Quem age ou fala entra em Presentes; quem só é lembrado, em Citados. Se a Mesa errar, um toque ao lado do nome troca. Presença, sumiços e contradições contam só quem está presente. As marcas que já existiam não mudaram: em Revisão › Avisos, Conferir mostra as que parecem ser só menção, com a frase, para você decidir.'],
     ['Topo mais limpo no celular', 'O botão Projetos saiu do alto das telas e a busca virou uma lupa. Para trocar de projeto, abra Mais (ou ☰ Menu, na tela de escrever) e toque no cartão com a capa, onde está escrito Seus projetos.'],
     ['Sem aviso de quem entra na cena', 'Escrever o nome de um personagem continua marcando a presença dele, mas sem o aviso embaixo do texto. O aviso só aparece quando você apaga a última menção e a pessoa sai da cena. Para tirar alguém, use Editar, ao lado do texto.'],
