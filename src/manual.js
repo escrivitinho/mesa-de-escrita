@@ -68,7 +68,7 @@ export const MANUAL = [
       ['Apaga a última menção a ele', 'Tira a pessoa da cena depois de uma pausa. Ficam o ponto de vista e quem você marcou à mão.'],
       ['Escreve o nome de um objeto', 'Mostra o objeto em Nesta cena e conta a cena na ficha dele.'],
       ['Põe data e horário na cena', 'Coloca a cena na Linha do tempo, calcula a idade de cada um naquele dia, escolhe o que a ficha pode mostrar e confere contradições de data.'],
-      ['Preenche o Nascimento do personagem', 'Põe o nascimento na Linha do tempo, mostra a idade em cada cena com data e, com hora e cidade, monta o mapa astral.'],
+      ['Preenche o Nascimento do personagem', 'Põe o nascimento na Linha do tempo, mostra a idade em cada cena com data, confere a idade escrita no texto e, com hora e cidade, monta o mapa astral.'],
       ['Cria uma relação', 'Escreve o outro lado na ficha da outra pessoa e desenha a ligação no Mapa de relações. As de família montam também a Árvore. Apagar de um lado apaga do outro.'],
       ['Troca o nome de um personagem', 'Muda o nome em todas as telas e pergunta se você quer trocar também no texto do livro inteiro.'],
       ['Preenche Olhos, Cabelo ou Idade', 'Compara com o que o texto diz e avisa quando não bate.'],
@@ -93,7 +93,7 @@ export const MANUAL = [
       'Citar um lugar no texto não muda o lugar da cena, porque dá para falar de um lugar estando em outro. Quem decide é você, ou o botão Ler a cena e marcar.',
       'Trocar o nome de um lugar ou de um objeto não mexe no texto. Use Buscar e substituir.',
       'Apagar uma ficha não apaga o nome do texto.',
-      'A idade escrita no texto é comparada só com uma idade escrita na ficha, não com o Nascimento.',
+      'A idade escrita no texto não muda a ficha: a Mesa só avisa quando as duas não combinam.',
       'Notas, recado, sinopse, Mundo, Glossário e Ideias nunca entram no livro baixado.')}`],
     ['exemplo', 'O projeto de exemplo', '']
   ]],
@@ -181,6 +181,7 @@ export const MANUAL = [
     <h3>A lista e a janela da ficha</h3><p>Cada personagem é um botão com foto, nome e cargo. O cargo vem do campo Cargo, em Quem é. Toque nele e a ficha abre numa janela, que salva sozinha. <strong>Anterior</strong> e <strong>Próxima</strong> passam para as outras fichas na ordem da lista. Feche com Fechar, com ${k('Esc')} ou tocando fora, e a lista volta no mesmo ponto. Lugares e Objetos funcionam do mesmo jeito; em Lugares, os espaços e ambientes aparecem dentro do lugar deles.</p>
     <h3>Nome e nome de exibição</h3><p>O nome é o completo. O <strong>nome de exibição</strong> é como a pessoa aparece nas telas: Otávio Teles pode aparecer como Seu Otávio.</p>
     <h3>Foto</h3><p>Na ficha, a foto aparece grande e inteira, com o texto ao lado. No computador, ela fica parada enquanto você rola o texto. Nas listas, no mapa e no painel da cena entra só o pedaço que você escolher. Toque em <strong>Enquadrar</strong>, na foto da ficha ou do painel ao lado da cena. Arraste para mover e aproxime com o controle, a roda do mouse ou dois dedos. O mesmo enquadramento vale em todas essas telas. Trocar a foto começa um enquadramento novo.</p>
+    <h3>Outras imagens</h3><p>Além da foto principal, cada ficha guarda quantas imagens você quiser, com legenda: na aba <strong>Imagens</strong> do personagem e na seção Imagens de lugares e objetos. Um lugar pode ter fachada, planta e referências. Toque em + Imagens ou arraste os arquivos para lá. Tocar numa imagem abre ela grande; toque de novo para aproximar. Ali você também a transforma na foto principal, e a antiga fica no lugar dela. Ao escrever, elas aparecem na ficha ao lado do texto. Não entram no livro baixado, mas vão no backup.</p>
     <h3>As abas da ficha</h3><p>A foto, o nome e a escolha do livro ficam sempre em cima. O número ao lado de cada aba conta o que já está preenchido.</p>${ul(
       '<strong>Quem é, Aparência, Jeito de ser, Motivação e passado:</strong> campos prontos. Preencha os que ajudarem.',
       '<strong>Nascimento e mapa astral</strong>, em Quem é: com data, hora e cidade, a Mesa calcula o mapa. A idade sai da data de nascimento; o campo Idade só aparece quando não há data.',
@@ -217,10 +218,12 @@ export const MANUAL = [
       'cenas fora da ordem das datas;',
       'alguém em dois lugares no mesmo dia e horário;',
       'alguém que aparece depois de morrer ou ir embora;',
-      'olhos, cabelo e idade diferentes da ficha;',
+      'olhos e cabelo diferentes da ficha;',
+      'idade que não combina com o Nascimento da ficha no dia da cena ou, sem ele, com o campo Idade;',
       'nome escrito diferente da ficha;',
       'fio resolvido antes de abrir.')}
     <p>Quando o aviso vem de uma palavra do texto, ele mostra a frase com a palavra grifada, e <strong>Ver no texto</strong> leva direto a ela.</p>
+    <h3>Idade no texto</h3><p>Precisa do Nascimento na ficha e da data na cena. A Mesa lê frases em que a idade é claramente de alguém: “Helena tinha 12 anos”, “Helena, de 12 anos,”, “— Tenho 12 anos — disse Helena”. Lembranças (“quando Helena tinha 12 anos”), prazos (“dez anos depois”) e frases em que não dá para saber de quem é a idade ficam de fora, então a falta de aviso não garante que está tudo certo.</p>
     <p>Embaixo ficam os avisos de presença: gente que some por muitos capítulos, cena cheia e nome citado sem a pessoa estar na cena. Esses são lembretes, não erros, e não entram no número do menu.</p>
     <h3>Quem gera aviso de sumiço</h3><p>Depende do Papel na história, na ficha. Você escolhe a partir de quantos capítulos avisar.</p>${ul(
       '<strong>Protagonista e antagonista:</strong> avisa quando some e volta e quando não volta mais;',
