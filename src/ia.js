@@ -113,16 +113,25 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     for (const x of document.querySelectorAll('.prp button, .prF button, [data-ia=todas]')) x.disabled = true
     b.classList.add('faz')
   }
-  async function faz (indo, foi, fn) {
+  // o andamento fica no botão (b, ou processa) e o resultado sai na faixa, com Desfazer quando fn devolve { t, volta }; o motivo de uma chave recusada fica também junto do campo
+  async function faz (indo, foi, fn, b) {
     if (ocupado) return
-    if (!navigator.onLine) { diz('Sem internet. Tente de novo quando a conexão voltar.'); return }
-    ocupado = true; diz(indo)
-    const lenta = setTimeout(() => diz(indo + ' A internet está lenta, ainda estou esperando a resposta. Não precisa tocar de novo.'), 4000)
-    let fim
-    try { fim = await fn() || foi } catch (e) { console.warn('ia', e); fim = e.claro || 'Não deu certo. Confira a internet e tente de novo.' }
+    if (!navigator.onLine) { M.faixa('Sem internet. Tente de novo quando a conexão voltar.'); return }
+    ocupado = true; diz(''); const solta = M.ocupa(b, indo)
+    const lenta = setTimeout(() => M.faixa('A internet está lenta, ainda estou esperando a resposta. Não precisa tocar de novo.', null, { ms: 60000 }), 4000)
+    let fim, claro = ''
+    try { fim = await fn() || foi } catch (e) { console.warn('ia', e); claro = e.claro || ''; fim = claro || 'Não deu certo. Confira a internet e tente de novo.' }
     await recarrega()
-    clearTimeout(lenta); ocupado = false; diz(fim)
+    clearTimeout(lenta); ocupado = false; solta(); diz(claro)
     desenha()
+    M.faixa(fim.t || fim, fim.volta, { fora: 1 })
+  }
+  // Desfazer de uma proposta decidida: o livro volta primeiro (livro devolve false se alguém já escreveu por cima), depois ela volta a ficar pendente
+  const desfaz = (p, livro) => async () => {
+    if (id !== projetoId() || livro && !livro()) return M.faixa('O texto já mudou depois disso. Para voltar, use o Histórico.')
+    const { error } = await sb.from('mesa_propostas').update({ estado: 'pendente', resposta: null, decidido_em: null }).eq('id', p.id)
+    await recarrega(); desenha()
+    M.faixa(error ? 'O livro voltou, mas a proposta não voltou para a lista. Confira a internet.' : 'Desfeito. A proposta voltou para a lista.')
   }
 
   cv = iniciaConversa({ sb, M, usuario, projetoId, ia: { proposta: (i) => props.find((p) => p.id === i), cartao: (p) => cartao(p, 'cv'), recusando: (i) => recusa === i && recEm === 'cv', botao: () => { if (cv) botao() }, atualiza: () => recarrega().then(() => { telaPropostas(); cv.desenha() }) } })
@@ -257,19 +266,20 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   async function aceita (l) {
     const este = id
     if (Date.now() - copiaEm > 10 * 60e3) { await M.versaoSalvar('Antes das propostas da IA'); copiaEm = Date.now() }
-    let n = 0, falhou = ''
+    let n = 0, falhou = '', volta = null
     for (const p of l) {
       if (este !== projetoId()) break
       if (M.propVe(p).erro) { falhou = 'Algumas não puderam entrar porque o livro mudou. O motivo está em cada uma.'; continue }
       if (!await decide(p, 'aceita')) continue
       try {
         if (este !== projetoId()) throw new Error('o projeto mudou')
-        M.propFaz(p); n++
+        const v = M.propMemo(p); M.propFaz(p); n++; volta = desfaz(p, v)
       } catch (e) {
         console.warn('ia', e); falhou = 'Uma proposta não pôde entrar e continua na lista.'
         await sb.from('mesa_propostas').update({ estado: 'pendente', decidido_em: null }).eq('id', p.id)
       }
     }
+    if (n === 1 && !falhou) return { t: 'A mudança entrou no livro.', volta }
     return [n ? (n === 1 ? 'A mudança entrou no livro.' : `${n} mudanças entraram no livro.`) + ' Para desfazer, use o Histórico.' : '', falhou].filter(Boolean).join(' ') || 'Essa proposta já tinha sido decidida.'
   }
 
@@ -284,13 +294,13 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     noCv = em === 'cv'
     if (a === 'qual') { qual = i; recado = ''; telaAjustes(); document.querySelector(`[data-ia=qual][data-i=${i}]`)?.focus() }
     else if (a === 'modo') { modo = i; recado = ''; telaAjustes(); document.querySelector(`[data-ia=modo][data-i=${i}]`)?.focus() }
-    else if (a === 'conversa') { cv.chaves.usar(qual); if (!cv.abre()) diz('Abra um projeto antes de conversar.') }
-    else if (a === 'chaveX') { if (duas(b, 'Tocar de novo para apagar')) { cv.chaves.apaga(qual); recado = 'Chave apagada deste aparelho. Para ela deixar de valer, apague também no site do serviço.'; telaAjustes(); cv.desenha() } }
+    else if (a === 'conversa') { cv.chaves.usar(qual); if (!cv.abre()) M.faixa('Abra um projeto antes de conversar.') }
+    else if (a === 'chaveX') { if (duas(b, 'Tocar de novo para apagar')) { cv.chaves.apaga(qual); recado = ''; telaAjustes(); cv.desenha(); M.faixa('Chave apagada deste aparelho. Para ela deixar de valer, apague também no site do serviço.') } }
     else if (a === 'avX') $('iaAv').hidden = true
     else if (a === 'pedido') navigator.clipboard?.writeText(ultimo).then(() => { b.textContent = 'Copiado' }, () => { b.textContent = 'Não consegui copiar' })
-    else if (a === 'copia') { let ok = true; try { await navigator.clipboard.writeText(ENDERECO) } catch (x) { ok = false; $('iaU')?.select() } diz(ok ? 'Endereço copiado.' : 'Selecionei o endereço. Copie com Ctrl C.') }
+    else if (a === 'copia') { let ok = true; try { await navigator.clipboard.writeText(ENDERECO) } catch (x) { ok = false; $('iaU')?.select() } M.faixa(ok ? 'Endereço copiado.' : 'Selecionei o endereço. Copie com Ctrl C.') }
     else if (a === 'denovo') { erro = false; desenha(); recarrega().then(desenha) }
-    else if (a === 'desliga') { if (duas(b, 'Tocar de novo para desligar')) faz('Desligando…', 'Conexão desligada. Essa IA não lê mais o projeto.', async () => { const { data, error } = await sb.from('mesa_conexoes').update({ desativado_em: new Date().toISOString() }).eq('id', i).select('id'); if (error || !data.length) throw error || new Error('nada mudou') }) }
+    else if (a === 'desliga') { if (duas(b, 'Tocar de novo para desligar')) faz('Desligando…', 'Conexão desligada. Essa IA não lê mais o projeto.', async () => { const { data, error } = await sb.from('mesa_conexoes').update({ desativado_em: new Date().toISOString() }).eq('id', i).select('id'); if (error || !data.length) throw error || new Error('nada mudou') }, b) }
     else if (a === 'aceita') { processa(b); faz('Aplicando…', '', async () => { const r = await aceita(pend().filter((p) => p.id === +i)); if (em !== 'pr') mostra(); return r }) }
     else if (a === 'todas') { if (duas(b, `Tocar de novo aceita as ${pend().length}`)) { processa(b); faz('Aplicando…', '', () => aceita(pend())) } }
     else if (a === 'abre') { recado = ''; const p = props.find((x) => x.id === +i); if (p) { cv.saiDaFrente(); M.propAbre(p) } }
@@ -302,7 +312,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     if (e.target.id === 'iaPj') {
       const v = e.target.value.trim(), m = projDe(v)
       if (v && !m) return diz('Esse link não é de um projeto do Claude. Abra o projeto no navegador e copie o endereço.')
-      M.dados().iaProj = m; M.salva(); diz(m ? 'Projeto guardado.' : 'Projeto retirado.')
+      M.dados().iaProj = m; M.salva(); diz(''); M.faixa(m ? 'Projeto guardado.' : 'Projeto retirado.')
     }
     if (e.target.id === 'iaMod') { cv.chaves.modelo(qual, e.target.value); cv.desenha() } })
   document.addEventListener('submit', (e) => {
@@ -310,14 +320,14 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
       e.preventDefault()
       noCv = false
       const chave = $('iaK').value.trim(), k = qual
-      if (chave) faz('Conferindo a chave…', 'Chave guardada. O botão Conversa ficou no menu.', async () => { try { await cv.chaves.guarda(k, chave) } catch (x) { throw Object.assign(new Error(x.message), { claro: x instanceof Erro ? x.message : explica(x, IAS[k].nome) }) } })
+      if (chave) faz('Conferindo…', 'Chave guardada. O botão Conversa ficou no menu.', async () => { try { await cv.chaves.guarda(k, chave) } catch (x) { throw Object.assign(new Error(x.message), { claro: x instanceof Erro ? x.message : explica(x, IAS[k].nome) }) } }, e.submitter)
       return
     }
     if (!e.target.matches('.prF')) return
     e.preventDefault()
     noCv = recEm === 'cv'
     const p = pend().find((x) => x.id === recusa), r = texto.trim() || null
-    if (p) { processa(e.submitter || e.target.querySelector('.p')); faz('Recusando…', 'Proposta recusada.', async () => { await decide(p, 'recusada', r); recusa = null; texto = '' }) }
+    if (p) { processa(e.submitter || e.target.querySelector('.p')); faz('Recusando…', '', async () => { await decide(p, 'recusada', r); recusa = null; texto = ''; return { t: 'Proposta recusada.', volta: desfaz(p) } }) }
   })
 
   // chamada por ajustes() e revisao() no index.html a cada vez que a tela é desenhada

@@ -133,7 +133,7 @@ const quadro = () => { const f = document.createElement('iframe'); f.setAttribut
 // Abre a janela de impressão com o livro inteiro. Fora do Chrome e do Edge o sumário sai sem números, para não mostrar número errado.
 export async function imprime (L, a, nome, fmtH, diz) {
   const f = quadro(); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.append(f)
-  diz('Montando as páginas…')
+  diz('Montando…')
   try {
     const r = await monta(f, L, a, nome, fmtH); r.col.remove()
     if (!certo()) { r.d.querySelector('.su')?.classList.add('sn'); r.d.querySelectorAll('.su b').forEach((b) => { b.textContent = '' }) }
@@ -199,7 +199,7 @@ function tela (x) {
  ${pick('ft', 'Letra', a.ft[0], LETRAS)}${num('co', 'Tamanho (pt)', m, a, .5)}${num('el', 'Entrelinha', m, a, .05)}${pick('num', 'Número da página', a.num)}
  ${pick('ab', 'Abertura do capítulo', a.ab)}${pick('pl', 'Primeira letra', a.pl)}${pick('ini', 'O capítulo começa', a.ini)}${pick('sep', 'Entre as cenas', a.sep)}</div>
  <details class="fsec" style="margin-top:12px"${['mi', 'me', 'mt', 'mb'].some((k) => m[k]) ? ' open' : ''}><summary>Margens (mm)</summary><div class="fsb"><div class="mif">${num('mi', 'De dentro', m, a, 1)}${num('me', 'De fora', m, a, 1)}${num('mt', 'De cima', m, a, 1)}${num('mb', 'De baixo', m, a, 1)}</div><p class="m">A de dentro fica junto da lombada e costuma ser maior, porque a cola come parte da página.</p></div></details>
- <div class="row" style="margin-top:14px"><button class="p" data-mib="pdf">Baixar PDF</button><button data-mib="volta">Voltar ao padrão</button></div><p class="m" id="miM" role="status"></p>
+ <div class="row" style="margin-top:14px"><button class="p" data-mib="pdf">Baixar PDF</button><button data-mib="volta">Voltar ao padrão</button></div>
  ${certo() ? '' : '<p class="m">Neste navegador o PDF pode sair em outro tamanho de folha e sem os números no sumário. Para a gráfica, baixe pelo Chrome ou pelo Edge no computador.</p>'}</div>
  <div class="miv"><p class="m" id="miT" role="status">Montando as páginas…</p><p class="m" id="miV" hidden>Este livro ainda não tem texto. A prévia aparece quando houver uma cena escrita.</p><div class="mip" id="miP"><div id="miF" class="mio"></div><div class="row min"><button id="miA" data-mib="ant" disabled>Anterior</button><span id="miQ" class="grow" role="status"></span><button id="miS" data-mib="seg" disabled>Próxima</button></div><label class="mil">Ir para<select id="miC"></select></label></div></div></div>`
 }
@@ -221,7 +221,7 @@ if (typeof document !== 'undefined') {
     if (k === 'ant' || k === 'seg') { if (V) { const d = V.passoP === 2; V.p = (d ? V.p - V.p % 2 : V.p) + (k === 'ant' ? -V.passoP : V.passoP); mostra() } }
     else if (k === 'lomb') { window.MESA.mioloPoe('pg', b.dataset.n); refazJa(0) }
     else if (k === 'volta') { window.MESA.mioloPoe(''); window.MESA.mioloAbre() }
-    else if (k === 'pdf') { const x = window.MESA.mioloDados(); imprime(x.L, ajustes(x.m, x.f), x.nome, x.fmtH, (t) => { const m = el('miM'); if (m) m.textContent = t }) }
+    else if (k === 'pdf') { const x = window.MESA.mioloDados(); imprime(x.L, ajustes(x.m, x.f), x.nome, x.fmtH, window.MESA.resposta(b)) }
   })
   addEventListener('resize', () => { if (V && el('miP')) mostra() })
   window.MIOLO = { ajustes, creditos, isbnOk, imprime, tela, liga }

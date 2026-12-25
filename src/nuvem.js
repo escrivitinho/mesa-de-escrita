@@ -406,6 +406,8 @@ if (VERSAO) {
 
 // ---------- projetos (tela inicial) ----------
 let abrindoLista = false
+let pjB = null, pjD = null // botão tocado na tela de projetos: mostra o andamento; o resultado sai na faixa
+const pjDiz = (t) => { if (!t.endsWith('…')) { pjD?.(''); return t && M.faixa(t) } pjD = M.resposta(pjB); pjD(t) }
 let nomes = new Map() // título de cada projeto, para a lista de conexões
 M.projetoNome = (i) => i === meta.id ? M.dados().titulo : nomes.get(i)
 const quando = (t) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
@@ -470,15 +472,13 @@ function desenha (box, lista, lixo = []) {
   ${lista?.length ? `<div class="pjg">${lista.map(cartaoP).join('')}</div>` : ''}
   ${lista ? `<h3 class="pjh">Começar um projeto</h3><div class="pjos">${comecos.map((c) => comecoP(...c)).join('')}</div><input type="file" accept=".json,application/json" id="pjF" hidden><input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" id="pjW" hidden>` : ''}
   <div id="pjWd" role="status"></div>
-  <p class="m" id="pjMsg" role="status"></p>
   <div class="pjr"><button data-pj="log">Atualizações</button><button data-pj="feedback">Feedback</button>${lixo.length ? `<button data-pj="lixo" aria-expanded="false" aria-controls="pjLx">Lixeira (${lixo.length})</button>` : ''}<button class="pjs" data-pj="sair">Sair da conta</button></div>
   ${lixo.length ? `<div class="pjl" id="pjLx" hidden><p class="m">Projetos apagados ficam aqui até você restaurar ou apagar de vez.</p>${lixo.map((p) => `<div class="rg"><div><strong>${escH(p.titulo || 'Sem título')}</strong><br><small>Apagado ${quando(p.apagado_em)}</small></div><button data-pj="restaurar" data-id="${p.id}">Restaurar</button><button data-pj="apagar" data-id="${p.id}">Apagar de vez</button></div>`).join('')}</div>` : ''}</div>
   <div class="pj" id="pjLog" hidden><div class="pjt"><button data-pj="voltar">← Seus projetos</button><h2 class="grow">Atualizações da Mesa</h2></div>${registroH()}</div>`
 }
 async function abrir (id, escrever) {
-  const msg = $('pjMsg')
-  const entra = () => { M.ir?.('Inicio'); if (escrever) M.escrever?.(); $('projetos').hidden = true }
-  if (msg) msg.textContent = 'Abrindo…'
+  const entra = () => { pjDiz(''); M.ir?.('Inicio'); if (escrever) M.escrever?.(); $('projetos').hidden = true }
+  pjDiz('Abrindo…')
   if (id === meta.id) {
     // antes de entrar, busca o que outro aparelho tiver salvo: a última cena pode ser de lá. Sem resposta em 4 s, entra assim mesmo
     await Promise.race([sincronizar(), new Promise((r) => setTimeout(r, 4000))])
@@ -487,29 +487,28 @@ async function abrir (id, escrever) {
   }
   try {
     if (meta.sujo && meta.id) await sincronizar()
-    if (meta.sujo && meta.id) { if (msg) msg.textContent = 'O projeto aberto ainda não foi salvo na nuvem. Tente de novo em instantes.'; return }
+    if (meta.sujo && meta.id) { pjDiz('O projeto aberto ainda não foi salvo na nuvem. Tente de novo em instantes.'); return }
     const l = await baixaLivro(id)
     meta = { uid: usuario.id, id: l.id, versao: l.versao, sujo: false }; grava()
     M.usar(l.dados); entra()
     ia.confere()
     estado('Salvo na nuvem às ' + hora())
     if (imagens.temInteira(l.dados)) setTimeout(() => sincronizar(), 1500)
-  } catch (e) { console.warn(e); if (msg) msg.textContent = 'Não consegui abrir. Confira a internet e tente de novo.' }
+  } catch (e) { console.warn(e); pjDiz('Não consegui abrir. Confira a internet e tente de novo.') }
 }
 async function criar (dados, aviso) {
-  const msg = $('pjMsg')
-  if (msg) msg.textContent = aviso || 'Criando…'
+  pjDiz(aviso || 'Criando…')
   try {
     if (meta.sujo && meta.id) await sincronizar()
-    if (meta.sujo && meta.id) { if (msg) msg.textContent = 'O projeto aberto ainda não foi salvo na nuvem. Tente de novo em instantes.'; return }
+    if (meta.sujo && meta.id) { pjDiz('O projeto aberto ainda não foi salvo na nuvem. Tente de novo em instantes.'); return }
     const { data, error } = await sb.from('mesa_livros').insert({ titulo: dados.titulo || 'Novo projeto', dados }).select('id,versao').single()
     if (error) throw error
     meta = { uid: usuario.id, id: data.id, versao: data.versao, sujo: false }; grava()
-    M.usar(dados); M.ir?.('Inicio')
-    $('projetos').hidden = true
+    pjDiz(''); M.usar(dados); M.ir?.('Inicio')
+    if ($('projetos')) $('projetos').hidden = true
     estado('Salvo na nuvem às ' + hora())
     if (imagens.temInteira(dados)) setTimeout(() => sincronizar(), 1500)
-  } catch (e) { console.warn(e); if (msg) msg.textContent = 'Não consegui criar. Confira a internet e tente de novo.' }
+  } catch (e) { console.warn(e); pjDiz('Não consegui criar. Confira a internet e tente de novo.') }
 }
 // Projeto de exemplo (src/exemplo.js): um por conta. Abre o que já existe ou cria. Devolve '' quando abriu, ou o motivo de não ter aberto.
 M.exemploNovo = () => { const d = exemplo(); d.capaImg = capaExemplo(); return d }
@@ -528,6 +527,7 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-pj]')
   if (!b || !b.closest('#projetos')) return
   const a = b.dataset.pj, id = b.dataset.id
+  pjB = b.tagName === 'BUTTON' ? b : b.querySelector('.pjb [data-pj=abrir]')
   if (a === 'fechar') { $('projetos').hidden = true; if (meta.id) sincronizar(); return }
   if (a === 'log' || a === 'voltar') { // a página das atualizações entra no lugar da lista de projetos
     const box = $('projetos'), log = a === 'log'
@@ -544,9 +544,9 @@ document.addEventListener('click', async (e) => {
   }
   if (a === 'abrir' || a === 'escrever') return abrir(id, a === 'escrever')
   if (a === 'exemplo') {
-    b.disabled = true; $('pjMsg').textContent = 'Abrindo o exemplo…'
+    pjDiz('Abrindo…')
     const er = await M.exemplo()
-    if (er) { b.disabled = false; if ($('pjMsg')) $('pjMsg').textContent = er }
+    if (er) pjDiz(er)
     return
   }
   if (a === 'sair') return M.sair()
@@ -556,25 +556,27 @@ document.addEventListener('click', async (e) => {
     const d = M.base(); d.titulo = t.trim() || 'Novo projeto'
     return criar(d)
   }
-  if (a === 'wdNao') { wd = null; $('pjWd').innerHTML = ''; $('pjMsg').textContent = ''; return }
+  if (a === 'wdNao') { wd = null; $('pjWd').innerHTML = ''; return }
   if (a === 'wdOk') {
     if (!wd) return
     const d = M.base(); d.titulo = $('pjWt').value.trim() || 'Novo projeto'
     d.cenas = M.wdCenas(wd, null, [])
-    b.disabled = true
-    await criar(d, 'Criando o projeto…')
-    b.disabled = false // se não deu certo, a prévia continua ali para tentar de novo
-    return
+    return criar(d) // se não der certo, a prévia continua ali para tentar de novo
   }
   if (a === 'lixeira' || a === 'restaurar') {
-    const msg = $('pjMsg')
+    const solta = M.ocupa(b, a === 'lixeira' ? '' : 'Restaurando…')
     try {
       const { error } = await sb.from('mesa_livros').update({ apagado_em: a === 'lixeira' ? new Date().toISOString() : null }).eq('id', id)
       if (error) throw error
       if (a === 'lixeira' && id === meta.id) { meta = { uid: usuario.id, sujo: false }; grava() }
       await projetos()
-      if ($('pjMsg')) $('pjMsg').textContent = a === 'lixeira' ? 'Projeto foi para a lixeira. Dá para restaurar em Lixeira, no fim desta tela.' : 'Projeto restaurado.'
-    } catch (err) { console.warn(err); if (msg) msg.textContent = 'Não deu certo. Confira a internet e tente de novo.' }
+      if (a === 'restaurar') pjDiz('Projeto restaurado.')
+      else M.faixa('Projeto foi para a lixeira.', async () => {
+        const { error } = await sb.from('mesa_livros').update({ apagado_em: null }).eq('id', id)
+        if (error) return pjDiz('Não deu certo. Restaure pela Lixeira, no fim desta tela.')
+        await projetos(); pjDiz('Projeto restaurado.')
+      }, { fora: 1 })
+    } catch (err) { console.warn(err); solta(); pjDiz('Não deu certo. Confira a internet e tente de novo.') }
     return
   }
   if (a === 'apagar') {
@@ -584,16 +586,16 @@ document.addEventListener('click', async (e) => {
       return
     }
     apagarConfirma = null
-    const msg = $('pjMsg')
     try {
+      pjDiz('Apagando…')
       const l = await baixaLivro(id)
       l.dados = (await imagens.completo(l.dados)).livro // o arquivo vai com as imagens dentro
       salvaArquivo('backup-antes-de-apagar-' + (l.dados?.titulo || 'projeto').replace(/[^\w\u00C0-\u017F-]+/g, '-').slice(0, 40), l.dados)
       const { error } = await sb.from('mesa_livros').delete().eq('id', id)
       if (error) throw error
       await projetos()
-      if ($('pjMsg')) $('pjMsg').textContent = 'Projeto apagado de vez. Uma cópia foi baixada como backup.'
-    } catch (err) { console.warn(err); if (msg) msg.textContent = 'Não consegui apagar. Nada foi perdido.' }
+      pjDiz('Projeto apagado de vez. Uma cópia foi baixada como backup.')
+    } catch (err) { console.warn(err); pjDiz('Não consegui apagar. Nada foi perdido.') }
   }
 })
 let wd = null // capítulos lidos do Word, à espera da confirmação
@@ -601,7 +603,7 @@ document.addEventListener('change', async (e) => {
   if (e.target.id !== 'pjW') return
   const x = e.target.files[0]; e.target.value = ''
   if (!x) return
-  const box = $('pjWd'); wd = null; $('pjMsg').textContent = ''
+  const box = $('pjWd'); wd = null
   box.innerHTML = '<p class="m" style="margin-top:12px">Lendo o arquivo…</p>'
   try {
     const r = await M.lerDocx(x)
@@ -617,7 +619,7 @@ document.addEventListener('change', async (e) => {
   if (!x) return
   let o; try { o = JSON.parse(await x.text()) } catch (_) {}
   const d = o?.livro
-  if (!d || !Array.isArray(d.cenas) || !Array.isArray(d.fichas)) { $('pjMsg').textContent = 'Esse arquivo não é um backup da Mesa de escrita.'; return }
+  if (!d || !Array.isArray(d.cenas) || !Array.isArray(d.fichas)) return pjDiz('Esse arquivo não é um backup da Mesa de escrita.')
   if (!d.aj && o.ajustes) d.aj = M.ajDeBackup(o.ajustes)
-  criar(d, 'Importando…')
+  pjB = document.querySelector('[data-pj=backup]'); criar(d, 'Importando…')
 })
