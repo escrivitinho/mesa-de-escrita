@@ -65,6 +65,7 @@ const an = (name, title, description, inputSchema) => ({ name, title, descriptio
 export const FERRAMENTAS = [
   le('ver_livro', 'Ver o livro', 'Mapa do projeto: livros, capítulos e cenas na ordem de leitura, com id, estado, data, lugar, ponto de vista, número de palavras e resumo. Comece por aqui.', obj({})),
   le('ler_cenas', 'Ler cenas', 'Texto completo de uma ou mais cenas, com as marcas da Mesa. Resposta longa vem em partes.', obj({ cenas: LISTA('Ids das cenas'), inicio: { type: 'integer', minimum: 0, description: 'De onde continuar, quando a resposta anterior indicar' }, analise: { type: 'integer', minimum: 1, description: 'Só durante uma análise editorial: o número dela, que vem em comecar_analise. A Mesa marca as cenas como lidas' } }, ['cenas'])),
+  le('ultima_cena', 'Última cena escrita', 'A cena em que a pessoa escreveu por último, com o capítulo, o número de palavras, o fim do texto e o link que abre a Mesa direto nela. Use quando ela perguntar onde parou ou quiser continuar escrevendo. Responde em JSON.', obj({})),
   le('listar_fichas', 'Listar fichas', 'Personagens, lugares e objetos cadastrados, com id e uma linha sobre cada um.', obj({ tipo: { type: 'string', enum: Object.keys(TIPO_DE) } })),
   le('ler_fichas', 'Ler fichas', 'Fichas completas: descrição, campos, relações, entrevista e o que muda por livro ou a partir de uma cena.', obj({ fichas: LISTA('Ids das fichas'), inicio: { type: 'integer', minimum: 0 } }, ['fichas'])),
   le('ler_plano', 'Ler o plano', 'Premissa e sinopse, fios em aberto, acontecimentos, tramas, grupos, notas de mundo, regras de cânone e ideias.', obj({ inicio: { type: 'integer', minimum: 0 } })),
@@ -101,7 +102,7 @@ function parte (t, inicio = 0) {
   return de + PAGINA < t.length ? `${p}\n\n[Continua. Chame de novo com inicio=${de + PAGINA}.]` : p
 }
 
-// livro: { dados, versao, atualizado_em }; banco: { propoe(lista) → ids, lista, retira, anotacoes(id?) → [{ id, nome, palavras, texto? }],
+// livro: { id?, dados, versao, atualizado_em }; banco: { propoe(lista) → ids, lista, retira, anotacoes(id?) → [{ id, nome, palavras, texto? }],
 // analises(id?) → [{ id, livro, tipo, estado, lidas, parecer, pontos }], analiseCria(tipo, livro) → id, analiseLidas(id, cenas), analiseAnota(id, pontos, retirar) → ids, analiseConclui(id, parecer) }
 export async function usa (ferramenta, a, livro, banco) {
   const D = livro.dados, cenas = D.cenas || [], fichas = D.fichas || [], livros = D.livros || []
@@ -174,6 +175,16 @@ export async function usa (ferramenta, a, livro, banco) {
         if (lidas.length) await banco.analiseLidas(an.id, lidas)
       }
       return parte(b.join('\n\n'), a.inicio)
+    }
+    case 'ultima_cena': { // mesma escolha de ondeP() no index.html; o histórico das cenas não chega aqui
+      const c = cenas.find((x) => x.id === D.onde) || cenas.findLast((x) => String(x.txt || '').trim()) || cenas[0]
+      if (!c) return JSON.stringify({ projeto: D.titulo || 'Sem título', cena: null })
+      const fim = semMarcas(semBastidor(c.txt)).split(/\n+/).map((x) => x.trim()).filter(Boolean).slice(-3).join('\n')
+      return JSON.stringify({
+        projeto: D.titulo || 'Sem título', livro: lv(c)?.n || '', capitulo: c.cap || '',
+        cena: { id: c.id, titulo: c.tit || 'Sem título', palavras: pal(c.txt), fim: fim.length > 600 ? '…' + fim.slice(-600).replace(/^\S*\s/, '') : fim },
+        salvo_em: livro.atualizado_em, ...(livro.id ? { abrir: `https://mesa-de-escrita.vercel.app/?escrever=${livro.id}` } : {})
+      })
     }
     case 'listar_fichas': {
       const t = a.tipo && TIPO_DE[a.tipo], l = fichas.filter((f) => TIPOS[f.t] && (!t || f.t === t)).sort((x, y) => nome(x).localeCompare(nome(y), 'pt-BR'))
