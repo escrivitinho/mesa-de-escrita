@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Voltar para a ficha anterior', 'Ao passar de uma ficha a outra, por um link, uma relação, Citado em ou um ponto da planta, aparece Voltar para, com o nome da anterior. Ele refaz o caminho, uma ficha por vez, e devolve você ao ponto em que estava. Vale também na ficha aberta ao lado da cena. Fechar sai de todas de uma vez.'],
     ['Notas de Mundo ao lado da cena', 'A busca (Ctrl K) agora acha também as notas de Mundo, pelo título e pelo que está escrito nelas. Enquanto você escreve, a ficha ou a nota escolhida abre ao lado da cena, sem sair do texto. A nota pode ser editada ali mesmo.'],
     ['Nomes viram link nas fichas', 'Em Ler, o nome de outra ficha é um link. Embaixo aparece Citado em: as fichas, notas de Mundo e acontecimentos que falam daquela pessoa, lugar ou objeto, com a frase.'],
     ['Árvore com rosto e ano', 'Na Árvore da família, cada pessoa aparece com a foto, ou a inicial, e o ano de nascimento embaixo do nome.'],
