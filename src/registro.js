@@ -3,6 +3,10 @@
 // [título curto, o que mudou] ou [título, o que mudou, 1] quando for correção de defeito.
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
+  ['2026-12-26', [
+    ['Ficha no meio da frase com @', 'Ao escrever, digite @ e o começo de um nome para escolher um personagem, lugar ou objeto. Se ele ainda não existe, crie a ficha ali mesmo, sem sair do texto. O @ some e fica só o nome.'],
+    ['Foco só com o texto', 'O Foco perdeu a moldura e a barra de formatar, que agora aparece quando você seleciona um trecho. Embaixo ficam a meta do dia, as setas de cena e Sair do foco.'],
+  ]],
   ['2026-12-25', [
     ['Voltar para a ficha anterior', 'Ao passar de uma ficha a outra, por um link, uma relação, Citado em ou um ponto da planta, aparece Voltar para, com o nome da anterior. Ele refaz o caminho, uma ficha por vez, e devolve você ao ponto em que estava. Vale também na ficha aberta ao lado da cena. Fechar sai de todas de uma vez.'],
     ['Notas de Mundo ao lado da cena', 'A busca (Ctrl K) agora acha também as notas de Mundo, pelo título e pelo que está escrito nelas. Enquanto você escreve, a ficha ou a nota escolhida abre ao lado da cena, sem sair do texto. A nota pode ser editada ali mesmo.'],

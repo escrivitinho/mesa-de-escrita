@@ -45,7 +45,7 @@ export const MANUAL = [
       ['Um texto que já está no Word', `${ir('Plano › Estrutura', '', 'wdIr')}, em Importar do Word.`],
       ['Os livros de uma série', `${ir('Plano › Estrutura', 'livros', 'pv')}, em Livros da série.`],
       ['Data, lugar, resumo e quem está na cena', `Botão Editar ao lado do texto ou no cartão do Quadro. Veja ${as('Detalhes da cena', 'detalhes')}.`],
-      ['Um personagem', `${ir('Compêndio › Personagens', 'Fichas')}, em Novo personagem. Dá para criar também de dentro da cena, só com o nome.`],
+      ['Um personagem', `${ir('Compêndio › Personagens', 'Fichas')}, em Novo personagem. Dá para criar também de dentro da cena, digitando @ e o nome.`],
       ['Parentesco, amizade, rivalidade', 'Na ficha do personagem, na aba Relações.'],
       ['Uma família, turma ou equipe', 'Compêndio › Personagens › Grupos.'],
       ['O que muda no personagem', 'Na ficha: escolha o livro embaixo do nome, ou use Como muda ao longo da história, na aba Na história.'],
@@ -109,12 +109,13 @@ export const MANUAL = [
       '<strong>Anterior e Próxima</strong> levam à cena vizinha e passam de um capítulo para o outro. Na última cena do projeto, Próxima vira Nova cena.',
       `<strong>Ler</strong> mostra a cena pronta. Toque em Escrever para voltar. Para o livro inteiro, veja ${as('Leia o livro', 'leia')}.`,
       `<strong>Revisar</strong> pede à IA que leia a cena e proponha a revisão. Só aparece se você tiver ${as('uma IA conectada', 'ia')}.`,
-      '<strong>Foco</strong> esconde tudo menos o texto.',
+      `<strong>Foco</strong> deixa só o texto e, embaixo, a meta do dia. A barra de formatar aparece quando você seleciona um trecho, e os atalhos continuam valendo. Para sair, toque em Sair do foco ou aperte ${k('Esc')}.`,
       '<strong>Mais</strong> guarda o resto: Ouvir a cena, Ditar, Letra e largura, Histórico, Nova cena depois desta, Leia o livro a partir daqui, Outra cena ao lado e Arquivar esta cena. Enquanto você dita ou ouve, o botão de parar aparece na própria barra. As arquivadas ficam no fim de Plano › Lista.')}
     <h3>Formatar</h3><p>Acima do texto ficam negrito, itálico, sublinhado, alinhamento e Marcar, que destaca um trecho para rever depois. O destaque não sai no livro.</p>
     <h3>Anotar num trecho</h3><p>Selecione um trecho e toque em <strong>Anotar</strong> para escrever um recado só seu, preso àquele ponto. O trecho ganha um lápis: toque nele para ler, mudar ou apagar a anotação. Todas as anotações da cena ficam listadas ao lado do texto. Elas não contam como palavras, não saem nos arquivos e os leitores não veem. Uma IA conectada por você consegue ler as anotações.</p>
     <h3>Outra cena ao lado</h3><p>Em Mais › Outra cena ao lado, você lê uma cena enquanto escreve outra. Escolha na lista ou passe com as setas. O painel continua aberto quando você muda de cena, e <strong>Abrir para editar</strong> troca as duas de lugar. Feche em Fechar ou com ${k('Esc')}.</p>
     <h3>Sinônimos e significado</h3><p>Ponha o cursor numa palavra e toque em <strong>Sinônimos</strong>. As opções já vêm no mesmo tempo, gênero e número, e tocar numa delas faz a troca. Quando a opção é de outro gênero, aparece fem. ou masc. ao lado, para você acertar o artigo. O dicionário não conhece a frase, então confira o sentido. A aba <strong>Significado</strong> traz a definição do Wikcionário e precisa de internet: só a palavra procurada é enviada.</p>
+    <h3>Chamar ou criar uma ficha com @</h3><p>Digite @ e o começo de um nome. A lista mostra personagens, lugares e objetos, com quem já está na cena primeiro. Escolha com as setas e ${k('Enter')}, ou tocando, e o nome entra no texto sem o @. Se ele ainda não existe, a mesma lista oferece Novo personagem, Novo lugar e Novo objeto: a ficha nasce só com o nome e você completa depois. ${k('Esc')} fecha a lista e deixa o @ no texto.</p>
     <h3>Enquanto você digita</h3>${ul(
       'Dois hifens viram travessão. No meio da frase, o espaço antes dele entra sozinho.',
       'Aspas retas viram curvas, três pontos viram reticências e acentos esquecidos são corrigidos.',
@@ -302,7 +303,7 @@ export const MANUAL = [
       `${ir('Instalar o app', 'instalar', 'ajSec')}: para abrir a Mesa como programa no computador ou no celular.`)}
     <p>Editor, partes e aparência ficam guardados em cada projeto. Acessibilidade vale para o aparelho.</p>
     <h3>Os atalhos mais úteis</h3>${tab(['Tecla', 'O que faz'], [
-      [k('Ctrl K'), 'Buscar cena, ficha, nota de Mundo, tela, assunto deste manual ou trecho'], [k('Ctrl H'), 'Buscar e substituir no livro inteiro'], [k('Ctrl E'), 'Alternar entre escrever e ler'], [k('Ctrl Shift F'), 'Foco'], [k('Ctrl M'), 'Marcar o trecho selecionado'], [k('Ctrl Alt M'), 'Anotar no trecho selecionado'], [k('Ctrl Alt D'), 'Sinônimos e significado da palavra'], [k('Ctrl Alt ↓') + ' ' + k('↑'), 'Próxima cena e cena anterior'], [k('Ctrl Alt N'), 'Nova cena depois desta']])}
+      ['@', 'No texto: chamar uma ficha ou criar outra'], [k('Ctrl K'), 'Buscar cena, ficha, nota de Mundo, tela, assunto deste manual ou trecho'], [k('Ctrl H'), 'Buscar e substituir no livro inteiro'], [k('Ctrl E'), 'Alternar entre escrever e ler'], [k('Ctrl Shift F'), 'Foco'], [k('Ctrl M'), 'Marcar o trecho selecionado'], [k('Ctrl Alt M'), 'Anotar no trecho selecionado'], [k('Ctrl Alt D'), 'Sinônimos e significado da palavra'], [k('Ctrl Alt ↓') + ' ' + k('↑'), 'Próxima cena e cena anterior'], [k('Ctrl Alt N'), 'Nova cena depois desta']])}
     <p>No Mac, use Cmd no lugar de Ctrl. A lista completa está em ${ir('Ajustes › Atalhos de teclado', 'atalhos', 'ajSec')}.</p>`],
     ['duvidas', 'Dúvidas comuns', `<h3>Escrevi o nome e ele não ficou colorido</h3><p>Confira se existe ficha com esse nome e se o apelido usado está nela. Um sobrenome que serve para mais de uma ficha, ou que também é palavra comum, só vale se estiver em Apelidos. Em lugares e objetos, veja o campo Como aparece no texto: um nome todo em minúsculas não conta.</p>
     <h3>O personagem ficou como citado, mas está na cena</h3><p>A Mesa lê a frase e às vezes erra, ou você já o passou para citado uma vez, e ela não desfaz a sua escolha. Toque em <strong>Está presente?</strong>, ao lado do nome, em Nesta cena.</p>
