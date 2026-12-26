@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Árvore sem linha sobrando', 'Na Árvore da família, a linha tracejada entre avós e netos aparecia mesmo com os pais cadastrados. Agora ela só aparece quando falta a geração do meio.', 1],
     ['Análise editorial com IA', 'Em Publicar › Análise editorial, a IA conectada lê o livro inteiro e escreve um parecer. São três leituras: Leitor beta, Editor sênior e Preparação final. Cada ponto mostra o trecho que o sustenta, com Ver no texto, e você marca como resolvido, diz que não concorda ou pede ajuda para resolver. Se a leitura parar no meio, ela continua de onde estava. Nada muda no livro.'],
     ['Word com atos e capítulos', 'Ao importar um .docx em que o Título 1 é o ato ou a parte e o Título 2 é o capítulo, a Mesa agora cria as partes e separa os capítulos. Antes, o ato inteiro entrava como um capítulo só. Uma linha com ••• também passa a separar cenas.', 1],
     ['Presente ou só citado', 'Cada cena separa agora quem está presente de quem só é citado. Quem age ou fala entra em Presentes; quem só é lembrado, em Citados. Se a Mesa errar, um toque ao lado do nome troca. Presença, sumiços e contradições contam só quem está presente. As marcas que já existiam não mudaram: em Revisão › Avisos, Conferir mostra as que parecem ser só menção, com a frase, para você decidir.'],
