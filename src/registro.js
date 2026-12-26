@@ -4,6 +4,10 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-25', [
+    ['Notas de Mundo ao lado da cena', 'A busca (Ctrl K) agora acha também as notas de Mundo, pelo título e pelo que está escrito nelas. Enquanto você escreve, a ficha ou a nota escolhida abre ao lado da cena, sem sair do texto. A nota pode ser editada ali mesmo.'],
+    ['Nomes viram link nas fichas', 'Em Ler, o nome de outra ficha é um link. Embaixo aparece Citado em: as fichas, notas de Mundo e acontecimentos que falam daquela pessoa, lugar ou objeto, com a frase.'],
+    ['Árvore com rosto e ano', 'Na Árvore da família, cada pessoa aparece com a foto, ou a inicial, e o ano de nascimento embaixo do nome.'],
+    ['Pontos na planta ou no mapa', 'Nas imagens de um lugar, Pôr pontos marca onde fica cada ambiente. Tocar num ponto abre a ficha dele. Serve para a planta de uma casa ou para um mapa que você desenhou. Dá para arrastar, tirar e criar o lugar na hora.'],
     ['Árvore sem linha sobrando', 'Na Árvore da família, a linha tracejada entre avós e netos aparecia mesmo com os pais cadastrados. Agora ela só aparece quando falta a geração do meio.', 1],
     ['Análise editorial com IA', 'Em Publicar › Análise editorial, a IA conectada lê o livro inteiro e escreve um parecer. São três leituras: Leitor beta, Editor sênior e Preparação final. Cada ponto mostra o trecho que o sustenta, com Ver no texto, e você marca como resolvido, diz que não concorda ou pede ajuda para resolver. Se a leitura parar no meio, ela continua de onde estava. Nada muda no livro.'],
     ['Word com atos e capítulos', 'Ao importar um .docx em que o Título 1 é o ato ou a parte e o Título 2 é o capítulo, a Mesa agora cria as partes e separa os capítulos. Antes, o ato inteiro entrava como um capítulo só. Uma linha com ••• também passa a separar cenas.', 1],
