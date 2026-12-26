@@ -417,6 +417,11 @@ const escH = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 // Depois de uma atualização, volta direto à cena em que ele estava, sem passar pela lista de projetos.
 let reabre = null
 try { reabre = JSON.parse(sessionStorage.getItem('mesa-volta')); sessionStorage.removeItem('mesa-volta') } catch (e) {}
+// Link de fora que abre direto no texto, na última cena escrita: /?escrever=<id do projeto> (ultima_cena, em src/conector.js).
+// Fica guardado na aba porque entrar com o Google recarrega a página.
+let direto = new URLSearchParams(location.search).get('escrever')
+try { if (direto) sessionStorage.setItem('mesa-direto', direto); else direto = sessionStorage.getItem('mesa-direto') } catch (e) {}
+if (/[?&]escrever=/.test(location.search)) history.replaceState(null, '', location.pathname)
 async function projetos () {
   if (!usuario || abrindoLista) return
   if (reabre) {
@@ -431,6 +436,13 @@ async function projetos () {
     if (!box) { box = document.createElement('div'); box.id = 'projetos'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Seus projetos'); document.body.append(box) }
     box.hidden = false
     box.innerHTML = '<div class="pj"><p class="m">Carregando seus projetos…</p></div>'
+    if (direto) {
+      const id = direto; direto = null
+      try { sessionStorage.removeItem('mesa-direto') } catch (e) {}
+      box.innerHTML = '<div class="pj"><p class="m">Abrindo sua última cena…</p></div>'
+      await abrir(id, true)
+      if (box.hidden) { reabre = true; setTimeout(() => { reabre = null }, 3000); return } // não abriu: segue para a lista
+    }
     let lista = null, lixo = []
     if (navigator.onLine) {
       // antes de listar, manda o que estiver pendente do projeto aberto

@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-26', [
+    ['Onde parei, pela IA', 'A IA conectada agora sabe qual foi a última cena em que você escreveu e dá um link que abre a Mesa direto nela, pronta para continuar.'],
     ['Ficha no meio da frase com @', 'Ao escrever, digite @ e o começo de um nome para escolher um personagem, lugar ou objeto. Se ele ainda não existe, crie a ficha ali mesmo, sem sair do texto. O @ some e fica só o nome.'],
     ['Foco só com o texto', 'O Foco perdeu a moldura e a barra de formatar, que agora aparece quando você seleciona um trecho. Embaixo ficam a meta do dia, as setas de cena e Sair do foco.'],
   ]],
