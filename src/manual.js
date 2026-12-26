@@ -37,7 +37,7 @@ export const MANUAL = [
     <p>No celular, Início, Escrever, Plano e Compêndio ficam numa barra embaixo da tela, e Mais abre o menu inteiro, com Seus projetos no alto. Na tela de escrever a barra sai, para sobrar espaço para o texto, e o menu abre em ☰ Menu, no topo.</p>
     <h3>Como funciona</h3><p>Várias telas têm uma explicação curta no topo. Ela aparece aberta na primeira visita e depois fica recolhida em <strong>Como funciona</strong>. Toque para abrir.</p>
     <h3>Desfazer</h3><p>Depois de apagar, remover, arquivar ou aceitar algo, uma faixa embaixo da tela diz o que mudou e oferece <strong>Desfazer</strong> por dez segundos. Com o mouse em cima, ela espera. Só volta o que aquela ação mudou; o que você escreveu depois fica.</p>
-    <h3>Como voltar</h3><p>${k('Esc')} fecha o que estiver aberto por cima. Sem nada aberto, volta à tela anterior. No celular, use o menu.</p>`],
+    <h3>Como voltar</h3><p>${k('Esc')} fecha o que estiver aberto por cima. Sem nada aberto, volta à tela anterior. No celular, use o menu.</p><p>Quando você passa de uma ficha a outra por um link, uma relação ou um ponto da planta, <strong>Voltar para</strong>, com o nome da anterior, aparece no alto da ficha. Ele refaz o caminho, uma ficha por vez. Fechar sai de todas de uma vez.</p>`],
     ['onde', 'Onde cadastrar cada coisa', `${tab(['Quero cadastrar', 'Onde fica'], [
       ['Uma cena', `${ir('Escrever', 'Escrever')}, em Mais › Nova cena depois desta. Também no ${ir('Quadro', 'quadro', 'pv')}, em + Cena, e em + Nova, no menu.`],
       ['Um capítulo', `${ir('Plano › Quadro', 'quadro', 'pv')}, em + Capítulo. O nome se muda no topo da coluna.`],
