@@ -231,7 +231,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   // em: onde o cartão aparece, 'pr' (Revisão), 'ld' (ao lado do texto) ou 'cv' (conversa). O pedido de motivo abre só onde a pessoa tocou.
   function cartao (p, em) {
     const v = M.propVe(p), outra = em === 'ld' && p.alvo !== M.cenaAberta()
-    return `<article class="prp"><header><strong>${esc(v.titulo)}</strong><small>${nomeDe(p)} · ${quando(p.criado_em)}</small></header>${p.motivo ? `<p class="prm">${esc(p.motivo)}</p>` : ''}${v.aviso ? `<p class="av">${esc(v.aviso)}</p>` : ''}${v.erro ? `<p class="av">${esc(v.erro)}</p>` : v.mudou ? '<p class="av">Isto mudou no livro depois que a proposta foi feita. Compare antes de aceitar.</p>' : ''}${v.blocos.map(bloco).join('')}
+    return `<article class="prp" data-p="${p.id}"><header><strong>${esc(v.titulo)}</strong><small>${nomeDe(p)} · ${quando(p.criado_em)}</small></header>${p.motivo ? `<p class="prm">${esc(p.motivo)}</p>` : ''}${v.aviso ? `<p class="av">${esc(v.aviso)}</p>` : ''}${v.erro ? `<p class="av">${esc(v.erro)}</p>` : v.mudou ? '<p class="av">Isto mudou no livro depois que a proposta foi feita. Compare antes de aceitar.</p>' : ''}${v.blocos.map(bloco).join('')}
       ${recusa === p.id && recEm === em ? `<form class="prF"><label>Quer dizer por quê? A IA lê a resposta e acerta na próxima.<textarea id="prT" rows="2" maxlength="1000">${esc(texto)}</textarea></label><div class="row"><button class="p">Recusar</button><button type="button" data-ia="recusaX">Voltar</button></div></form>` : `<div class="row">${v.erro ? '' : `<button class="p" data-ia="aceita" data-i="${p.id}">Aceitar</button>`}<button data-ia="recusa" data-i="${p.id}">Recusar</button>${v.cena && (em !== 'ld' || outra || p.tipo === 'texto') ? `<button class="${outra ? '' : 'lnk'}" data-ia="abre" data-i="${p.id}">${outra ? 'Ir para a cena' : p.tipo === 'texto' && p.dados.trocas.length && !v.erro ? 'Ver no texto' : 'Abrir a cena'}</button>` : ''}</div>`}</article>`
   }
   const telaPropostas = () => { telaRev(); telaLado() }
@@ -305,7 +305,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     else if (a === 'desliga') { if (duas(b, 'Tocar de novo para desligar')) faz('Desligando…', 'Conexão desligada. Essa IA não lê mais o projeto.', async () => { const { data, error } = await sb.from('mesa_conexoes').update({ desativado_em: new Date().toISOString() }).eq('id', i).select('id'); if (error || !data.length) throw error || new Error('nada mudou') }, b) }
     else if (a === 'aceita') { processa(b); faz('Aplicando…', '', async () => { const r = await aceita(pend().filter((p) => p.id === +i)); if (em !== 'pr') mostra(); return r }) }
     else if (a === 'todas') { if (duas(b, `Tocar de novo aceita as ${pend().length}`)) { processa(b); faz('Aplicando…', '', () => aceita(pend())) } }
-    else if (a === 'abre') { recado = ''; const p = props.find((x) => x.id === +i); if (p) { cv.saiDaFrente(); M.propAbre(p) } }
+    else if (a === 'abre') { recado = ''; const p = props.find((x) => x.id === +i); if (p) { cv.saiDaFrente(); M.propAbre(p, em) } }
     else if (a === 'recusa') { recusa = +i; recEm = em; texto = ''; cartoes(); $('prT')?.focus() }
     else if (a === 'recusaX') { recusa = null; texto = ''; cartoes() }
   })
