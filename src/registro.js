@@ -3,6 +3,9 @@
 // [título curto, o que mudou] ou [título, o que mudou, 1] quando for correção de defeito.
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
+  ['2026-12-27', [
+    ['A cena abre onde você parou', 'No celular, a cena podia abrir no começo ou longe do fim do texto. Agora Escrever abre sempre pronto para continuar, no fim, mesmo depois de usar Ler. Se você escreveu em outro aparelho, a tela acompanha o texto novo até o fim.', 1],
+  ]],
   ['2026-12-26', [
     ['Onde parei, pela IA', 'A IA conectada agora sabe qual foi a última cena em que você escreveu e dá um link que abre a Mesa direto nela, pronta para continuar.'],
     ['Ficha no meio da frase com @', 'Ao escrever, digite @ e o começo de um nome para escolher um personagem, lugar ou objeto. Se ele ainda não existe, crie a ficha ali mesmo, sem sair do texto. O @ some e fica só o nome.'],
