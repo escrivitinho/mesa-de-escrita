@@ -61,6 +61,14 @@ function peloNome (l) {
   return null
 }
 
+// Para o painel Trajeto (src/trajeto.js): onde fica cada lugar, sem abrir o mapa. O que foi escolhido no Google fica de fora, porque a posição dele não sai do mapa do Google.
+export async function posicoes (lugares, ssa) {
+  if (ssa) await pegaBase()
+  const o = {}; for (const l of lugares) { const g = Array.isArray(l.geo) ? l.geo : l.area?.length > 2 ? centro(l.area) : l.geo === 0 || l.gid || !ssa ? null : peloNome(l); if (g) o[l.id] = g }
+  return o
+}
+export { buscaCaminho, cobre }
+
 // O mapa do Google é um só e muda de lugar na página: cada mapa criado conta no limite da chave, e a tela é refeita a cada mudança.
 let gm = null
 // O desenho do Google sai com as cores do tema. Limpo, ficam só ruas, água, verde e, por exigência do Google, a marca e os créditos:
@@ -530,7 +538,7 @@ export async function montar (el, o) {
     desmonta = () => { ro.disconnect(); cancelAnimationFrame(raf); G.ouve = {}; o.g.aoRecusar = null }
     W = quadro.clientWidth; H = quadro.clientHeight
     if (G.novo) { G.novo = false; todos() }
-    if (U.mf) { const l = por(U.ms); if (l && !l.busca) { vai(l); U.mf = 0 } }
+    if (U.mf) { const l = por(U.ms); if (l && !l.busca) { vai(l); U.mf = 0 } else if (rota(U.mr)) { mostraArea(rota(U.mr).pts); U.mf = 0 } }
     painel(); pede()
     for (const l of L) if (l.busca) o.g.onde(l.gid).then((g) => { l.g = g; l.busca = false }, (e) => { l.erro = e.st === 404 ? 'O Google não tem mais este lugar. Use Pôr no mapa para escolher de novo.' : e.message }).then(() => {
       if (!el.isConnected || G.ouve.desenha !== pede) return
@@ -561,7 +569,7 @@ export async function montar (el, o) {
   const mede = () => {
     const w = quadro.clientWidth, h = quadro.clientHeight; if (!w || !h) return; const d = devicePixelRatio || 1
     W = w; H = h; cv.width = Math.round(w * d); cv.height = Math.round(h * d); if (!vista) enquadra(CIDADE)
-    if (U.mf) { const l = por(U.ms); if (l) vai(l); U.mf = 0 } cores(); pede()
+    if (U.mf) { const l = por(U.ms); if (l) vai(l); else if (rota(U.mr)) mostraArea(rota(U.mr).pts); U.mf = 0 } cores(); pede()
   }
   const ro = new ResizeObserver(mede); ro.observe(quadro)
   const mo = new MutationObserver(() => { cores(); pede() }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] })
