@@ -44,4 +44,21 @@ export function sugere (l, outras, fora = []) {
   for (const r of outras || []) if (r.k === 'mai') for (const x of String(r.v || '').split(',')) { const w = x.trim().replace(/\s+/g, ' '), c = chata(w); if (/^\p{Lu}/u.test(w) && !tem.has(c)) { tem.add(c); o.push(w) } }
   return o
 }
-if (typeof window !== 'undefined') window.GLO = { acha, chave, formas, regras, sugere, temRegra }
+// Notas de Mundo que são termos: as da categoria Glossário (ou Termos, Vocabulário), com título e texto.
+const sem = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+export const deMundo = (mundo) => (mundo || []).filter((x) => /^(glossario|termos?|vocabulario)$/.test(sem(x.cat)) && String(x.n || '').trim() && String(x.txt || '').trim())
+// Passa essas notas para o glossário, sem mexer nas listas recebidas: { gloss, mundo, foi, fica: [títulos] }.
+// Título com vírgula vira termo e outras formas. Termo que já existe sem definição recebe a da nota; se já tem outra definição, a nota fica em Mundo.
+export function passa (mundo, l, novoId) {
+  const gloss = [...(l || [])], vai = new Set(), fica = []; let k = 0
+  for (const x of deMundo(mundo)) {
+    const fs = formas({ n: '', v: x.n }), d = x.txt.trim(), j = gloss.findIndex((g) => formas(g).some((f) => fs.some((w) => chata(w) === chata(f))))
+    if (!fs.length) continue
+    if (j < 0) gloss.push({ id: novoId(k++), n: fs[0], v: fs.slice(1).join(', '), d, mai: '' })
+    else if (!String(gloss[j].d || '').trim() || gloss[j].d.trim() === d) { const tem = formas(gloss[j]).map(chata); gloss[j] = { ...gloss[j], d, v: [...formas(gloss[j]).slice(1), ...fs.filter((w) => !tem.includes(chata(w)))].join(', ') } }
+    else { fica.push(x.n.trim()); continue }
+    vai.add(x)
+  }
+  return { gloss, mundo: (mundo || []).filter((x) => !vai.has(x)), foi: vai.size, fica }
+}
+if (typeof window !== 'undefined') window.GLO = { acha, chave, deMundo, passa, formas, regras, sugere, temRegra }
