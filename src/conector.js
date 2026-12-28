@@ -71,7 +71,7 @@ export const FERRAMENTAS = [
   le('ler_plano', 'Ler o plano', 'Premissa e sinopse, fios em aberto, acontecimentos, tramas, grupos, notas de mundo, regras de cânone e ideias.', obj({ inicio: { type: 'integer', minimum: 0 } })),
   le('buscar', 'Buscar no livro', 'Procura uma palavra ou frase no texto das cenas e nas fichas, sem diferenciar acento nem maiúscula.', obj({ texto: S('O que procurar') }, ['texto'])),
   pr('propor_texto', 'Propor mudança no texto', 'Propõe trocar trechos do texto de uma cena, ou acrescentar parágrafos no fim. Cada troca vira uma proposta separada, com o próprio Aceitar e Recusar: ponha uma correção só em cada troca, com o motivo dela, mesmo que sejam dezenas. Leia a cena antes: cada "de" precisa ser cópia exata, com as marcas, aparecer uma vez só e não se sobrepor a outro.', obj({ cena: S('Id da cena'), trocas: { type: 'array', maxItems: 100, items: obj({ de: S('Trecho atual, exato e curto: só o que muda e as palavras em volta que bastam para achar'), para: S('Trecho novo; vazio corta'), motivo: S('Por que esta troca, em uma frase'), so_juntas: S('Só quando as mudanças dentro deste trecho não fazem sentido uma sem a outra: explique por quê') }, ['de', 'para']) }, acrescentar: S('Texto a pôr no fim da cena'), motivo: S('Motivo do que foi acrescentado e das trocas que vierem sem motivo próprio') }, ['cena'])),
-  pr('propor_cena', 'Propor detalhes da cena', 'Propõe mudar título, resumo, data, horário, lugar ou ponto de vista de uma cena. Envie só o que muda; cada campo vira uma proposta separada.', obj({ cena: S('Id da cena'), ...CENA, motivo: MOTIVO }, ['cena', 'motivo'])),
+  pr('propor_cena', 'Propor detalhes da cena', 'Propõe mudar título, resumo, data, horário, lugar ou ponto de vista de uma cena, ou pôr a cena em tramas. Envie só o que muda; cada campo e cada trama viram uma proposta separada. Quando os motivos forem diferentes, chame uma vez para cada um.', obj({ cena: S('Id da cena'), ...CENA, tramas: LISTA('Ids das tramas em que a cena deve entrar, que vêm em ler_plano. Só acrescenta: as que ela já tem continuam. Uma cena pode estar em várias'), motivo: MOTIVO }, ['cena', 'motivo'])),
   pr('propor_cena_nova', 'Propor cena nova', 'Propõe uma cena nova, em rascunho.', obj({ depois_de: S('Id da cena que fica logo antes'), capitulo: S('Nome do capítulo; sem ele, o mesmo da cena anterior'), texto: S('Texto da cena'), ...CENA, motivo: MOTIVO }, ['depois_de', 'titulo', 'motivo'])),
   pr('propor_ficha', 'Propor mudança na ficha', 'Propõe mudar uma ficha. Envie só o que muda; cada campo vira uma proposta separada, e cada valor substitui o atual por inteiro. Vale para a ficha geral, não para a versão de um livro só.', obj({ ficha: S('Id da ficha'), descricao: S('Descrição'), anotacoes: S('História e anotações'), tracos: S('Traços, separados por vírgula'), campos: CAMPOS_FICHA, motivo: MOTIVO }, ['ficha', 'motivo'])),
   pr('propor_ficha_nova', 'Propor ficha nova', 'Propõe cadastrar um personagem, lugar ou objeto que ainda não tem ficha.', obj({ tipo: { type: 'string', enum: Object.keys(TIPO_DE) }, nome: S('Nome'), dentro_de: S('Só para lugar: id do lugar que o contém'), descricao: S('Descrição'), anotacoes: S('História e anotações'), tracos: S('Traços, separados por vírgula'), campos: CAMPOS_FICHA, e_outra: OUTRA, motivo: MOTIVO }, ['tipo', 'nome', 'motivo'])),
@@ -157,7 +157,7 @@ export async function usa (ferramenta, a, livro, banco) {
       for (const c of cenas) {
         const k = [lv(c)?.n, (D.partes || []).find((p) => p.id === c.pt)?.n, c.cap || 'Sem capítulo'].filter((x, i, l) => x && l.indexOf(x) === i).join(' › ')
         if (k !== g) s.push('', '## ' + (g = k))
-        s.push(`- ${c.tit || 'Sem título'} (id ${c.id}): ` + [ESTADO[c.st] || c.st, quando(c), F(c.lug) && 'em ' + nome(F(c.lug)), F(c.pov) && 'ponto de vista de ' + nome(F(c.pov)), pal(c.txt) + ' palavras'].filter(Boolean).join(', ') + (c.res ? `. Resumo: ${c.res}` : ''))
+        s.push(`- ${c.tit || 'Sem título'} (id ${c.id}): ` + [ESTADO[c.st] || c.st, quando(c), F(c.lug) && 'em ' + nome(F(c.lug)), F(c.pov) && 'ponto de vista de ' + nome(F(c.pov)), pal(c.txt) + ' palavras', ...(D.tramas || []).filter((t) => c.tr?.includes(t.id)).map((t) => 'trama ' + t.n)].filter(Boolean).join(', ') + (c.res ? `. Resumo: ${c.res}` : ''))
       }
       if (regras.length) s.push('', '## Regras do livro', ...regras)
       const glo = (D.gloss || []).filter((g) => String(g.n || '').trim())
@@ -207,7 +207,7 @@ export async function usa (ferramenta, a, livro, banco) {
         ...bloco('Premissa, tema e sinopse', livros.length ? livros.flatMap((l) => sb(l.sobre, `${l.n} (id ${l.id})`)) : sb(D.sobre)),
         ...bloco('Fios', (D.fios || []).filter((f) => f.q).map((f) => `- ${f.q} (abre em ${tit(f.abre) || '?'}; ${f.fecha ? 'fecha em ' + (tit(f.fecha) || '?') : 'ainda aberto'}${fioAte(D, f)}${fioQuem(D, f)})`)),
         ...bloco('Acontecimentos fora das cenas', (D.evs || []).map((e) => `- ${[e.data && e.ate > e.data ? `${e.data} até ${e.ate}` : e.data, e.t].filter(Boolean).join(': ')}`)),
-        ...bloco('Tramas', (D.tramas || []).map((t) => `- ${t.n || t.t || ''}`)),
+        ...bloco('Tramas', (D.tramas || []).map((t) => { const n = cenas.filter((c) => c.tr?.includes(t.id)).length; return `- ${t.n || t.t || ''} (id ${t.id}): ${n} ${n === 1 ? 'cena' : 'cenas'}` })),
         ...bloco('Grupos', (D.grupos || []).map((g) => `- ${g.n}${g.d ? ': ' + g.d : ''}`)),
         ...bloco('Mundo', (D.mundo || []).map((m) => `- [${m.cat || 'Sem categoria'}] ${m.n || 'Sem título'} (id ${m.id}): ${m.txt}`)),
         ...bloco('Regras de cânone', regras),
@@ -244,8 +244,14 @@ export async function usa (ferramenta, a, livro, banco) {
     }
     case 'propor_cena': {
       const c = cena(a.cena), m = muda(valeCena(), c)
-      if (!Object.keys(m.campos).length) falha('Nada muda: a cena já está assim.')
-      return mandaVarias('cena', c.id, porCampo(m).map((dados) => ({ dados })))
+      const trs = [...new Set(a.tramas || [])].map((i) => (D.tramas || []).find((t) => t.id === i) || falha(`Não existe trama com o id "${i}". Veja os ids em ler_plano.`)).filter((t) => !c.tr?.includes(t.id))
+      if (!Object.keys(m.campos).length && !trs.length) falha('Nada muda: a cena já está assim.')
+      if (trs.length) {
+        const fila = (await banco.lista()).filter((p) => p.estado === 'pendente' && p.tipo === 'cena' && p.alvo === c.id)
+        for (const t of trs) { const p = fila.find((x) => x.nome === t.n); if (p) falha(`A proposta ${p.id}, que põe esta cena em “${t.n}”, já espera a decisão da pessoa. Nada foi enviado.`) }
+      }
+      // n é o nome da trama: aparece em ver_propostas
+      return mandaVarias('cena', c.id, [...porCampo(m), ...trs.map((t) => ({ campos: {}, antes: {}, trama: t.id, n: t.n }))].map((dados) => ({ dados })))
     }
     case 'propor_cena_nova': {
       const r = cena(a.depois_de), campos = valeCena()
