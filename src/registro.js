@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-28', [
+    ['Termos de Mundo no Glossário', 'Quem guardou termos em Mundo, na categoria Glossário, ganhou um botão que passa todos para o Glossário de uma vez, com a definição. No texto, eles passam a mostrar o que querem dizer. Desfazer volta tudo.'],
     ['Tramas sugeridas pela IA', 'A IA conectada agora vê em quais tramas cada cena está e pode propor a trama de uma cena. Cada sugestão chega separada em Revisão › Propostas, com o motivo, e só vale depois do seu Aceitar. As tramas que a cena já tem continuam.'],
     ['Trajeto ao lado da cena', 'Em Mais › Trajeto entre lugares, ou em Trajeto até aqui, embaixo do lugar da cena, você vê o caminho entre dois lugares sem sair do texto: distância, tempo de carro ou caminhão, a cavalo e a pé, e por quais lugares do livro ele passa. A Mesa usa as rotas guardadas no Mapa, emenda duas quando elas se encontram e, se faltar rota, busca o caminho pelas ruas de Salvador e arredores. Em Mudar os ritmos, você diz quantos quilômetros se anda por hora na sua história.'],
     ['Aceitar vários advérbios e repetições', 'Em Revisão › Gramática e estilo, os Advérbios em -mente e as Palavras repetidas também têm caixas para marcar. Aceitar como estão tira da lista só os que você marcou, sem mexer no texto, e Desfazer volta todos.'],

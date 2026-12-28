@@ -218,6 +218,7 @@ export const MANUAL = [
     <h3>Glossário</h3><p>As palavras que só existem no seu livro, ou que nele querem dizer outra coisa. Em ${ir('Compêndio › Glossário', 'Glossario')}, toque em Novo termo e escreva o que quer dizer. Cada termo abre numa janela, com as cenas em que ele aparece. No texto, o termo ganha um sublinhado pontilhado: pare o mouse em cima para ler a definição. No celular, toque nele no modo Ler.</p>${ul(
       'Escreva o termo como deve aparecer. Com maiúscula, só vale com maiúscula: Clarão não marca “um clarão”. O plural entra sozinho; feminino e outras variações vão em Outras formas.',
       'A Gramática deixa de estranhar a palavra. Em Maiúsculas e minúsculas, você escolhe se ela também confere a grafia. Se o termo já está em Revisão › Regras, vale a regra de lá.',
+      'Se você guardou termos em Mundo, na categoria Glossário, um botão passa todos para cá de uma vez. A nota sai de Mundo, e Desfazer volta tudo. Título com vírgula vira termo e outras formas.',
       'Termos das suas regras de maiúsculas aparecem como sugestão, para você só escrever a definição.',
       'Com uma IA conectada, <strong>Pedir termos à IA</strong> faz ela ler o livro e propor termos com definição. Cada um espera o seu Aceitar em Revisão › Propostas.',
       'O sublinhado pode ser desligado em Ajustes › Editor.')}
