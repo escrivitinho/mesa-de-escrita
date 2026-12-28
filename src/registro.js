@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-28', [
+    ['Aceitar várias sugestões de uma vez', 'Em Revisão › Propostas e em Gramática e estilo, na parte Gramática, cada sugestão tem uma caixa para marcar. Marque as que quiser, ou todas as que aparecem, e toque em Aceitar selecionadas. A barra acompanha a rolagem, e Desfazer volta o lote inteiro. Vale também no painel Revisões, ao lado do texto. Nas Propostas, isto substitui o botão Aceitar todas. Cada uma continua com o próprio Aceitar.'],
     ['Palavras por capítulo, em gráfico e em números', 'Em Revisão › Análise, a contagem por capítulo subiu para o começo da tela. O gráfico segue a ordem de leitura e mostra a média do livro, e a lista traz cenas, palavras e quanto cada capítulo pesa no livro. Numa série, cada livro tem o seu. Tocar num capítulo abre a primeira cena dele.'],
   ]],
   ['2026-12-27', [
