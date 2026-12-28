@@ -75,6 +75,7 @@ const ABRE = {
 export function iniciaIA ({ sb, M, usuario, projetoId }) {
   let id = null, cons = [], props = [], pronto = false, erro = false, ocupado = false
   let qual = 'claude', modo = '', recado = '', recusa = null, recEm = '', texto = '', vistoEm = 0, copiaEm = 0, noCv = false, cv = null
+  const sel = new Set() // propostas marcadas para aceitar juntas
 
   const pend = () => props.filter((p) => p.estado === 'pendente')
   const ativas = () => cons.filter((c) => !c.desativado_em && c.livro_id === id)
@@ -90,7 +91,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     for (const e of document.querySelectorAll('.fmtL,.ldRb')) e.hidden = !M.iaTem && !M.prTem
     if (tinha !== M.iaTem) M.analiseIA?.()
   }
-  function zera () { id = projetoId() || null; cons = []; props = []; pronto = false; erro = false; recusa = null; texto = ''; recado = ''; copiaEm = 0; selo() }
+  function zera () { id = projetoId() || null; cons = []; props = []; pronto = false; erro = false; recusa = null; texto = ''; recado = ''; copiaEm = 0; sel.clear(); selo() }
 
   async function carrega () {
     if (id !== (projetoId() || null)) zera()
@@ -112,7 +113,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
   function processa (b) {
     if (ocupado || !navigator.onLine || !b) return
     b.innerHTML = '<i class="gira" aria-hidden="true"></i>Processando…'
-    for (const x of document.querySelectorAll('.prp button, .prF button, [data-ia=todas]')) x.disabled = true
+    for (const x of document.querySelectorAll('.prp button, .prp .sel input, .prF button, .lote :is(button, input)')) x.disabled = true
     b.classList.add('faz')
   }
   // o andamento fica no botão (b, ou processa) e o resultado sai na faixa, com Desfazer quando fn devolve { t, volta }; o motivo de uma chave recusada fica também junto do campo
@@ -128,12 +129,23 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     desenha()
     M.faixa(fim.t || fim, fim.volta, { fora: 1 })
   }
-  // Desfazer de uma proposta decidida: o livro volta primeiro (livro devolve false se alguém já escreveu por cima), depois ela volta a ficar pendente
-  const desfaz = (p, livro) => async () => {
-    if (id !== projetoId() || livro && !livro()) return M.faixa('O texto já mudou depois disso. Para voltar, use o Histórico.')
-    const { error } = await sb.from('mesa_propostas').update({ estado: 'pendente', resposta: null, decidido_em: null }).eq('id', p.id)
+  const marca = async (l, de, campos) => {
+    const { data, error } = await sb.from('mesa_propostas').update(campos).in('id', l.map((p) => p.id)).eq('estado', de).select('id')
+    if (error) throw error
+    const ids = new Set(data.map((x) => x.id))
+    return l.filter((p) => ids.has(p.id))
+  }
+  const PENDENTE = { estado: 'pendente', resposta: null, decidido_em: null }
+  // Desfazer do que foi decidido junto. lotes = [{ l: propostas, livro }]: o livro volta primeiro, do último para o primeiro (livro devolve false se alguém já escreveu por cima), depois elas voltam a ficar pendentes
+  const desfaz = (lotes) => async () => {
+    const foi = []
+    if (id === projetoId()) for (const x of [...lotes].reverse()) { if (x.livro && !x.livro()) break; foi.push(x) }
+    if (!foi.length) return M.faixa('O texto já mudou depois disso. Para voltar, use o Histórico.')
+    let erro = false, n = 0
+    for (const x of foi) { n += x.l.length; try { await marca(x.l, x.livro ? 'aceita' : 'recusada', PENDENTE) } catch (e) { console.warn('ia', e); erro = true } }
     await recarrega(); desenha()
-    M.faixa(error ? 'O livro voltou, mas a proposta não voltou para a lista. Confira a internet.' : 'Desfeito. A proposta voltou para a lista.')
+    const s = n > 1
+    M.faixa(erro ? `O livro voltou, mas ${s ? 'as propostas não voltaram' : 'a proposta não voltou'} para a lista. Confira a internet.` : foi.length < lotes.length ? 'Só uma parte foi desfeita, porque o texto já mudou depois disso. Para voltar o resto, use o Histórico.' : s ? `Desfeito. As ${n} propostas voltaram para a lista.` : 'Desfeito. A proposta voltou para a lista.')
   }
 
   cv = iniciaConversa({ sb, M, usuario, projetoId, ia: { proposta: (i) => props.find((p) => p.id === i), cartao: (p) => cartao(p, 'cv'), recusando: (i) => recusa === i && recEm === 'cv', botao: () => { if (cv) botao() }, atualiza: () => recarrega().then(() => { telaPropostas(); cv.desenha() }) } })
@@ -228,10 +240,34 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     const [de, para] = b.de ? dif(b.de, b.para) : ['', esc(b.para)]
     return `<div class="prb">${b.rotulo ? `<strong>${esc(b.rotulo)}</strong>` : ''}${b.de ? `<div><small>Agora</small><p>${de}</p></div>` : ''}<div><small>${b.de ? 'Proposta' : 'Entra'}</small><p>${b.para ? para : '<em class="m">(fica vazio)</em>'}</p></div></div>`
   }
+  // ---------- aceitar as selecionadas ----------
+  // Cada proposta continua separada: quem escolhe quais entram juntas é a pessoa. No painel ao lado, o Selecionar pega só as da cena aberta.
+  const podem = (l) => l.filter((p) => !M.propVe(p).erro)
+  const marcadas = () => podem(pend().filter((p) => sel.has(p.id)))
+  const doLado = (l) => l.filter((p) => /^(texto|cena|cena_nova)$/.test(p.tipo) && p.alvo === M.cenaAberta?.())
+  // o que mudou no livro depois da proposta pede comparação: fica fora do Selecionar todas e só entra marcado um por um
+  const alvoSel = (em) => (em === 'ld' ? doLado(pend()) : pend()).filter((p) => { const v = M.propVe(p); return !v.erro && !v.mudou })
+  const rotSel = (n) => n ? `Aceitar ${n} ${n === 1 ? 'selecionada' : 'selecionadas'}` : 'Aceitar selecionadas'
+  function barra (em) {
+    if (podem(pend()).length < 2) return ''
+    const t = alvoSel(em).length
+    return `<div class="lote row" data-em="${em}">${t ? `<label class="sel grow"><input type="checkbox" data-selt> <span>${em === 'ld' ? 'Selecionar as desta cena' : 'Selecionar todas'} (${t})</span></label>` : '<span class="grow"></span>'}<button class="p" data-ia="lote">${rotSel(0)}</button></div>`
+  }
+  // acerta caixas e botões sem refazer a lista, para não perder o lugar nem o foco
+  function pintaSel () {
+    const vivas = new Set(pend().map((p) => p.id)), n = marcadas().length
+    for (const i of sel) if (!vivas.has(i)) sel.delete(i)
+    for (const x of document.querySelectorAll('[data-sel]')) x.checked = sel.has(+x.dataset.sel)
+    for (const b of document.querySelectorAll('.lote[data-em]')) {
+      const t = alvoSel(b.dataset.em), k = t.filter((p) => sel.has(p.id)).length, q = b.querySelector('[data-selt]'), p = b.querySelector('[data-ia=lote]')
+      if (q) { q.checked = k > 0 && k === t.length; q.indeterminate = k > 0 && k < t.length }
+      if (!ocupado) { p.disabled = !n; p.textContent = rotSel(n) }
+    }
+  }
   // em: onde o cartão aparece, 'pr' (Revisão), 'ld' (ao lado do texto) ou 'cv' (conversa). O pedido de motivo abre só onde a pessoa tocou.
-  function cartao (p, em) {
+  function cartao (p, em, varias) {
     const v = M.propVe(p), outra = em === 'ld' && p.alvo !== M.cenaAberta()
-    return `<article class="prp" data-p="${p.id}"><header><strong>${esc(v.titulo)}</strong><small>${nomeDe(p)} · ${quando(p.criado_em)}</small></header>${p.motivo ? `<p class="prm">${esc(p.motivo)}</p>` : ''}${v.aviso ? `<p class="av">${esc(v.aviso)}</p>` : ''}${v.erro ? `<p class="av">${esc(v.erro)}</p>` : v.mudou ? '<p class="av">Isto mudou no livro depois que a proposta foi feita. Compare antes de aceitar.</p>' : ''}${v.blocos.map(bloco).join('')}
+    return `<article class="prp" data-p="${p.id}"><header>${em !== 'cv' && !v.erro && varias ? `<label class="sel"><input type="checkbox" data-sel="${p.id}"><strong>${esc(v.titulo)}</strong></label>` : `<strong>${esc(v.titulo)}</strong>`}<small>${nomeDe(p)} · ${quando(p.criado_em)}</small></header>${p.motivo ? `<p class="prm">${esc(p.motivo)}</p>` : ''}${v.aviso ? `<p class="av">${esc(v.aviso)}</p>` : ''}${v.erro ? `<p class="av">${esc(v.erro)}</p>` : v.mudou ? '<p class="av">Isto mudou no livro depois que a proposta foi feita. Compare antes de aceitar.</p>' : ''}${v.blocos.map(bloco).join('')}
       ${recusa === p.id && recEm === em ? `<form class="prF"><label>Quer dizer por quê? A IA lê a resposta e acerta na próxima.<textarea id="prT" rows="2" maxlength="1000">${esc(texto)}</textarea></label><div class="row"><button class="p">Recusar</button><button type="button" data-ia="recusaX">Voltar</button></div></form>` : `<div class="row">${v.erro ? '' : `<button class="p" data-ia="aceita" data-i="${p.id}">Aceitar</button>`}<button data-ia="recusa" data-i="${p.id}">Recusar</button>${v.cena && (em !== 'ld' || outra || p.tipo === 'texto') ? `<button class="${outra ? '' : 'lnk'}" data-ia="abre" data-i="${p.id}">${outra ? 'Ir para a cena' : p.tipo === 'texto' && p.dados.trocas.length && !v.erro ? 'Ver no texto' : 'Abrir a cena'}</button>` : ''}</div>`}</article>`
   }
   const telaPropostas = () => { telaRev(); telaLado() }
@@ -240,12 +276,12 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     const e = $('ldR'), aqui = M.cenaAberta?.()
     if (!e) return
     if (!pronto) { e.innerHTML = `<p class="m">${erro ? 'Não consegui carregar. Confira a internet.' : 'Carregando…'}</p>`; return }
-    const foco = recEm === 'ld' && document.activeElement?.id === 'prT', y = $('lado').scrollTop, l = pend(), daCena = (p) => /^(texto|cena|cena_nova)$/.test(p.tipo)
-    const cenas = M.dados().cenas, nesta = l.filter((p) => daCena(p) && p.alvo === aqui), fora = l.filter((p) => !daCena(p))
+    const foco = recEm === 'ld' && document.activeElement?.id === 'prT', y = $('lado').scrollTop, l = pend(), daCena = (p) => /^(texto|cena|cena_nova)$/.test(p.tipo), bar = barra('ld')
+    const cenas = M.dados().cenas, nesta = doLado(l), fora = l.filter((p) => !daCena(p))
     const outras = l.filter((p) => daCena(p) && p.alvo !== aqui).sort((a, b) => cenas.findIndex((c) => c.id === a.alvo) - cenas.findIndex((c) => c.id === b.alvo) || a.id - b.id)
-    const grupo = (t, g) => g.length ? `<h3>${t} <small>${g.length}</small></h3>${g.map((p) => cartao(p, 'ld')).join('')}` : ''
-    e.innerHTML = `<p class="m iaM" role="status">${esc(recado)}</p>${l.length ? `${nesta.length ? grupo('Nesta cena', nesta) : '<p class="m">Nenhuma proposta para esta cena.</p>'}${grupo('Em outras cenas', outras)}${grupo('Fichas e plano', fora)}` : '<p class="m">Nenhuma proposta esperando. Toque em Revisar, embaixo do texto, para pedir a revisão desta cena.</p>'}`
-    $('lado').scrollTop = y
+    const grupo = (t, g) => g.length ? `<h3>${t} <small>${g.length}</small></h3>${g.map((p) => cartao(p, 'ld', bar)).join('')}` : ''
+    e.innerHTML = `<p class="m iaM" role="status">${esc(recado)}</p>${bar}${l.length ? `${nesta.length ? grupo('Nesta cena', nesta) : '<p class="m">Nenhuma proposta para esta cena.</p>'}${grupo('Em outras cenas', outras)}${grupo('Fichas e plano', fora)}` : '<p class="m">Nenhuma proposta esperando. Toque em Revisar, embaixo do texto, para pedir a revisão desta cena.</p>'}`
+    $('lado').scrollTop = y; pintaSel()
     if (foco) $('prT')?.focus({ preventScroll: true })
   }
   M.iaLado = () => { if (id !== (projetoId() || null)) return confere(); telaLado() }
@@ -253,36 +289,43 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     const e = $('prA')
     if (!e) return
     if (!pronto) { e.innerHTML = erro ? '<p class="m">Não consegui carregar. Confira a internet.</p><button data-ia="denovo">Tentar de novo</button>' : '<p class="m">Carregando…</p>'; return }
-    const l = pend(), foco = recEm === 'pr' && document.activeElement?.id === 'prT', hist = props.filter((p) => p.estado !== 'pendente')
-    e.innerHTML = `<div class="row prk"><p class="m grow">${l.length ? `${l.length} ${l.length === 1 ? 'proposta espera' : 'propostas esperam'} a sua decisão. O livro só muda quando você aceita.` : 'Nenhuma proposta esperando. Quando a IA conectada sugerir uma mudança, ela aparece aqui.'}</p>${l.length > 1 ? '<button data-ia="todas">Aceitar todas</button>' : ''}<button data-a="ajSec" data-i="ia">Conexão</button></div><p class="m iaM" role="status">${esc(recado)}</p>
-    ${l.map((p) => cartao(p, 'pr')).join('')}
+    const l = pend(), foco = recEm === 'pr' && document.activeElement?.id === 'prT', hist = props.filter((p) => p.estado !== 'pendente'), bar = barra('pr')
+    e.innerHTML = `<div class="row prk"><p class="m grow">${l.length ? `${l.length} ${l.length === 1 ? 'proposta espera' : 'propostas esperam'} a sua decisão. O livro só muda quando você aceita.` : 'Nenhuma proposta esperando. Quando a IA conectada sugerir uma mudança, ela aparece aqui.'}</p><button data-a="ajSec" data-i="ia">Conexão</button></div><p class="m iaM" role="status">${esc(recado)}</p>
+    ${bar}${l.map((p) => cartao(p, 'pr', bar)).join('')}
     ${hist.length ? `<details class="prh"><summary>Decididas</summary>${hist.map((p) => `<div class="rg"><div>${esc(p.motivo || p.tipo)}<small class="lts">${{ aceita: 'Aceita', recusada: 'Recusada', retirada: 'Retirada pela IA' }[p.estado]} em ${quando(p.decidido_em)}${p.resposta ? '. ' + esc(p.resposta) : ''}</small></div></div>`).join('')}</details>` : ''}`
+    pintaSel()
     if (foco) $('prT')?.focus({ preventScroll: true })
   }
-  // Primeiro reserva a proposta no banco (só um aparelho consegue), depois aplica. Se não der para aplicar, ela volta a ficar pendente.
-  async function decide (p, estado, resposta = null) {
-    const { data, error } = await sb.from('mesa_propostas').update({ estado, resposta, decidido_em: new Date().toISOString() }).eq('id', p.id).eq('estado', 'pendente').select('id')
-    if (error) throw error
-    return data.length > 0
-  }
+  // Primeiro reserva as propostas no banco (só um aparelho consegue), depois aplica. As que não derem para aplicar voltam a ficar pendentes.
+  const decidida = (estado, resposta = null) => ({ estado, resposta, decidido_em: new Date().toISOString() })
+  const LOTE = 200
   async function aceita (l) {
-    const este = id
+    const este = id, lotes = []
     if (Date.now() - copiaEm > 10 * 60e3) { await M.versaoSalvar('Antes das propostas da IA'); copiaEm = Date.now() }
-    let n = 0, falhou = '', volta = null
-    for (const p of l) {
-      if (este !== projetoId()) break
-      if (M.propVe(p).erro) { falhou = 'Algumas não puderam entrar porque o livro mudou. O motivo está em cada uma.'; continue }
-      if (!await decide(p, 'aceita')) continue
-      try {
-        if (este !== projetoId()) throw new Error('o projeto mudou')
-        const v = M.propMemo(p); M.propFaz(p); n++; volta = desfaz(p, v)
-      } catch (e) {
-        console.warn('ia', e); falhou = 'Uma proposta não pôde entrar e continua na lista.'
-        await sb.from('mesa_propostas').update({ estado: 'pendente', decidido_em: null }).eq('id', p.id)
+    let n = 0, falhou = ''
+    const boas = l.filter((p) => !M.propVe(p).erro)
+    if (boas.length < l.length) falhou = 'Algumas não puderam entrar porque o livro mudou. O motivo está em cada uma.'
+    for (let i = 0; i < boas.length && este === projetoId(); i += LOTE) {
+      let minhas
+      try { minhas = await marca(boas.slice(i, i + LOTE), 'pendente', decidida('aceita')) } catch (e) {
+        if (!n) throw e
+        console.warn('ia', e); falhou = 'A internet falhou no meio, e as outras continuam na lista.'; break
+      }
+      if (!minhas.length) continue
+      const fez = [], fora = []
+      if (este === projetoId()) {
+        // sem await daqui até propFim: a fotografia do Desfazer conta com isso
+        const livro = M.propMemo(minhas), hs = new Set()
+        for (const p of minhas) try { M.propFaz(p, hs); fez.push(p) } catch (e) { console.warn('ia', e); fora.push(p) }
+        if (fez.length) { M.propFim(); lotes.push({ l: fez, livro }); n += fez.length }
+      } else fora.push(...minhas)
+      if (fora.length) {
+        falhou = fora.length === 1 ? 'Uma proposta não pôde entrar e continua na lista.' : `${fora.length} propostas não puderam entrar e continuam na lista.`
+        await marca(fora, 'aceita', PENDENTE).catch((e) => console.warn('ia', e))
       }
     }
-    if (n === 1 && !falhou) return { t: 'A mudança entrou no livro.', volta }
-    return [n ? (n === 1 ? 'A mudança entrou no livro.' : `${n} mudanças entraram no livro.`) + ' Para desfazer, use o Histórico.' : '', falhou].filter(Boolean).join(' ') || 'Essa proposta já tinha sido decidida.'
+    if (!n) return falhou || (l.length > 1 ? 'Essas propostas já tinham sido decididas.' : 'Essa proposta já tinha sido decidida.')
+    return { t: [n === 1 ? 'A mudança entrou no livro.' : `${n} mudanças entraram no livro. A cópia de antes está no Histórico.`, falhou].filter(Boolean).join(' '), volta: desfaz(lotes) }
   }
 
   // aceita pelo painel da conversa: a tela de trás precisa mostrar a mudança, sem sair do lugar
@@ -304,13 +347,16 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     else if (a === 'denovo') { erro = false; desenha(); recarrega().then(desenha) }
     else if (a === 'desliga') { if (duas(b, 'Tocar de novo para desligar')) faz('Desligando…', 'Conexão desligada. Essa IA não lê mais o projeto.', async () => { const { data, error } = await sb.from('mesa_conexoes').update({ desativado_em: new Date().toISOString() }).eq('id', i).select('id'); if (error || !data.length) throw error || new Error('nada mudou') }, b) }
     else if (a === 'aceita') { processa(b); faz('Aplicando…', '', async () => { const r = await aceita(pend().filter((p) => p.id === +i)); if (em !== 'pr') mostra(); return r }) }
-    else if (a === 'todas') { if (duas(b, `Tocar de novo aceita as ${pend().length}`)) { processa(b); faz('Aplicando…', '', () => aceita(pend())) } }
+    else if (a === 'lote') { const l = marcadas(); if (l.length) { processa(b); faz('Aplicando…', '', async () => { const r = await aceita(l); if (em !== 'pr') mostra(); return r }) } }
     else if (a === 'abre') { recado = ''; const p = props.find((x) => x.id === +i); if (p) { cv.saiDaFrente(); M.propAbre(p, em) } }
     else if (a === 'recusa') { recusa = +i; recEm = em; texto = ''; cartoes(); $('prT')?.focus() }
     else if (a === 'recusaX') { recusa = null; texto = ''; cartoes() }
   })
   document.addEventListener('input', (e) => { if (e.target.id === 'prT') texto = e.target.value })
-  document.addEventListener('change', (e) => { 
+  document.addEventListener('change', (e) => {
+    const x = e.target.dataset
+    if (x.sel) { sel[e.target.checked ? 'add' : 'delete'](+x.sel); return pintaSel() }
+    if (x.selt != null) { for (const p of alvoSel(e.target.closest('.lote').dataset.em)) sel[e.target.checked ? 'add' : 'delete'](p.id); return pintaSel() }
     if (e.target.id === 'iaPj') {
       const v = e.target.value.trim(), m = projDe(v)
       if (v && !m) return diz('Esse link não é de um projeto do Claude. Abra o projeto no navegador e copie o endereço.')
@@ -329,7 +375,7 @@ export function iniciaIA ({ sb, M, usuario, projetoId }) {
     e.preventDefault()
     noCv = recEm === 'cv'
     const p = pend().find((x) => x.id === recusa), r = texto.trim() || null
-    if (p) { processa(e.submitter || e.target.querySelector('.p')); faz('Recusando…', '', async () => { await decide(p, 'recusada', r); recusa = null; texto = ''; return { t: 'Proposta recusada.', volta: desfaz(p) } }) }
+    if (p) { processa(e.submitter || e.target.querySelector('.p')); faz('Recusando…', '', async () => { const foi = await marca([p], 'pendente', decidida('recusada', r)); recusa = null; texto = ''; return foi.length ? { t: 'Proposta recusada.', volta: desfaz([{ l: foi }]) } : 'Essa proposta já tinha sido decidida.' }) }
   })
 
   // chamada por ajustes() e revisao() no index.html a cada vez que a tela é desenhada
