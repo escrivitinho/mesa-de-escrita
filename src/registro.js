@@ -3,6 +3,9 @@
 // [título curto, o que mudou] ou [título, o que mudou, 1] quando for correção de defeito.
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
+  ['2026-12-28', [
+    ['Palavras por capítulo, em gráfico e em números', 'Em Revisão › Análise, a contagem por capítulo subiu para o começo da tela. O gráfico segue a ordem de leitura e mostra a média do livro, e a lista traz cenas, palavras e quanto cada capítulo pesa no livro. Numa série, cada livro tem o seu. Tocar num capítulo abre a primeira cena dele.'],
+  ]],
   ['2026-12-27', [
     ['Voltar do texto às correções', 'Ao abrir no texto uma proposta da IA, um aviso da Revisão ou um ponto do parecer, aparece acima da cena o botão Voltar, que leva de novo à lista, no ponto em que você estava. Ele continua ali mesmo depois de tirar o destaque.'],
     ['A cena abre onde você parou', 'No celular, a cena podia abrir no começo ou longe do fim do texto. Agora Escrever abre sempre pronto para continuar, no fim, mesmo depois de usar Ler. Se você escreveu em outro aparelho, a tela acompanha o texto novo até o fim.', 1],

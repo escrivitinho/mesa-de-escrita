@@ -94,7 +94,7 @@ export function iniciaAnalise ({ sb, M, usuario, projetoId, leva }) {
     const s = situacao(D, b?.id), foco = document.activeElement?.id, a = minhas().find((x) => x.id === aberta)
     const cedo = [s.vazias && num(s.vazias, 'cena sem texto', 'cenas sem texto'), s.abertas && `${num(s.abertas, 'cena que ainda não está', 'cenas que ainda não estão')} como Pronta`].filter(Boolean).join(' e ')
     e.innerHTML = `${topo}
-      <p class="m">${num(s.cenas, 'cena', 'cenas')} para ler, ${num(s.palavras, 'palavra', 'palavras')}.${cedo ? ` Há ${cedo}. A leitura rende mais com o livro fechado: num rascunho, ela aponta como defeito o que você ainda ia escrever.` : ''}</p>
+      <p class="m">${num(s.cenas, 'cena', 'cenas')} para ler, ${num(s.palavras, 'palavra', 'palavras')}.${s.cenas && M.ajustes().partes.revisao ? ' <button class="lnk" data-a="mnRv" data-i="numeros">Ver as palavras por capítulo</button>' : ''}${cedo ? ` Há ${cedo}. A leitura rende mais com o livro fechado: num rascunho, ela aponta como defeito o que você ainda ia escrever.` : ''}</p>
       ${M.iaTem ? '' : '<div class="row av"><p class="grow">Para pedir uma análise, falta ligar uma IA a este projeto.</p><button data-ae="ia">Conectar uma IA</button></div>'}
       ${!s.cenas ? '<p class="m">Este livro ainda não tem texto para ler.</p>' : erro && !pronto ? '<p class="m">Não consegui carregar as análises. Confira a internet.</p><button data-ae="denovo">Tentar de novo</button>' : !pronto ? '<p class="m">Carregando…</p>' : `
       <div class="aeg3">${Object.keys(LEITURAS).map(cartao).join('')}</div>
