@@ -4,6 +4,7 @@
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
   ['2026-12-30', [
+    ['Cartões do Quadro mais curtos', 'Os cartões de Plano › Quadro não mostram mais a lista de quem está na cena. Ela continua ao lado do texto, no painel Nesta cena, e na janela que abre em Editar.'],
     ['Palavras de cada capítulo no menu', 'Na lista de cenas do menu, o número ao lado do capítulo agora é o total de palavras dele, e não mais a quantidade de cenas. Ele acompanha o que você escreve. No computador, pare o mouse no capítulo para ver quantas cenas ele tem.'],
   ]],
   ['2026-12-28', [
