@@ -3,6 +3,9 @@
 // [título curto, o que mudou] ou [título, o que mudou, 1] quando for correção de defeito.
 // Fale só da Mesa: sem citar outros programas nem personagens e lugares dos livros.
 export const REGISTRO = [
+  ['2026-12-30', [
+    ['Palavras de cada capítulo no menu', 'Na lista de cenas do menu, o número ao lado do capítulo agora é o total de palavras dele, e não mais a quantidade de cenas. Ele acompanha o que você escreve. No computador, pare o mouse no capítulo para ver quantas cenas ele tem.'],
+  ]],
   ['2026-12-28', [
     ['Termos de Mundo no Glossário', 'Quem guardou termos em Mundo, na categoria Glossário, ganhou um botão que passa todos para o Glossário de uma vez, com a definição. No texto, eles passam a mostrar o que querem dizer. Desfazer volta tudo.'],
     ['Tramas sugeridas pela IA', 'A IA conectada agora vê em quais tramas cada cena está e pode propor a trama de uma cena. Cada sugestão chega separada em Revisão › Propostas, com o motivo, e só vale depois do seu Aceitar. As tramas que a cena já tem continuam.'],

@@ -29,7 +29,7 @@ export const MANUAL = [
       ['Compêndio', 'Personagens, lugares, objetos, mundo, glossário e ideias.'],
       ['Revisão', 'Avisos de contradição, fios, regras, gramática, estilo e análise.'],
       ['Publicar', 'Baixar em Word, PDF, ePub ou texto, capa, dedicatória e leitores convidados.'],
-      ['Cenas', 'Os capítulos ficam recolhidos e só o da cena aberta vem expandido. Toque num capítulo para abrir ou fechar. O número é a quantidade de cenas, e o ! avisa que há algo a resolver ali. + Nova cria uma cena.'],
+      ['Cenas', 'Os capítulos ficam recolhidos e só o da cena aberta vem expandido. Toque num capítulo para abrir ou fechar. O número é a quantidade de palavras, no capítulo e em cada cena, e o ! avisa que há algo a resolver ali. + Nova cria uma cena.'],
       ['Buscar', `A lupa no pé do menu e, no celular, também no alto da tela. Achar cena, ficha, nota de Mundo, característica ou trecho do texto (${k('Ctrl K')}). Se você está escrevendo, a ficha ou a nota abre ao lado da cena, sem sair do texto.`],
       ['Ajustes', 'A engrenagem. Editor, aparência, acessibilidade, backup e atalhos.'],
       ['Manual', 'A interrogação. Este manual.'],
